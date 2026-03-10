@@ -50,31 +50,47 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Trust & Stats Section */}
-      <section className="bg-white py-12 border-b relative z-20 -mt-10 mx-4 md:mx-8 rounded-2xl shadow-xl border border-primary/5">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <Users className="h-8 w-8 text-primary" />
-              <div className="text-3xl font-bold text-primary">Live</div>
-              <div className="text-sm text-muted-foreground font-medium">Academy Launched</div>
+      {/* Custom Advertisement Banner */}
+      <section className="relative z-20 -mt-16 mx-4 md:mx-12">
+        <div className="bg-gradient-to-r from-primary to-blue-800 rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+          <div className="flex flex-col lg:flex-row items-center justify-between p-8 md:p-12 gap-8">
+            <div className="flex-1 space-y-6">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-secondary text-secondary-foreground font-bold uppercase tracking-widest px-4 py-1.5">
+                  Now Enrolling
+                </Badge>
+                <div className="h-px w-12 bg-white/20"></div>
+                <span className="text-blue-100 text-sm font-medium">New Release: Q1 2026</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight">
+                Master Advanced Glaucoma Management in Our Debut Cohort
+              </h2>
+              <p className="text-blue-100/80 text-lg max-w-xl">
+                Be the first to join our evidence-based module specifically curated for clinical excellence in modern optometry.
+              </p>
+              <div className="flex flex-wrap gap-6 pt-2">
+                <div className="flex items-center gap-2 text-white">
+                  <Award className="h-5 w-5 text-secondary" />
+                  <span className="text-sm font-semibold">Professional Certification</span>
+                </div>
+                <div className="flex items-center gap-2 text-white">
+                  <TrendingUp className="h-5 w-5 text-secondary" />
+                  <span className="text-sm font-semibold">Career Development focus</span>
+                </div>
+              </div>
             </div>
-            <div className="flex flex-col items-center text-center space-y-2">
-              <TrendingUp className="h-8 w-8 text-primary" />
-              <div className="text-3xl font-bold text-primary">Career</div>
-              <div className="text-sm text-muted-foreground font-medium">Development Focus</div>
-            </div>
-            <div className="flex flex-col items-center text-center space-y-2">
-              <ShieldCheck className="h-8 w-8 text-primary" />
-              <div className="text-3xl font-bold text-primary">Optom</div>
-              <div className="text-sm text-muted-foreground font-medium">Exclusively Targeted</div>
-            </div>
-            <div className="flex flex-col items-center text-center space-y-2">
-              <Star className="h-8 w-8 text-primary" />
-              <div className="text-3xl font-bold text-primary">Cohort 1</div>
-              <div className="text-sm text-muted-foreground font-medium">Enrollment Open</div>
+            
+            <div className="flex-shrink-0 w-full lg:w-auto">
+              <Link href="/courses/course-1">
+                <Button size="lg" className="w-full lg:w-auto bg-white text-primary hover:bg-blue-50 h-16 px-10 rounded-2xl text-xl font-bold shadow-lg transition-transform hover:scale-105 active:scale-95">
+                  Secure Your Spot <ArrowRight className="ml-3 h-6 w-6" />
+                </Button>
+              </Link>
             </div>
           </div>
+          
+          {/* Decorative Pattern Overlay */}
+          <div className="absolute top-0 right-0 w-64 h-full bg-white/5 skew-x-12 transform translate-x-32 pointer-events-none"></div>
         </div>
       </section>
 
