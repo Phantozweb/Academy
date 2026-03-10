@@ -28,11 +28,11 @@ export default function Home() {
               <span className="text-sm font-semibold uppercase tracking-wider">Exciting News: Focuslinks Academy is Officially Launched</span>
             </div>
             <h1 className="text-5xl md:text-7xl font-headline font-bold leading-tight">
-              Elevating the Career of <br />
-              <span className="text-secondary text-4xl md:text-6xl">Modern Optometrists</span>
+              Advancing Eye Care <br />
+              <span className="text-secondary text-4xl md:text-6xl">Through Excellence</span>
             </h1>
             <p className="text-xl text-blue-50/80 leading-relaxed max-w-2xl">
-              We provide professional courses designed to develop your career and enhance your learning. Focuslinks Academy is now open exclusively for the optometry community.
+              Professional courses designed to develop your career and enhance your learning. Focuslinks Academy is now open exclusively for the optometry community.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Link href="/courses">
@@ -50,47 +50,36 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Custom Advertisement Banner */}
-      <section className="relative z-20 -mt-16 mx-4 md:mx-12">
-        <div className="bg-gradient-to-r from-primary to-blue-800 rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-          <div className="flex flex-col lg:flex-row items-center justify-between p-8 md:p-12 gap-8">
-            <div className="flex-1 space-y-6">
-              <div className="flex items-center gap-3">
-                <Badge className="bg-secondary text-secondary-foreground font-bold uppercase tracking-widest px-4 py-1.5">
-                  Now Enrolling
+      {/* Custom Advertisement Banner - Compact Rectangular Style */}
+      <section className="relative z-20 -mt-12 mx-4 md:mx-12">
+        <div className="bg-gradient-to-r from-primary to-blue-900 rounded-2xl shadow-xl overflow-hidden border border-white/10">
+          <div className="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 gap-6">
+            <div className="flex-1 space-y-3 text-center md:text-left">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <Badge className="bg-secondary text-secondary-foreground font-bold uppercase tracking-widest text-[10px] px-3 py-1">
+                  Newly Launched
                 </Badge>
-                <div className="h-px w-12 bg-white/20"></div>
-                <span className="text-blue-100 text-sm font-medium">New Release: Q1 2026</span>
+                <span className="text-blue-100/70 text-xs font-semibold uppercase tracking-tighter">Cohort 1 enrollment now open</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight">
-                Master Advanced Glaucoma Management in Our Debut Cohort
+              <h2 className="text-xl md:text-2xl font-bold text-white leading-tight">
+                Master Advanced Glaucoma Management
               </h2>
-              <p className="text-blue-100/80 text-lg max-w-xl">
-                Be the first to join our evidence-based module specifically curated for clinical excellence in modern optometry.
+              <p className="text-blue-100/80 text-sm max-w-2xl">
+                Evidence-based clinical learning module specifically curated for modern optometrists.
               </p>
-              <div className="flex flex-wrap gap-6 pt-2">
-                <div className="flex items-center gap-2 text-white">
-                  <Award className="h-5 w-5 text-secondary" />
-                  <span className="text-sm font-semibold">Professional Certification</span>
-                </div>
-                <div className="flex items-center gap-2 text-white">
-                  <TrendingUp className="h-5 w-5 text-secondary" />
-                  <span className="text-sm font-semibold">Career Development focus</span>
-                </div>
-              </div>
             </div>
             
-            <div className="flex-shrink-0 w-full lg:w-auto">
+            <div className="flex-shrink-0 w-full md:w-auto">
               <Link href="/courses/course-1">
-                <Button size="lg" className="w-full lg:w-auto bg-white text-primary hover:bg-blue-50 h-16 px-10 rounded-2xl text-xl font-bold shadow-lg transition-transform hover:scale-105 active:scale-95">
-                  Secure Your Spot <ArrowRight className="ml-3 h-6 w-6" />
+                <Button className="w-full md:w-auto bg-white text-primary hover:bg-blue-50 h-12 px-8 rounded-xl text-sm font-bold shadow-lg transition-transform hover:scale-105 active:scale-95">
+                  Secure Your Spot <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
             </div>
           </div>
           
           {/* Decorative Pattern Overlay */}
-          <div className="absolute top-0 right-0 w-64 h-full bg-white/5 skew-x-12 transform translate-x-32 pointer-events-none"></div>
+          <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-16 pointer-events-none"></div>
         </div>
       </section>
 
