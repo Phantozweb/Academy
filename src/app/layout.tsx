@@ -4,12 +4,12 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Focuslinks Academy | Professional Eye Care Education & Certification',
-  description: 'Advance your clinical expertise with Focuslinks Academy. Our newly launched platform offers evidence-based courses for eye care professionals. Join our first cohort today.',
-  keywords: ['eye care education', 'ophthalmology courses', 'optometry training', 'clinical excellence', 'Focuslinks Academy'],
+  title: 'Focuslinks Academy | Career-Focused Learning for Optometrists',
+  description: 'Advance your clinical career with Focuslinks Academy. Our newly launched platform offers specialized courses designed exclusively for optometrists to foster clinical excellence.',
+  keywords: ['optometry education', 'optometrist career development', 'clinical eye care', 'Focuslinks Academy', 'eye care learning'],
   openGraph: {
-    title: 'Focuslinks Academy | Professional Eye Care Education',
-    description: 'Premier clinical learning for eye care professionals. Now Open.',
+    title: 'Focuslinks Academy | Professional Optometry Education',
+    description: 'Premier career-focused learning for optometrists. Our Academy is officially launched. Join our first cohort.',
     type: 'website',
   },
 };

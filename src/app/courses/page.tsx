@@ -1,5 +1,5 @@
 import { CourseDirectory } from '@/components/CourseDirectory';
-import { BookOpen, GraduationCap, Laptop, Briefcase, Sparkles } from 'lucide-react';
+import { BookOpen, GraduationCap, Laptop, Briefcase, Sparkles, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function CoursesPage() {
@@ -11,13 +11,13 @@ export default function CoursesPage() {
         <div className="container mx-auto relative z-10">
           <div className="max-w-3xl space-y-4">
             <Badge className="bg-secondary text-secondary-foreground mb-4 uppercase tracking-widest font-bold border-none px-4 py-1">
-              New Launch
+              Newly Launched
             </Badge>
             <h1 className="text-4xl md:text-5xl font-headline font-bold text-white">
               Academy <span className="text-secondary">Course Portal</span>
             </h1>
             <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed">
-              Welcome to the debut of Focuslinks Academy. Our professional curriculum is designed for clinical excellence and practice growth. Explore our first flagship module below.
+              Welcome to Focuslinks Academy. We are excited to share that our platform is now live, offering career-developing courses designed exclusively for optometrists.
             </p>
           </div>
         </div>
@@ -31,8 +31,17 @@ export default function CoursesPage() {
               <BookOpen className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-bold text-primary">Clinical</div>
-              <div className="text-xs text-muted-foreground uppercase">Advanced Care</div>
+              <div className="text-sm font-bold text-primary">Optometry</div>
+              <div className="text-xs text-muted-foreground uppercase">Core Learning</div>
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-primary/5 flex items-center gap-4">
+            <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600">
+              <TrendingUp className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-primary">Career</div>
+              <div className="text-xs text-muted-foreground uppercase tracking-tight">Development</div>
             </div>
           </div>
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-primary/5 flex items-center gap-4 opacity-50 grayscale cursor-not-allowed">
@@ -40,21 +49,12 @@ export default function CoursesPage() {
               <Laptop className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-bold text-primary">Technology</div>
+              <div className="text-sm font-bold text-primary">Innovation</div>
               <div className="text-xs text-muted-foreground uppercase tracking-tight">Coming Soon</div>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-primary/5 flex items-center gap-4">
-            <div className="bg-blue-50 p-3 rounded-xl text-blue-600">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="text-sm font-bold text-primary">Certified</div>
-              <div className="text-xs text-muted-foreground uppercase">Professional Training</div>
-            </div>
-          </div>
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-primary/5 flex items-center gap-4 opacity-50 grayscale cursor-not-allowed">
-            <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600">
+            <div className="bg-blue-50 p-3 rounded-xl text-blue-600">
               <Briefcase className="h-6 w-6" />
             </div>
             <div>
@@ -67,9 +67,9 @@ export default function CoursesPage() {
         <div className="mb-8">
           <div className="flex items-center gap-2 text-primary font-bold mb-2">
             <Sparkles className="h-5 w-5 text-secondary animate-pulse" />
-            <h2 className="text-2xl uppercase tracking-tight">Active Enrollment</h2>
+            <h2 className="text-2xl uppercase tracking-tight">Optometrist Enrollment</h2>
           </div>
-          <p className="text-muted-foreground">Join our initial cohort and lead the way in clinical excellence.</p>
+          <p className="text-muted-foreground">Join our initial cohort and start your career-defining journey today.</p>
         </div>
 
         <CourseDirectory />
