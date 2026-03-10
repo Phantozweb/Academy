@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="flex flex-col w-full overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative min-h-[500px] md:h-[650px] flex items-center overflow-hidden w-full py-12 md:py-0">
+      <section className="relative min-h-[500px] md:min-h-[650px] flex items-center overflow-hidden w-full py-20 md:py-0">
         <Image
           src={heroImg?.imageUrl || ''}
           alt="Focuslinks Academy - Professional Optometry Education"
@@ -51,7 +51,7 @@ export default function Home() {
       </section>
 
       {/* Custom Advertisement Banner - Compact Rectangular Style */}
-      <section className="relative z-20 -mt-6 md:-mt-12 mx-4 md:mx-12 overflow-hidden rounded-2xl">
+      <section className="relative z-20 mt-8 md:-mt-12 mx-4 md:mx-12 overflow-hidden rounded-2xl">
         <div className="bg-gradient-to-r from-primary to-blue-900 shadow-xl overflow-hidden border border-white/10">
           <div className="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 gap-6">
             <div className="flex-1 space-y-3 text-center md:text-left">

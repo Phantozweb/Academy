@@ -32,7 +32,7 @@ export function CourseCard({ course }: { course: Course }) {
           <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {course.duration}</span>
           <span className="flex items-center gap-1"><BarChart className="h-3.5 w-3.5" /> {course.level}</span>
         </div>
-        <h3 className="font-headline font-bold text-lg text-primary leading-snug group-hover:text-secondary transition-colors">
+        <h3 className="font-headline font-bold text-lg text-primary leading-snug group-hover:text-primary/80 transition-colors">
           {course.title}
         </h3>
       </CardHeader>
@@ -49,7 +49,7 @@ export function CourseCard({ course }: { course: Course }) {
           <span>Sunday March 2026</span>
         </div>
         <Link href={`/courses/${course.id}`}>
-          <Button variant="ghost" size="sm" className="text-primary hover:text-secondary p-0 h-auto group/btn">
+          <Button variant="link" size="sm" className="text-primary hover:text-secondary p-0 h-auto group/btn font-bold">
             View Details <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
           </Button>
         </Link>
