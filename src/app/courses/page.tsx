@@ -46,7 +46,7 @@ export default function CoursesPage() {
             </div>
             <div>
               <div className="text-sm font-semibold text-primary">Certified</div>
-              <div className="text-xs text-muted-foreground">Accredited Hours</div>
+              <div className="text-xs text-muted-foreground">Professional Training</div>
             </div>
           </div>
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-primary/5 flex items-center gap-4">

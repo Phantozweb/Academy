@@ -17,7 +17,6 @@ import {
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Course Catalog' },
-  { href: '#', label: 'CME Credits' },
 ];
 
 export function Navbar() {

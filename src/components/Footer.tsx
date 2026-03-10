@@ -24,7 +24,6 @@ export function Footer() {
           <h4 className="font-semibold mb-4 text-primary">Academy</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link href="/courses" className="hover:text-primary transition-colors">Course Catalog</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">CME Certifications</Link></li>
             <li><Link href="#" className="hover:text-primary transition-colors">Scholarships</Link></li>
           </ul>
         </div>

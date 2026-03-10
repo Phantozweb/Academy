@@ -63,8 +63,8 @@ export default function Home() {
             </div>
             <div className="flex flex-col items-center text-center space-y-2">
               <ShieldCheck className="h-8 w-8 text-primary" />
-              <div className="text-3xl font-bold text-primary">CME</div>
-              <div className="text-sm text-muted-foreground font-medium">Accredited Hours</div>
+              <div className="text-3xl font-bold text-primary">High</div>
+              <div className="text-sm text-muted-foreground font-medium">Clinical Standards</div>
             </div>
             <div className="flex flex-col items-center text-center space-y-2">
               <Star className="h-8 w-8 text-primary" />
