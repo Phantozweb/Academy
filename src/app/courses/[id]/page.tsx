@@ -23,7 +23,9 @@ import {
   Award,
   Calendar,
   Sparkles,
-  ShieldCheck
+  ShieldCheck,
+  Lock,
+  Unlock
 } from 'lucide-react';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +36,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     notFound();
   }
 
-  const courseImg = PlaceHolderImages.find(img => img.id === course.image);
   const instructorImg = PlaceHolderImages.find(img => img.id === course.instructor.image);
 
   return (
@@ -60,7 +61,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 Cohort 1 Debut
               </Badge>
             </div>
-            <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary leading-tight">
+            <h1 className="text-4xl md:text-5xl font-headline font-bold text-primary leading-tight">
               {course.title}
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl">
@@ -88,18 +89,21 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             </div>
           </div>
 
-          {/* New Custom Slide Player */}
+          {/* Module 1 Presentation Player */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-primary flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-secondary" /> Module Preview
-              </h2>
-              <span className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Dynamic Slide Deck</span>
+              <div className="space-y-1">
+                <h2 className="text-xl font-bold text-primary flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-secondary" /> Active Learning Module
+                </h2>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em]">Module 1: The Identity Crisis Behind the Phoropter</p>
+              </div>
+              <Badge variant="outline" className="text-[10px] font-bold border-secondary text-secondary">PREVIEW MODE</Badge>
             </div>
             <SlidePlayer />
           </section>
 
-          <div className="space-y-8">
+          <div className="space-y-12">
             <section className="space-y-4">
               <h2 className="text-2xl font-bold text-primary">Strategic Overview</h2>
               <div className="prose prose-blue max-w-none text-muted-foreground">
@@ -119,20 +123,43 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               </div>
             </section>
 
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-primary">Curriculum Structure</h2>
-              <div className="space-y-3">
+            <section className="space-y-6">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-bold text-primary">Academy Curriculum</h2>
+                  <p className="text-sm text-muted-foreground">Complete both modules to unlock your certification of excellence.</p>
+                </div>
+                <div className="flex items-center gap-2 text-xs font-bold text-secondary uppercase tracking-widest bg-secondary/5 px-3 py-1.5 rounded-full border border-secondary/10">
+                   <Award className="h-3.5 w-3.5" /> 2 Modules Required
+                </div>
+              </div>
+              
+              <div className="space-y-4">
                 {course.curriculum.map((item, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 bg-white rounded-xl border border-primary/5 hover:border-primary/20 transition-colors shadow-sm">
-                    <div className="flex items-center gap-4">
-                      <div className="bg-muted h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold text-muted-foreground">
-                        {String(i + 1).padStart(2, '0')}
+                  <div key={i} className={`flex flex-col md:flex-row md:items-center justify-between p-6 rounded-2xl border transition-all ${item.isLocked ? 'bg-muted/30 border-dashed border-muted-foreground/20' : 'bg-white border-primary/10 shadow-sm hover:border-primary/30'}`}>
+                    <div className="flex items-start gap-5">
+                      <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 shadow-inner ${item.isLocked ? 'bg-muted text-muted-foreground' : 'bg-primary/5 text-primary'}`}>
+                        {item.isLocked ? <Lock className="h-5 w-5" /> : <Unlock className="h-5 w-5" />}
                       </div>
-                      <span className="font-bold text-primary">{item.title}</span>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-3">
+                          <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${item.isLocked ? 'text-muted-foreground' : 'text-secondary'}`}>Module {i + 1}</span>
+                          {item.isLocked && <Badge variant="secondary" className="text-[8px] h-4">LOCKED</Badge>}
+                          {!item.isLocked && <Badge className="bg-emerald-500 text-white text-[8px] h-4">OPEN FOR PREVIEW</Badge>}
+                        </div>
+                        <h3 className={`font-bold text-lg ${item.isLocked ? 'text-muted-foreground' : 'text-primary'}`}>{item.title}</h3>
+                      </div>
                     </div>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1.5 bg-muted/50 px-2 py-1 rounded">
-                      <Clock className="h-3 w-3" /> {item.duration}
-                    </span>
+                    <div className="mt-4 md:mt-0 flex items-center gap-4">
+                      <span className="text-xs text-muted-foreground flex items-center gap-1.5 font-medium">
+                        <Clock className="h-3.5 w-3.5" /> {item.duration}
+                      </span>
+                      {!item.isLocked && (
+                        <Button size="sm" className="bg-primary text-white font-bold text-xs h-9 rounded-xl">
+                          Continue Learning
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

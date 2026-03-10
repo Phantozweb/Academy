@@ -13,7 +13,8 @@ import {
   RotateCcw,
   Loader2,
   Lock,
-  Info
+  Info,
+  Award
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
@@ -84,9 +85,12 @@ export function SlidePlayer() {
         {/* Header Information */}
         <div className="flex justify-between items-start">
           <div className="space-y-1">
-            <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-3">
-              MANDATORY MODULE
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-3">
+                MODULE 1
+              </Badge>
+              <Badge variant="outline" className="border-white/20 text-white/60 text-[8px] font-bold">MANDATORY VIEWING</Badge>
+            </div>
             <div className="flex items-center gap-2 text-white/60 text-[10px] font-bold uppercase tracking-tighter">
               <Lock className="h-3 w-3" /> Navigation Restricted for Certification
             </div>
@@ -169,7 +173,7 @@ export function SlidePlayer() {
              <p className="text-white font-black uppercase tracking-[0.4em] text-lg">Beyond the Phoropter</p>
              <div className="flex items-center justify-center gap-2">
                 <Badge variant="secondary" className="text-[9px] font-bold uppercase tracking-widest px-2">Module 1</Badge>
-                <span className="text-white/40 font-bold uppercase tracking-widest text-[10px]">Mandatory Viewing</span>
+                <span className="text-white/40 font-bold uppercase tracking-widest text-[10px]">The Identity Crisis</span>
              </div>
            </div>
         </div>
@@ -179,14 +183,14 @@ export function SlidePlayer() {
       {currentSlide === SLIDE_COUNT && progress === 100 && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/90 backdrop-blur-xl z-[60] text-white p-10 text-center animate-in fade-in zoom-in duration-500">
            <div className="h-20 w-20 bg-secondary rounded-full flex items-center justify-center mb-6 shadow-2xl">
-              <Play className="h-10 w-10 fill-white" />
+              <Award className="h-10 w-10 text-white" />
            </div>
-           <h3 className="text-3xl font-black uppercase tracking-tight mb-2">Module Preview Complete</h3>
+           <h3 className="text-3xl font-black uppercase tracking-tight mb-2">Module 1 Complete</h3>
            <p className="text-blue-100 max-w-md text-sm leading-relaxed mb-8">
-             You have successfully viewed the initial clinical preview for the "Beyond the Phoropter" module. Enroll now to access full clinical content and assessments.
+             You have successfully viewed the "The Identity Crisis Behind the Phoropter". Enroll now to unlock Module 2 and complete your certification path.
            </p>
            <Button onClick={handleRestart} variant="secondary" className="font-bold uppercase tracking-widest rounded-full px-8 h-12">
-             Replay Preview
+             Replay Module 1
            </Button>
         </div>
       )}

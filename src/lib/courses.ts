@@ -17,7 +17,7 @@ export type Course = {
   instructor: Instructor;
   image: string;
   objectives: string[];
-  curriculum: { title: string; duration: string }[];
+  curriculum: { title: string; duration: string; isLocked?: boolean }[];
   isNew?: boolean;
 };
 
@@ -49,10 +49,16 @@ export const courses: Course[] = [
       'Develop a leadership mindset for clinical and professional growth.'
     ],
     curriculum: [
-      { title: 'The Evolving Scope of Optometric Practice', duration: '3 Hours' },
-      { title: 'Advanced Diagnostic Integration', duration: '4 Hours' },
-      { title: 'Interdisciplinary Patient Management', duration: '4 Hours' },
-      { title: 'The Future of Eye Care Technology', duration: '4 Hours' }
+      { 
+        title: 'MODULE 1: THE IDENTITY CRISIS BEHIND THE PHOROPTER', 
+        duration: '7 Hours',
+        isLocked: false 
+      },
+      { 
+        title: 'MODULE 2: THE VISIBILITY PLAYBOOK FOR OPTOMETRISTS', 
+        duration: '8 Hours',
+        isLocked: true
+      }
     ],
     isNew: true
   }
