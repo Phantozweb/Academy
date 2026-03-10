@@ -14,11 +14,12 @@ import {
   Loader2,
   Lock,
   Info,
-  Award
+  Award,
+  ChevronRight
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
-const SLIDE_COUNT = 11;
+const SLIDE_COUNT = 10; // Updated to match Module 1 outline
 const BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
 
 export function SlidePlayer() {
@@ -47,7 +48,8 @@ export function SlidePlayer() {
             nextSlide();
             return 100;
           }
-          // Approximately 10 seconds per slide for educational absorption
+          // 15 minutes / 10 slides = 90 seconds per slide. 
+          // For a preview, we use 10 seconds for user engagement.
           return prev + 1; 
         });
       }, 100);
@@ -72,7 +74,7 @@ export function SlidePlayer() {
         )}
         <Image
           src={`${BASE_URL}/${currentSlide}.png`}
-          alt={`Beyond the Phoropter - Slide ${currentSlide}`}
+          alt={`Beyond the Phoropter - Masterclass Slide ${currentSlide}`}
           fill
           className={`object-contain transition-opacity duration-700 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
           onLoadingComplete={() => setIsLoaded(true)}
@@ -89,15 +91,14 @@ export function SlidePlayer() {
               <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-3">
                 MODULE 1
               </Badge>
-              <Badge variant="outline" className="border-white/20 text-white/60 text-[8px] font-bold">MANDATORY VIEWING</Badge>
+              <Badge variant="outline" className="border-white/20 text-white/60 text-[8px] font-black tracking-[0.2em] uppercase">Identity Masterclass</Badge>
             </div>
-            <div className="flex items-center gap-2 text-white/60 text-[10px] font-bold uppercase tracking-tighter">
-              <Lock className="h-3 w-3" /> Navigation Restricted for Certification
+            <div className="flex items-center gap-2 text-white/60 text-[10px] font-bold uppercase tracking-widest">
+              <Lock className="h-3 w-3" /> Sequential Viewing Required
             </div>
           </div>
           <div className="flex gap-4 text-white/80">
-            <Info className="h-4 w-4 cursor-pointer hover:text-secondary transition-colors" />
-            <Settings className="h-4 w-4 cursor-pointer hover:text-secondary transition-colors" />
+            <Settings className="h-4 w-4 cursor-not-allowed opacity-50" />
             <Maximize2 className="h-4 w-4 cursor-pointer hover:text-secondary transition-colors" />
           </div>
         </div>
@@ -132,8 +133,8 @@ export function SlidePlayer() {
                 {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current ml-0.5" />}
               </Button>
               
-              <div className="text-white text-xs font-black font-mono tracking-tighter bg-white/5 px-3 py-1.5 rounded-md border border-white/10">
-                SLIDE {String(currentSlide).padStart(2, '0')} <span className="text-white/30 mx-1">/</span> {SLIDE_COUNT}
+              <div className="text-white text-[10px] font-black font-mono tracking-widest bg-white/5 px-4 py-1.5 rounded-md border border-white/10 uppercase">
+                Slide {String(currentSlide).padStart(2, '0')} <span className="text-white/30 mx-1">/</span> {SLIDE_COUNT}
               </div>
               
               <div className="hidden sm:flex items-center gap-3">
@@ -152,11 +153,11 @@ export function SlidePlayer() {
               <Button 
                 size="sm" 
                 variant="ghost" 
-                className="text-white/60 hover:text-secondary text-[10px] font-bold uppercase tracking-widest gap-2" 
+                className="text-white/60 hover:text-secondary text-[10px] font-black uppercase tracking-widest gap-2" 
                 onClick={handleRestart}
               >
                 <RotateCcw className="h-3 w-3" />
-                Restart
+                Reset Preview
               </Button>
             </div>
           </div>
@@ -165,15 +166,15 @@ export function SlidePlayer() {
 
       {/* Initial Play Overlay */}
       {!isPlaying && progress === 0 && currentSlide === 1 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md cursor-pointer transition-all hover:bg-black/70 z-50" onClick={() => setIsPlaying(true)}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 backdrop-blur-md cursor-pointer transition-all hover:bg-black/80 z-50" onClick={() => setIsPlaying(true)}>
            <div className="bg-primary/20 p-8 rounded-full border-2 border-primary/40 animate-pulse shadow-[0_0_50px_rgba(39,110,202,0.3)]">
               <Play className="h-16 w-16 text-white fill-white shadow-2xl" />
            </div>
-           <div className="mt-8 text-center space-y-3">
-             <p className="text-white font-black uppercase tracking-[0.4em] text-lg">Beyond the Phoropter</p>
-             <div className="flex items-center justify-center gap-2">
-                <Badge variant="secondary" className="text-[9px] font-bold uppercase tracking-widest px-2">Module 1</Badge>
-                <span className="text-white/40 font-bold uppercase tracking-widest text-[10px]">The Identity Crisis</span>
+           <div className="mt-8 text-center space-y-4">
+             <p className="text-white font-black uppercase tracking-[0.4em] text-xl">Identity Masterclass</p>
+             <div className="flex flex-col items-center justify-center gap-3">
+                <Badge variant="secondary" className="text-[10px] font-black uppercase tracking-widest px-4 py-1">Module 1 Preview</Badge>
+                <span className="text-white/40 font-bold uppercase tracking-widest text-[10px]">The Identity Crisis Behind the Phoropter</span>
              </div>
            </div>
         </div>
@@ -181,17 +182,22 @@ export function SlidePlayer() {
 
       {/* Completion Overlay */}
       {currentSlide === SLIDE_COUNT && progress === 100 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/90 backdrop-blur-xl z-[60] text-white p-10 text-center animate-in fade-in zoom-in duration-500">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/95 backdrop-blur-2xl z-[60] text-white p-10 text-center animate-in fade-in zoom-in duration-500">
            <div className="h-20 w-20 bg-secondary rounded-full flex items-center justify-center mb-6 shadow-2xl">
               <Award className="h-10 w-10 text-white" />
            </div>
-           <h3 className="text-3xl font-black uppercase tracking-tight mb-2">Module 1 Complete</h3>
-           <p className="text-blue-100 max-w-md text-sm leading-relaxed mb-8">
-             You have successfully viewed the "The Identity Crisis Behind the Phoropter". Enroll now to unlock Module 2 and complete your certification path.
+           <h3 className="text-3xl font-black uppercase tracking-tight mb-2">Module 1 Preview Complete</h3>
+           <p className="text-blue-100 max-w-md text-sm leading-relaxed mb-8 font-medium">
+             You've seen how professional identity affects your clinical career. Enroll now to unlock Module 2: The Invisible Profession Problem and secure your certification.
            </p>
-           <Button onClick={handleRestart} variant="secondary" className="font-bold uppercase tracking-widest rounded-full px-8 h-12">
-             Replay Module 1
-           </Button>
+           <div className="flex flex-col sm:flex-row gap-4">
+             <Button className="bg-secondary text-secondary-foreground font-black uppercase tracking-widest rounded-full px-10 h-14 text-sm shadow-xl shadow-secondary/20">
+               Enroll Full Masterclass <ChevronRight className="ml-2 h-4 w-4" />
+             </Button>
+             <Button onClick={handleRestart} variant="outline" className="text-white border-white/20 font-black uppercase tracking-widest rounded-full px-8 h-14 text-sm">
+               Replay Preview
+             </Button>
+           </div>
         </div>
       )}
     </div>

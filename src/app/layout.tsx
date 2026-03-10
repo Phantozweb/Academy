@@ -1,16 +1,15 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Focuslinks Academy | Professional Eye Care Education & Certification',
-  description: 'Advance your clinical expertise with Focuslinks Academy. Our newly launched platform offers evidence-based courses for eye care professionals. Join our first cohort today.',
-  keywords: ['eye care education', 'ophthalmology courses', 'optometry training', 'clinical excellence', 'Focuslinks Academy'],
+  title: 'Focuslinks Academy | Professional Identity & Visibility masterclass',
+  description: 'Advance your clinical career with Focuslinks Academy. Professional masterclasses for optometrists on identity, authority, and professional visibility. Master the Long Game.',
+  keywords: ['optometry masterclass', 'professional identity', 'eye care career', 'clinical authority', 'optometrist visibility', 'Beyond the Phoropter'],
   openGraph: {
-    title: 'Focuslinks Academy | Professional Eye Care Education',
-    description: 'Premier clinical learning for eye care professionals. Now Open.',
+    title: 'Focuslinks Academy | Beyond the Phoropter',
+    description: 'Redefining the Role of the Modern Optometrist. Professional Identity & Visibility Masterclass.',
     type: 'website',
   },
 };

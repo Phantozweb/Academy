@@ -25,7 +25,8 @@ import {
   Sparkles,
   ShieldCheck,
   Lock,
-  Unlock
+  Unlock,
+  AlertTriangle
 } from 'lucide-react';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
@@ -55,36 +56,23 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           <div className="space-y-6">
             <div className="flex flex-wrap gap-2">
               <Badge className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                {course.category}
+                MASTERCLASS
               </Badge>
-              <Badge variant="outline" className="border-primary text-primary font-bold">
-                Cohort 1 Debut
+              <Badge variant="outline" className="border-primary text-primary font-bold uppercase tracking-widest text-[10px]">
+                Professional Visibility Series
               </Badge>
             </div>
             <h1 className="text-4xl md:text-5xl font-headline font-bold text-primary leading-tight">
               {course.title}
             </h1>
-            <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl">
-              {course.shortDescription}
+            <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl italic">
+              "You are not your job title. Visibility, communication, and positioning decide who gets recognized."
             </p>
             <div className="flex flex-wrap items-center gap-6 text-sm border-b pb-8">
-              <div className="flex items-center gap-2">
-                <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-primary/10">
-                  <Image
-                    src={instructorImg?.imageUrl || ''}
-                    alt={course.instructor.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <div className="font-semibold text-primary">{course.instructor.name}</div>
-                  <div className="text-muted-foreground text-xs uppercase tracking-tighter">Course Author</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-4 border-l pl-6 py-1">
-                <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-secondary" /> {course.duration}</span>
-                <span className="flex items-center gap-1.5"><BarChart className="h-4 w-4 text-secondary" /> {course.level}</span>
+              <div className="flex items-center gap-4 py-1">
+                <span className="flex items-center gap-1.5 font-bold text-primary"><Clock className="h-4 w-4 text-secondary" /> {course.duration} Masterclass</span>
+                <span className="flex items-center gap-1.5 font-bold text-primary"><BarChart className="h-4 w-4 text-secondary" /> {course.level}</span>
+                <span className="flex items-center gap-1.5 font-bold text-primary"><Award className="h-4 w-4 text-secondary" /> Certification Path</span>
               </div>
             </div>
           </div>
@@ -93,31 +81,37 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <h2 className="text-xl font-bold text-primary flex items-center gap-2">
+                <h2 className="text-xl font-bold text-primary flex items-center gap-2 uppercase tracking-tight">
                   <Sparkles className="h-5 w-5 text-secondary" /> Active Learning Module
                 </h2>
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em]">Module 1: The Identity Crisis Behind the Phoropter</p>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">Module 1: The Identity Crisis Behind the Phoropter</p>
               </div>
-              <Badge variant="outline" className="text-[10px] font-bold border-secondary text-secondary">PREVIEW MODE</Badge>
+              <Badge variant="outline" className="text-[10px] font-black border-secondary text-secondary px-3">PREVIEW ACTIVE</Badge>
             </div>
             <SlidePlayer />
           </section>
 
           <div className="space-y-12">
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-primary">Strategic Overview</h2>
-              <div className="prose prose-blue max-w-none text-muted-foreground">
-                <p className="leading-relaxed text-lg">{course.longDescription}</p>
+            <section className="space-y-4 bg-red-50/50 p-8 rounded-2xl border border-red-100">
+              <div className="flex items-center gap-3 text-red-600 mb-2">
+                <AlertTriangle className="h-6 w-6" />
+                <h2 className="text-2xl font-bold uppercase tracking-tight">The Brutal Truth</h2>
+              </div>
+              <div className="prose prose-blue max-w-none text-muted-foreground font-medium">
+                <p className="leading-relaxed text-lg italic">
+                  Most optometrists will never run something like this because they think: "Clinical skill alone will earn respect." It doesn't. 
+                  This course attacks the real problem in optometry culture: clinical expertise without professional authority is invisible.
+                </p>
               </div>
             </section>
 
             <section className="space-y-4 bg-primary/5 p-8 rounded-2xl border border-primary/10">
-              <h2 className="text-2xl font-bold text-primary">Core Clinical Outcomes</h2>
+              <h2 className="text-2xl font-bold text-primary">Strategic Outcomes</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {course.objectives.map((obj, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <CheckCircle2 className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
-                    <span className="text-sm text-muted-foreground font-medium">{obj}</span>
+                    <span className="text-sm text-muted-foreground font-bold">{obj}</span>
                   </div>
                 ))}
               </div>
@@ -126,11 +120,11 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             <section className="space-y-6">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1">
-                  <h2 className="text-2xl font-bold text-primary">Academy Curriculum</h2>
-                  <p className="text-sm text-muted-foreground">Complete all modules to unlock your certification of excellence.</p>
+                  <h2 className="text-2xl font-bold text-primary">Masterclass Curriculum</h2>
+                  <p className="text-sm text-muted-foreground">Complete all 4 modules (60 minutes) to unlock your professional certification.</p>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-secondary uppercase tracking-widest bg-secondary/5 px-3 py-1.5 rounded-full border border-secondary/10">
-                   <Award className="h-3.5 w-3.5" /> {course.curriculum.length} Modules Required
+                <div className="flex items-center gap-2 text-[10px] font-black text-secondary uppercase tracking-[0.2em] bg-secondary/5 px-4 py-2 rounded-full border border-secondary/10">
+                   <Award className="h-3.5 w-3.5" /> Certification Requirement
                 </div>
               </div>
               
@@ -144,19 +138,19 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       <div className="space-y-1">
                         <div className="flex items-center gap-3">
                           <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${item.isLocked ? 'text-muted-foreground' : 'text-secondary'}`}>Module {i + 1}</span>
-                          {item.isLocked && <Badge variant="secondary" className="text-[8px] h-4">LOCKED</Badge>}
-                          {!item.isLocked && <Badge className="bg-emerald-500 text-white text-[8px] h-4">OPEN FOR PREVIEW</Badge>}
+                          {item.isLocked && <Badge variant="secondary" className="text-[8px] h-4 font-black">ENROLL TO UNLOCK</Badge>}
+                          {!item.isLocked && <Badge className="bg-emerald-500 text-white text-[8px] h-4 font-black">OPEN PREVIEW</Badge>}
                         </div>
                         <h3 className={`font-bold text-lg ${item.isLocked ? 'text-muted-foreground' : 'text-primary'}`}>{item.title}</h3>
                       </div>
                     </div>
                     <div className="mt-4 md:mt-0 flex items-center gap-4">
-                      <span className="text-xs text-muted-foreground flex items-center gap-1.5 font-medium">
+                      <span className="text-xs text-muted-foreground flex items-center gap-1.5 font-bold uppercase tracking-tighter">
                         <Clock className="h-3.5 w-3.5" /> {item.duration}
                       </span>
                       {!item.isLocked && (
-                        <Button size="sm" className="bg-primary text-white font-bold text-xs h-9 rounded-xl">
-                          Continue Learning
+                        <Button size="sm" className="bg-primary text-white font-black text-[10px] h-9 rounded-xl uppercase tracking-widest px-6">
+                          Start Learning
                         </Button>
                       )}
                     </div>
@@ -172,33 +166,29 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           <div className="sticky top-24 space-y-6">
             <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-3xl">
               <CardHeader className="bg-primary text-white p-8 text-center space-y-4">
-                <div className="text-[10px] font-bold text-blue-200 uppercase tracking-[0.2em]">Enrolling Now</div>
+                <div className="text-[10px] font-bold text-blue-200 uppercase tracking-[0.2em]">Masterclass Enrollment</div>
                 <div className="space-y-1">
-                  <div className="text-4xl font-black">$199.00</div>
-                  <p className="text-blue-100/60 text-xs">Full Module Lifetime Access</p>
+                  <div className="text-4xl font-black">$49.00</div>
+                  <p className="text-blue-100/60 text-[10px] font-bold uppercase tracking-widest">Full Certification Access</p>
                 </div>
                 <div className="pt-4 border-t border-white/10">
-                  <p className="text-[10px] uppercase font-bold text-secondary mb-3">Course Commences In</p>
+                  <p className="text-[10px] uppercase font-bold text-secondary mb-3 tracking-widest">Enrolling Now</p>
                   <CountdownTimer />
                 </div>
               </CardHeader>
               <CardContent className="p-8 space-y-8 bg-white">
                 <div className="space-y-5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3"><Award className="h-4 w-4 text-secondary" /> Certification</span>
-                    <span className="font-bold text-primary">Included</span>
+                    <span className="text-muted-foreground flex items-center gap-3 font-bold"><Award className="h-4 w-4 text-secondary" /> Certification</span>
+                    <span className="font-black text-primary uppercase text-xs">Included</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3"><Calendar className="h-4 w-4 text-secondary" /> Starts On</span>
-                    <span className="font-bold text-primary">Sunday, March 2026</span>
+                    <span className="text-muted-foreground flex items-center gap-3 font-bold"><Calendar className="h-4 w-4 text-secondary" /> Next Cohort</span>
+                    <span className="font-black text-primary uppercase text-xs">March 2026</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3"><FileText className="h-4 w-4 text-secondary" /> Practice PDFs</span>
-                    <span className="font-bold text-primary">15 Files</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3"><Users className="h-4 w-4 text-secondary" /> Cohort Size</span>
-                    <span className="font-bold text-primary">Limited</span>
+                    <span className="text-muted-foreground flex items-center gap-3 font-bold"><FileText className="h-4 w-4 text-secondary" /> Action Sheets</span>
+                    <span className="font-black text-primary uppercase text-xs">4 PDF Guides</span>
                   </div>
                 </div>
                 <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-lg shadow-xl shadow-secondary/20 font-black transition-transform hover:scale-105 active:scale-95 uppercase tracking-wider">
@@ -206,28 +196,12 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 </Button>
                 <div className="flex items-center justify-center gap-2 text-muted-foreground/60">
                    <ShieldCheck className="h-4 w-4" />
-                   <p className="text-[10px] font-bold uppercase tracking-widest">Secure Enrollment Platform</p>
+                   <p className="text-[9px] font-black uppercase tracking-widest text-center">Authorized Professional Certification Platform</p>
                 </div>
               </CardContent>
             </Card>
 
             <AbstractGenerator course={course} />
-
-            <Card className="border-primary/5 shadow-sm bg-primary/5">
-              <CardHeader className="p-6 pb-0">
-                <CardTitle className="text-xs font-black text-primary flex items-center gap-2 uppercase tracking-widest">
-                  <MessageCircle className="h-4 w-4 text-secondary" /> Strategic Support
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 space-y-4">
-                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                  Have questions about the Beyond the Phoropter curriculum or group licensing?
-                </p>
-                <Button variant="link" className="p-0 h-auto text-primary text-xs font-bold underline-offset-4 decoration-2">
-                  Speak with an advisor
-                </Button>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
