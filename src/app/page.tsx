@@ -1,4 +1,3 @@
-
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { CourseDirectory } from '@/components/CourseDirectory';
@@ -63,10 +62,10 @@ export default function Home() {
                 <span className="text-blue-100/70 text-xs font-semibold uppercase tracking-tighter">Cohort 1 enrollment now open</span>
               </div>
               <h2 className="text-xl md:text-2xl font-bold text-white leading-tight">
-                Master Advanced Glaucoma Management
+                Beyond the Phoropter: Redefining the Modern Optometrist
               </h2>
               <p className="text-blue-100/80 text-sm max-w-2xl">
-                Evidence-based clinical learning module specifically curated for modern optometrists.
+                A career-defining module specifically curated for optometrists ready to lead the future of eye care.
               </p>
             </div>
             
