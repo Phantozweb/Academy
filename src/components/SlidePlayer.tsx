@@ -29,6 +29,11 @@ export function SlidePlayer() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [volume, setVolume] = useState(80);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  
+  // Mandatory viewing state
+  const [highestSlideReached, setHighestSlideReached] = useState(1);
+  const [maxProgressPerSlide, setMaxProgressPerSlide] = useState<number[]>(new Array(SLIDE_COUNT).fill(0));
+  
   const playerRef = useRef<HTMLDivElement>(null);
 
   const nextSlide = useCallback(() => {
@@ -37,27 +42,41 @@ export function SlidePlayer() {
       setProgress(100);
       return;
     }
-    setCurrentSlide((prev) => prev + 1);
+    const nextS = currentSlide + 1;
+    setCurrentSlide(nextS);
+    if (nextS > highestSlideReached) {
+      setHighestSlideReached(nextS);
+    }
     setProgress(0);
     setIsLoaded(false);
-  }, [currentSlide]);
+  }, [currentSlide, highestSlideReached]);
 
+  // Handle slide playback progress
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isPlaying) {
       interval = setInterval(() => {
         setProgress((prev) => {
-          if (prev >= 100) {
+          const nextProgress = prev >= 100 ? 100 : prev + 1;
+          
+          // Update the "watched" memory for this specific slide
+          setMaxProgressPerSlide(prevMax => {
+            const newMax = [...prevMax];
+            if (nextProgress > newMax[currentSlide - 1]) {
+              newMax[currentSlide - 1] = nextProgress;
+            }
+            return newMax;
+          });
+
+          if (nextProgress === 100) {
             nextSlide();
-            return 100;
           }
-          // Using a faster preview timing: 10 seconds per slide
-          return prev + 1; 
+          return nextProgress;
         });
-      }, 100);
+      }, 100); // 10 seconds per slide
     }
     return () => clearInterval(interval);
-  }, [isPlaying, nextSlide]);
+  }, [isPlaying, nextSlide, currentSlide]);
 
   const toggleFullscreen = () => {
     if (!playerRef.current) return;
@@ -86,6 +105,22 @@ export function SlidePlayer() {
     setProgress(0);
     setIsPlaying(true);
     setIsLoaded(false);
+    // Note: We don't reset maxProgressPerSlide here so user can still skip forward to what they already saw if they want
+  };
+
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const clickedProgress = Math.round((x / rect.width) * 100);
+    
+    // Logic: User can seek anywhere if they've reached a higher slide
+    // OR seek up to the max progress they've reached in the current slide
+    const isPastSlide = currentSlide < highestSlideReached;
+    const maxAllowed = isPastSlide ? 100 : maxProgressPerSlide[currentSlide - 1];
+
+    if (clickedProgress <= maxAllowed) {
+      setProgress(clickedProgress);
+    }
   };
 
   return (
@@ -147,12 +182,21 @@ export function SlidePlayer() {
 
         {/* Playback Progress & HUD Bottom */}
         <div className="space-y-6">
-          <div className="relative group/progress cursor-default">
-            <Progress value={progress} className="h-1.5 bg-white/10 rounded-full overflow-hidden" />
-            <div 
-              className="absolute top-0 left-0 h-1.5 bg-secondary shadow-[0_0_15px_rgba(74,209,209,0.6)] transition-all duration-300 rounded-full" 
-              style={{ width: `${progress}%` }} 
-            />
+          <div 
+            className="relative group/progress cursor-pointer h-4 flex items-center"
+            onClick={handleSeek}
+          >
+            <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden relative">
+              <div 
+                className="absolute top-0 left-0 h-full bg-secondary shadow-[0_0_15px_rgba(74,209,209,0.6)] transition-all duration-300 rounded-full" 
+                style={{ width: `${progress}%` }} 
+              />
+              {/* Visualize the "watched" area which is seekable */}
+              <div 
+                className="absolute top-0 left-0 h-full bg-white/20 transition-all duration-300 rounded-full" 
+                style={{ width: `${maxProgressPerSlide[currentSlide - 1]}%` }} 
+              />
+            </div>
           </div>
           
           <div className="flex items-center justify-between">
