@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -7,7 +6,7 @@ import { Course } from '@/lib/courses';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Clock, BarChart, GraduationCap, ArrowRight } from 'lucide-react';
+import { Clock, BarChart, ArrowRight, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function CourseCard({ course }: { course: Course }) {
@@ -24,7 +23,7 @@ export function CourseCard({ course }: { course: Course }) {
           data-ai-hint={image?.imageHint}
         />
         <div className="absolute top-3 left-3 flex gap-2">
-          <Badge className="bg-primary/90 hover:bg-primary">{course.category}</Badge>
+          <Badge className="bg-primary/90 hover:bg-primary uppercase tracking-tighter text-[10px]">{course.category}</Badge>
         </div>
       </div>
 
@@ -45,13 +44,13 @@ export function CourseCard({ course }: { course: Course }) {
       </CardContent>
 
       <CardFooter className="p-5 pt-0 border-t mt-4 border-primary/5 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <GraduationCap className="h-4 w-4" />
-          <span>{course.instructor.name}</span>
+        <div className="flex items-center gap-2 text-xs font-bold text-secondary uppercase tracking-tight">
+          <Calendar className="h-4 w-4" />
+          <span>Sunday March 2026</span>
         </div>
         <Link href={`/courses/${course.id}`}>
           <Button variant="ghost" size="sm" className="text-primary hover:text-secondary p-0 h-auto group/btn">
-            View Course <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
+            View Details <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
           </Button>
         </Link>
       </CardFooter>
