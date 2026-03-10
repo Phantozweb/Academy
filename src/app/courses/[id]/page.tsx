@@ -127,10 +127,10 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1">
                   <h2 className="text-2xl font-bold text-primary">Academy Curriculum</h2>
-                  <p className="text-sm text-muted-foreground">Complete both modules to unlock your certification of excellence.</p>
+                  <p className="text-sm text-muted-foreground">Complete all modules to unlock your certification of excellence.</p>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-bold text-secondary uppercase tracking-widest bg-secondary/5 px-3 py-1.5 rounded-full border border-secondary/10">
-                   <Award className="h-3.5 w-3.5" /> 2 Modules Required
+                   <Award className="h-3.5 w-3.5" /> {course.curriculum.length} Modules Required
                 </div>
               </div>
               

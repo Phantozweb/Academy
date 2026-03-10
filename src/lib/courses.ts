@@ -39,7 +39,7 @@ export const courses: Course[] = [
     longDescription: 'In an evolving healthcare landscape, the role of the optometrist is expanding far beyond traditional refractions. This comprehensive course explores advanced diagnostics, interdisciplinary collaboration, and the adoption of cutting-edge technologies. Participants will learn how to redefine their clinical value, improve patient outcomes in complex cases, and establish themselves as leaders in the modern eye care ecosystem.',
     category: 'Clinical Care',
     level: 'Advanced',
-    duration: '15 Hours',
+    duration: '30 Hours',
     instructor: instructors[0],
     image: 'course-optometry',
     objectives: [
@@ -57,6 +57,16 @@ export const courses: Course[] = [
       { 
         title: 'MODULE 2: THE VISIBILITY PLAYBOOK FOR OPTOMETRISTS', 
         duration: '8 Hours',
+        isLocked: true
+      },
+      { 
+        title: 'MODULE 3: DEPTH THAT CANNOT BE FAKED', 
+        duration: '6 Hours',
+        isLocked: true
+      },
+      { 
+        title: 'MODULE 4: THE LONG GAME — YOUR OPTOMETRY CAREER BEYOND THE PHOROPTER', 
+        duration: '9 Hours',
         isLocked: true
       }
     ],
