@@ -24,23 +24,23 @@ export default function Home() {
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 bg-secondary/20 backdrop-blur-sm px-4 py-2 rounded-full border border-secondary/30 text-white">
               <GraduationCap className="h-4 w-4 text-secondary" />
-              <span className="text-sm font-semibold">Welcome to Focuslinks Academy</span>
+              <span className="text-sm font-semibold">Elevating Clinical Standards</span>
             </div>
             <h1 className="text-5xl md:text-7xl font-headline font-bold leading-tight">
-              Empowering the Next <br />
-              <span className="text-secondary">Generation of Eye Care</span>
+              Advancing Eye Care <br />
+              <span className="text-secondary">Through Excellence</span>
             </h1>
             <p className="text-xl text-blue-50/80 leading-relaxed max-w-2xl">
-              The official education wing of Focuslinks. Access specialized clinical modules, certification paths, and exclusive industry research.
+              Focuslinks Academy is the premier clinical learning environment for eye care professionals, offering specialized certification paths and evidence-based clinical modules.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Link href="/courses">
                 <Button size="lg" className="bg-primary hover:bg-primary/90 text-white h-14 px-8 rounded-full text-lg w-full sm:w-auto">
-                  Browse Catalog <ArrowRight className="ml-2 h-5 w-5" />
+                  Explore Courses <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <Button size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 text-white border-white/30 backdrop-blur-md h-14 px-8 rounded-full text-lg">
-                View Learning Paths
+                Certification Paths
               </Button>
             </div>
           </div>

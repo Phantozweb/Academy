@@ -1,4 +1,3 @@
-
 import { CourseDirectory } from '@/components/CourseDirectory';
 import { BookOpen, GraduationCap, Laptop, Briefcase } from 'lucide-react';
 
@@ -11,10 +10,10 @@ export default function CoursesPage() {
         <div className="container mx-auto relative z-10">
           <div className="max-w-3xl space-y-4">
             <h1 className="text-4xl md:text-5xl font-headline font-bold text-white">
-              Course <span className="text-secondary">Portal</span>
+              Academy <span className="text-secondary">Course Portal</span>
             </h1>
             <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed">
-              Welcome to the Focuslinks learning environment. Explore our professional curriculum designed for clinical excellence and practice growth.
+              Professional curriculum designed for clinical excellence and practice growth. Access your learning dashboard and accredited modules here.
             </p>
           </div>
         </div>
