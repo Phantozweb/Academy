@@ -1,11 +1,15 @@
 
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { courses } from '@/lib/courses';
+import { use, useEffect, useState } from 'react';
+import { courses, Course } from '@/lib/courses';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AbstractGenerator } from '@/components/AbstractGenerator';
 import { 
   Clock, 
@@ -19,8 +23,9 @@ import {
   Award
 } from 'lucide-react';
 
-export default function CoursePage({ params }: { params: { id: string } }) {
-  const course = courses.find(c => c.id === params.id);
+export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const course = courses.find(c => c.id === id);
 
   if (!course) {
     notFound();
@@ -35,7 +40,7 @@ export default function CoursePage({ params }: { params: { id: string } }) {
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-primary transition-colors">Home</Link>
         <ChevronRight className="h-4 w-4" />
-        <Link href="/" className="hover:text-primary transition-colors">Courses</Link>
+        <Link href="/courses" className="hover:text-primary transition-colors">Course Portal</Link>
         <ChevronRight className="h-4 w-4" />
         <span className="text-primary font-medium">{course.title}</span>
       </div>
@@ -90,7 +95,6 @@ export default function CoursePage({ params }: { params: { id: string } }) {
             </div>
           </div>
 
-          {/* Detailed Tabs/Sections */}
           <div className="space-y-8">
             <section className="space-y-4">
               <h2 className="text-2xl font-bold text-primary">About the Course</h2>
