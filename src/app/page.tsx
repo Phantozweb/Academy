@@ -2,7 +2,8 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { CourseDirectory } from '@/components/CourseDirectory';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Star, Users, Award, ShieldCheck, GraduationCap, Sparkles } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowRight, Star, Users, Award, ShieldCheck, GraduationCap, Sparkles, Target, Eye } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Home() {
@@ -40,7 +41,7 @@ export default function Home() {
                 </Button>
               </Link>
               <Button size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 text-white border-white/30 backdrop-blur-md h-14 px-8 rounded-full text-lg">
-                Why Join Us?
+                Academy Vision
               </Button>
             </div>
           </div>
@@ -91,44 +92,69 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SEO Content Section */}
-      <section className="py-20 bg-white border-y">
+      {/* Our Vision Section - High Impact Aesthetic */}
+      <section id="vision" className="py-24 bg-white relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
         <div className="container mx-auto px-4 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div className="space-y-6">
-              <h3 className="text-3xl font-bold text-primary">Why Focuslinks Academy?</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                In a rapidly evolving clinical landscape, staying updated with evidence-based practices is crucial. Focuslinks Academy bridges the gap between theoretical knowledge and clinical application.
-              </p>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <div className="h-6 w-6 rounded-full bg-secondary/20 flex items-center justify-center text-secondary shrink-0 mt-1">
-                    <GraduationCap className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <span className="font-bold block">Structured Learning</span>
-                    <span className="text-sm text-muted-foreground">Comprehensive modules designed by leading ophthalmologists.</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="h-6 w-6 rounded-full bg-secondary/20 flex items-center justify-center text-secondary shrink-0 mt-1">
-                    <ShieldCheck className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <span className="font-bold block">Verified Standards</span>
-                    <span className="text-sm text-muted-foreground">Our curriculum follows international clinical guidelines.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-            <div className="relative h-[400px] rounded-3xl overflow-hidden shadow-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="relative h-[500px] rounded-[40px] overflow-hidden shadow-2xl group">
               <Image 
-                src="https://picsum.photos/seed/academy-seo/800/600" 
-                alt="Focuslinks Academy Clinical Education"
+                src="https://picsum.photos/seed/vision-academy/800/1000" 
+                alt="Focuslinks Academy Vision"
                 fill
-                className="object-cover"
-                data-ai-hint="medical training"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                data-ai-hint="medical laboratory"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent"></div>
+              <div className="absolute bottom-10 left-10 text-white">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="h-1 w-8 bg-secondary"></div>
+                  <span className="text-sm font-bold uppercase tracking-widest">Global Standards</span>
+                </div>
+                <h3 className="text-2xl font-bold">Clinical Excellence</h3>
+              </div>
+            </div>
+            <div className="space-y-10">
+              <div className="space-y-4">
+                <Badge className="bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/20 px-4 py-1">
+                  Our Purpose
+                </Badge>
+                <h2 className="text-4xl md:text-5xl font-headline font-bold text-primary leading-tight">
+                  Our Vision for <span className="text-secondary italic">Excellence</span>
+                </h2>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  To be the global benchmark for clinical excellence in eye care education, empowering the next generation of ophthalmologists and optometrists with evidence-based expertise and innovative practice methods.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <div className="h-12 w-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary">
+                    <Target className="h-6 w-6" />
+                  </div>
+                  <h4 className="font-bold text-lg">The Mission</h4>
+                  <p className="text-sm text-muted-foreground">Bridging the gap between theoretical knowledge and real-world clinical application through structured, peer-reviewed curriculum.</p>
+                </div>
+                <div className="space-y-3">
+                  <div className="h-12 w-12 rounded-2xl bg-secondary/5 flex items-center justify-center text-secondary">
+                    <Eye className="h-6 w-6" />
+                  </div>
+                  <h4 className="font-bold text-lg">The Focus</h4>
+                  <p className="text-sm text-muted-foreground">Focusing on high-impact diagnostic tools and surgical advancements that redefine patient outcomes in modern ophthalmology.</p>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-muted/30">
+                <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 rounded-full border-2 border-primary/20 flex items-center justify-center bg-primary/5">
+                    <GraduationCap className="h-8 w-8 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-primary uppercase tracking-tighter">Academic Integrity</p>
+                    <p className="text-xs text-muted-foreground font-medium">Verified by International Clinical Guidelines</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
