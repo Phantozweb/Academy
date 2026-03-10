@@ -4,8 +4,14 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Focuslinks Academy | Eye Care Professional Education',
-  description: 'Advance your career in eye care with professional courses from Focuslinks Academy.',
+  title: 'Focuslinks Academy | Professional Eye Care Education & Certification',
+  description: 'Advance your clinical expertise with Focuslinks Academy. Our newly launched platform offers evidence-based courses for eye care professionals. Join our first cohort today.',
+  keywords: ['eye care education', 'ophthalmology courses', 'optometry training', 'clinical excellence', 'Focuslinks Academy'],
+  openGraph: {
+    title: 'Focuslinks Academy | Professional Eye Care Education',
+    description: 'Premier clinical learning for eye care professionals. Now Open.',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
