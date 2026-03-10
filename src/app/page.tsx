@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { CourseDirectory } from '@/components/CourseDirectory';
@@ -10,9 +11,9 @@ export default function Home() {
   const heroImg = PlaceHolderImages.find(img => img.id === 'hero-bg');
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative h-[650px] flex items-center overflow-hidden">
+      <section className="relative h-[650px] flex items-center overflow-hidden w-full">
         <Image
           src={heroImg?.imageUrl || ''}
           alt="Focuslinks Academy - Professional Optometry Education"
@@ -51,8 +52,8 @@ export default function Home() {
       </section>
 
       {/* Custom Advertisement Banner - Compact Rectangular Style */}
-      <section className="relative z-20 -mt-12 mx-4 md:mx-12">
-        <div className="bg-gradient-to-r from-primary to-blue-900 rounded-2xl shadow-xl overflow-hidden border border-white/10">
+      <section className="relative z-20 -mt-12 mx-4 md:mx-12 overflow-hidden rounded-2xl">
+        <div className="bg-gradient-to-r from-primary to-blue-900 shadow-xl overflow-hidden border border-white/10">
           <div className="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 gap-6">
             <div className="flex-1 space-y-3 text-center md:text-left">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
@@ -84,7 +85,7 @@ export default function Home() {
       </section>
 
       {/* Featured Launch Course */}
-      <section className="py-24 px-4 md:px-8 bg-background">
+      <section className="py-24 px-4 md:px-8 bg-background w-full">
         <div className="container mx-auto space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-4">
@@ -100,7 +101,7 @@ export default function Home() {
       </section>
 
       {/* Our Vision Section - High Impact Aesthetic */}
-      <section id="vision" className="py-24 bg-white relative overflow-hidden">
+      <section id="vision" className="py-24 bg-white relative overflow-hidden w-full">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
         <div className="container mx-auto px-4 md:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -168,7 +169,7 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-primary text-white py-24 px-4 md:px-8 overflow-hidden relative">
+      <section className="bg-primary text-white py-24 px-4 md:px-8 overflow-hidden relative w-full">
         <div className="absolute -right-20 -bottom-20 bg-secondary/10 h-80 w-80 rounded-full blur-3xl"></div>
         <div className="absolute -left-20 -top-20 bg-secondary/10 h-80 w-80 rounded-full blur-3xl"></div>
         <div className="container mx-auto text-center space-y-8 relative z-10">
