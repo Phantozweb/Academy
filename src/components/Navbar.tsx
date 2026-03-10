@@ -1,9 +1,8 @@
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Eye, Search } from 'lucide-react';
+import { GraduationCap, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -15,9 +14,12 @@ export function Navbar() {
       <div className="container mx-auto flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <div className="bg-primary p-1.5 rounded-lg text-primary-foreground">
-            <Eye className="h-6 w-6" />
+            <GraduationCap className="h-6 w-6" />
           </div>
-          <span className="font-headline font-bold text-xl text-primary tracking-tight">Focuslinks</span>
+          <div className="flex flex-col leading-none">
+            <span className="font-headline font-bold text-lg text-primary tracking-tight">Focuslinks</span>
+            <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Academy</span>
+          </div>
         </Link>
 
         <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
@@ -37,10 +39,10 @@ export function Navbar() {
               pathname.startsWith('/courses') ? "text-primary font-semibold" : "text-muted-foreground"
             )}
           >
-            Courses
+            Course Catalog
           </Link>
           <Link href="#" className="transition-colors hover:text-primary text-muted-foreground">Instructors</Link>
-          <Link href="#" className="transition-colors hover:text-primary text-muted-foreground">Resources</Link>
+          <Link href="#" className="transition-colors hover:text-primary text-muted-foreground">CME Credits</Link>
         </div>
 
         <div className="flex items-center gap-4">
@@ -48,7 +50,7 @@ export function Navbar() {
             <Search className="h-5 w-5" />
           </Button>
           <Button variant="outline" size="sm" className="hidden sm:flex border-primary text-primary hover:bg-primary/10">
-            Sign In
+            Student Login
           </Button>
           <Link href="/courses">
             <Button size="sm" className="bg-primary hover:bg-primary/90">

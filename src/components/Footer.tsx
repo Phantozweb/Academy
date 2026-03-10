@@ -1,5 +1,4 @@
-
-import { Eye, Mail, Phone, MapPin } from 'lucide-react';
+import { GraduationCap, Mail, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 
 export function Footer() {
@@ -9,46 +8,49 @@ export function Footer() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <div className="bg-primary p-1 rounded-md text-primary-foreground">
-              <Eye className="h-5 w-5" />
+              <GraduationCap className="h-5 w-5" />
             </div>
-            <span className="font-headline font-bold text-lg text-primary">Focuslinks</span>
+            <div className="flex flex-col leading-none">
+              <span className="font-headline font-bold text-lg text-primary">Focuslinks</span>
+              <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Academy</span>
+            </div>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Empowering eye care professionals through world-class clinical education and technological integration.
+            The premier clinical learning environment for eye care professionals. Empowering excellence through evidence-based education.
           </p>
         </div>
 
         <div>
-          <h4 className="font-semibold mb-4 text-primary">Quick Links</h4>
+          <h4 className="font-semibold mb-4 text-primary">Academy</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link href="#" className="hover:text-primary transition-colors">Course Directory</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Upcoming Webinars</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Certification Programs</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Partner Clinics</Link></li>
+            <li><Link href="/courses" className="hover:text-primary transition-colors">Course Catalog</Link></li>
+            <li><Link href="#" className="hover:text-primary transition-colors">CME Certifications</Link></li>
+            <li><Link href="#" className="hover:text-primary transition-colors">Instructor Directory</Link></li>
+            <li><Link href="#" className="hover:text-primary transition-colors">Scholarships</Link></li>
           </ul>
         </div>
 
         <div>
           <h4 className="font-semibold mb-4 text-primary">Resources</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link href="#" className="hover:text-primary transition-colors">Help Center</Link></li>
+            <li><Link href="#" className="hover:text-primary transition-colors">Learning Dashboard</Link></li>
             <li><Link href="#" className="hover:text-primary transition-colors">Clinical Guides</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Case Studies</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Research Papers</Link></li>
+            <li><Link href="#" className="hover:text-primary transition-colors">Student Support</Link></li>
+            <li><Link href="#" className="hover:text-primary transition-colors">Research Archives</Link></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-semibold mb-4 text-primary">Contact Us</h4>
+          <h4 className="font-semibold mb-4 text-primary">Contact Academy</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> edu@focuslinks.com</li>
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4" /> +1 (800) EYE-PROS</li>
-            <li className="flex items-center gap-2"><MapPin className="h-4 w-4" /> 123 Vision Way, San Francisco</li>
+            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> academy@focuslinks.in</li>
+            <li className="flex items-center gap-2"><Phone className="h-4 w-4" /> +91-XXX-XXX-XXXX</li>
+            <li className="flex items-center gap-2"><MapPin className="h-4 w-4" /> Education Block, Focuslinks HQ</li>
           </ul>
         </div>
       </div>
       <div className="container mx-auto border-t mt-12 pt-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Focuslinks Education Platform. All rights reserved.
+        © {new Date().getFullYear()} Focuslinks Academy. All rights reserved.
       </div>
     </footer>
   );
