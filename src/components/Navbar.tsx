@@ -33,8 +33,8 @@ export function Navbar() {
             <GraduationCap className="h-6 w-6" />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="font-headline font-bold text-lg text-primary tracking-tight">Focuslinks</span>
-            <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Academy</span>
+            <span className="font-headline font-bold text-lg text-black tracking-tight">Academy</span>
+            <span className="text-[10px] font-medium text-muted-foreground lowercase tracking-tight">focuslinks.in</span>
           </div>
         </Link>
 
@@ -79,15 +79,15 @@ export function Navbar() {
             <SheetContent side="right" className="w-[300px] sm:w-[350px] border-l-primary/10">
               <SheetHeader className="mb-8 border-b pb-4">
                 <SheetTitle className="text-left">
-                  <Link href="/" className="flex items-center gap-2" onClick={() => setIsOpen(false)}>
+                  <div className="flex items-center gap-2">
                     <div className="bg-primary p-1.5 rounded-lg text-primary-foreground">
                       <GraduationCap className="h-6 w-6" />
                     </div>
                     <div className="flex flex-col leading-none">
-                      <span className="font-headline font-bold text-lg text-primary tracking-tight">Focuslinks</span>
-                      <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Academy</span>
+                      <span className="font-headline font-bold text-lg text-black tracking-tight">Academy</span>
+                      <span className="text-[10px] font-medium text-muted-foreground lowercase tracking-tight">focuslinks.in</span>
                     </div>
-                  </Link>
+                  </div>
                 </SheetTitle>
               </SheetHeader>
               <div className="flex flex-col space-y-4">

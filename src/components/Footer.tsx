@@ -11,8 +11,8 @@ export function Footer() {
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="font-headline font-bold text-lg text-primary">Focuslinks</span>
-              <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">Academy</span>
+              <span className="font-headline font-bold text-lg text-black">Academy</span>
+              <span className="text-[10px] font-medium text-muted-foreground lowercase tracking-tight">focuslinks.in</span>
             </div>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -25,7 +25,6 @@ export function Footer() {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link href="/courses" className="hover:text-primary transition-colors">Course Catalog</Link></li>
             <li><Link href="#" className="hover:text-primary transition-colors">CME Certifications</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Instructor Directory</Link></li>
             <li><Link href="#" className="hover:text-primary transition-colors">Scholarships</Link></li>
           </ul>
         </div>
@@ -36,7 +35,6 @@ export function Footer() {
             <li><Link href="#" className="hover:text-primary transition-colors">Learning Dashboard</Link></li>
             <li><Link href="#" className="hover:text-primary transition-colors">Clinical Guides</Link></li>
             <li><Link href="#" className="hover:text-primary transition-colors">Student Support</Link></li>
-            <li><Link href="#" className="hover:text-primary transition-colors">Research Archives</Link></li>
           </ul>
         </div>
 
