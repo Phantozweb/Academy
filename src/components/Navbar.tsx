@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Search, Menu, X } from 'lucide-react';
+import { GraduationCap, Search, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -67,11 +67,6 @@ export function Navbar() {
             <Button variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/10 rounded-full px-5">
               Student Login
             </Button>
-            <Link href="/courses">
-              <Button size="sm" className="bg-primary hover:bg-primary/90 rounded-full px-5">
-                Start Learning
-              </Button>
-            </Link>
           </div>
 
           {/* Mobile Menu Trigger */}
@@ -116,11 +111,6 @@ export function Navbar() {
                   <Button variant="outline" className="w-full justify-center border-primary text-primary rounded-full">
                     Student Login
                   </Button>
-                  <Link href="/courses" onClick={() => setIsOpen(false)} className="block">
-                    <Button className="w-full bg-primary hover:bg-primary/90 rounded-full">
-                      Start Learning
-                    </Button>
-                  </Link>
                 </div>
               </div>
             </SheetContent>
