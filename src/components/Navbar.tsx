@@ -16,7 +16,7 @@ import {
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/courses', label: 'Course Catalog' },
+  { href: '/courses', label: 'Courses' },
 ];
 
 export function Navbar() {
@@ -24,7 +24,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="w-full border-b bg-white px-4 md:px-8 z-50">
+    <nav className="w-full border-b bg-white px-4 md:px-8 z-50 sticky top-0">
       <div className="container mx-auto flex h-20 items-center justify-between">
         {/* Logo - Branding: Academy in black, focuslinks.in below */}
         <Link href="/" className="flex items-center gap-3 shrink-0">
