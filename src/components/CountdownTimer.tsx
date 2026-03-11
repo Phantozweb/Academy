@@ -11,7 +11,7 @@ export function CountdownTimer() {
   });
 
   useEffect(() => {
-    const targetDate = new Date('March 1, 2026 00:00:00').getTime();
+    const targetDate = new Date('March 28, 2026 00:00:00').getTime();
 
     const interval = setInterval(() => {
       const now = new Date().getTime();

@@ -26,7 +26,9 @@ import {
   Target,
   BookOpen,
   Info,
-  Layers
+  Layers,
+  Sparkles,
+  AlertCircle
 } from 'lucide-react';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
@@ -42,7 +44,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       {/* Course Header / Banner */}
       <section className="bg-primary pt-12 pb-24 px-4 md:px-8 border-b border-primary/10">
         <div className="container mx-auto">
-          {/* Breadcrumbs - Responsive Hide/Show */}
+          {/* Breadcrumbs */}
           <div className="flex items-center gap-2 text-sm text-blue-100/60 mb-8 overflow-hidden whitespace-nowrap">
             <Link href="/" className="hover:text-white transition-colors shrink-0">Home</Link>
             <ChevronRight className="h-3 w-3 shrink-0" />
@@ -90,7 +92,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           
           {/* Left Side: Player & Content Tabs */}
           <div className="lg:col-span-8 space-y-8 w-full min-w-0">
-            {/* Slide Player - Full Width Container */}
+            {/* Slide Player */}
             <div className="w-full shadow-2xl rounded-[2.5rem] overflow-hidden bg-black border-4 border-white">
               <SlidePlayer />
             </div>
@@ -225,25 +227,33 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
                 <CardHeader className="bg-primary text-white p-10 text-center space-y-4 relative">
                   <div className="absolute top-4 right-4 text-white/10">
-                    <ShieldCheck className="h-12 w-12" />
+                    <Sparkles className="h-12 w-12 animate-pulse" />
                   </div>
-                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Full Enrollment Access</div>
+                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Founding Cohort Offer</div>
                   <div className="space-y-1">
-                    <div className="text-5xl font-black">$49.00</div>
-                    <p className="text-blue-100/60 text-[9px] font-bold uppercase tracking-widest">Single Professional Payment</p>
+                    <div className="text-5xl font-black text-secondary uppercase italic">Free</div>
+                    <p className="text-blue-100/60 text-[9px] font-bold uppercase tracking-widest">For Focuslinks Members Only</p>
                   </div>
                   <div className="pt-6 border-t border-white/10">
-                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Next Cohort Countdown</p>
+                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Cohort Launch Countdown</p>
                     <CountdownTimer />
                   </div>
                 </CardHeader>
                 <CardContent className="p-10 space-y-8">
+                  <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-start gap-3">
+                    <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
+                    <p className="text-[10px] font-bold text-amber-900 leading-relaxed uppercase tracking-tight">
+                      Limited Time: Free access ends soon. Course moves to paid section after March 28 launch. 
+                      <span className="block mt-1 font-black underline italic">First come, first served.</span>
+                    </p>
+                  </div>
+
                   <div className="space-y-5">
                     {[
                       { icon: <Award className="h-4 w-4" />, label: "Certification", val: "Professional" },
-                      { icon: <Calendar className="h-4 w-4" />, label: "Access Period", val: "Lifetime" },
+                      { icon: <Calendar className="h-4 w-4" />, label: "Starts On", val: "March 28, 2026" },
                       { icon: <FileText className="h-4 w-4" />, label: "Resource Kit", val: "Included" },
-                      { icon: <Users className="h-4 w-4" />, label: "Peer Cohort", val: "Verified" }
+                      { icon: <Users className="h-4 w-4" />, label: "Seat Limit", val: "Limited" }
                     ].map((item, idx) => (
                       <div key={idx} className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground flex items-center gap-3 font-bold">
@@ -254,9 +264,14 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                     ))}
                   </div>
                   
-                  <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl shadow-secondary/20 font-black transition-all hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
-                    Enroll In Academy
-                  </Button>
+                  <div className="space-y-3">
+                    <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl shadow-secondary/20 font-black transition-all hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
+                      Reserve Your Spot
+                    </Button>
+                    <Button variant="outline" className="w-full h-12 rounded-xl border-primary/20 text-primary font-black uppercase tracking-widest text-[10px] hover:bg-primary/5 transition-all">
+                      Book Early Access Slot
+                    </Button>
+                  </div>
                   
                   <p className="text-[9px] font-black uppercase tracking-widest text-center text-muted-foreground/40 leading-relaxed">
                     Verified Optometrist Professional Identity Education <br /> Secured by Focuslinks Academy
