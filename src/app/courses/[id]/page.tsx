@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use } from 'react';
+import { useState, use, useEffect } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { courses } from '@/lib/courses';
@@ -48,6 +48,15 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [isReserveOpen, setIsReserveOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    // Attempt to register a dummy service worker to support showNotification on mobile
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Silent catch: sw.js might not exist, but some browsers need a registration attempt
+      });
+    }
+  }, []);
+
   if (!course) {
     notFound();
   }
@@ -62,16 +71,22 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       permission = await Notification.requestPermission();
       if (permission === "granted") {
         toast({
-          title: "Alerts Enabled",
-          description: "Testing notification system... sending in 5 seconds.",
+          title: "Permission Granted",
+          description: "Notification test starting... Wait 5 seconds.",
         });
       } else {
         toast({
           variant: "destructive",
-          title: "Alerts Blocked",
-          description: "Please enable notifications in your browser to receive launch alerts.",
+          title: "Permission Denied",
+          description: "Please allow notifications in your browser settings to receive alerts.",
         });
       }
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Unsupported Browser",
+        description: "Your browser doesn't support push notifications.",
+      });
     }
 
     // 5-second delay for testing
@@ -83,18 +98,24 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         const title = "Focuslinks Academy";
         const options = {
           body: `Confirmed: Your spot for "${course.title}" is reserved. We'll alert you again on March 28!`,
-          icon: "/favicon.ico"
+          icon: "https://picsum.photos/seed/focus/128/128",
+          badge: "https://picsum.photos/seed/focus/128/128",
+          tag: "launch-reservation"
         };
 
         try {
-          // Attempt standard constructor
+          // Attempt standard constructor (Works on most desktops)
           new Notification(title, options);
         } catch (err) {
           // Fallback for browsers (like mobile Chrome) that require ServiceWorkerRegistration
           if ('serviceWorker' in navigator) {
-            const registration = await navigator.serviceWorker.ready;
-            if (registration && 'showNotification' in registration) {
-              registration.showNotification(title, options);
+            try {
+              const registration = await navigator.serviceWorker.ready;
+              if (registration && 'showNotification' in registration) {
+                await registration.showNotification(title, options);
+              }
+            } catch (swErr) {
+              console.error("ServiceWorker notification failed:", swErr);
             }
           }
         }
@@ -102,7 +123,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
       toast({
         title: "Spot Reserved!",
-        description: "You're in the founding cohort. You'll receive a notification on launch day.",
+        description: "Registration confirmed. You'll receive an alert on launch day.",
       });
     }, 5000);
   }
