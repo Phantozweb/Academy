@@ -97,7 +97,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
             {/* Tabbed Content Navigation */}
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="bg-white p-1 rounded-2xl border shadow-sm h-14 md:h-16 w-full md:w-auto grid grid-cols-3 md:flex md:inline-flex mb-6 overflow-hidden">
+              <TabsList className="bg-white p-1 rounded-2xl border shadow-sm h-14 md:h-16 w-full grid grid-cols-3 mb-6 overflow-hidden">
                 <TabsTrigger value="overview" className="rounded-xl font-black uppercase tracking-widest text-[9px] md:text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
                   <Info className="h-3.5 w-3.5 mr-2 hidden sm:block" /> Overview
                 </TabsTrigger>
