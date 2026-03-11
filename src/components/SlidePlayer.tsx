@@ -15,7 +15,8 @@ import {
   Award,
   ChevronRight,
   Coffee,
-  VolumeX
+  VolumeX,
+  FastForward
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -34,7 +35,7 @@ const getAudioFilename = (index: number) => {
     case 3: return 'slide%202.wav'; 
     case 4: return 'slide%203.wav'; 
     case 5: return 'slide%204.wav'; 
-    case 6: return 'slide%205.wav'; 
+    case 6: return 'slide%205.wav'; // Fixed naming for slide 5
     case 7: return 'slide%206.wav'; 
     case 8: return 'slide%207.wav'; 
     case 9: return 'slide8.wav';
@@ -102,7 +103,6 @@ export function SlidePlayer() {
       setIsAudioLoading(false);
       if (isPlaying) {
         audio.play().catch(() => {
-          // Silent catch for interaction policy
           setIsPlaying(false);
         });
       }
@@ -197,7 +197,6 @@ export function SlidePlayer() {
     const x = e.clientX - rect.left;
     const clickedProgress = (x / rect.width) * 100;
     
-    // Locked forward progress check
     const isPastSlide = currentSlide < highestSlideReached;
     const maxAllowed = isPastSlide ? 100 : (maxProgressPerSlide[currentSlide - 1] || 0);
 
@@ -205,6 +204,16 @@ export function SlidePlayer() {
       const newTime = (clickedProgress / 100) * audioRef.current.duration;
       audioRef.current.currentTime = newTime;
       setProgress(clickedProgress);
+    }
+  };
+
+  const handleTestNext = () => {
+    if (currentSlide < SLIDE_COUNT) {
+      const nextS = currentSlide + 1;
+      setHighestSlideReached(Math.max(highestSlideReached, nextS));
+      setCurrentSlide(nextS);
+      setProgress(0);
+      setIsSlideLoaded(false);
     }
   };
 
@@ -223,7 +232,6 @@ export function SlidePlayer() {
           </div>
         )}
         
-        {/* Current Slide */}
         <Image
           src={`${SLIDE_BASE_URL}/${currentSlide}.png`}
           alt={`Masterclass Slide ${currentSlide}`}
@@ -236,7 +244,6 @@ export function SlidePlayer() {
           priority
         />
 
-        {/* Proactive Preload for Next Slide Image */}
         {currentSlide < SLIDE_COUNT && (
           <div className="hidden">
             <Image 
@@ -265,6 +272,15 @@ export function SlidePlayer() {
             </div>
           </div>
           <div className="flex gap-4">
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="text-white/40 border-white/10 hover:bg-white/10 hover:text-white h-8 text-[10px] font-black uppercase tracking-widest"
+              onClick={handleTestNext}
+            >
+              <FastForward className="h-3 w-3 mr-2" />
+              Dev Skip
+            </Button>
             <Button 
               size="icon" 
               variant="ghost" 
