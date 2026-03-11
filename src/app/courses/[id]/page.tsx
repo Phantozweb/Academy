@@ -56,26 +56,42 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Request Browser Notification Permission
+    let permission: NotificationPermission = "default";
+    
+    // Request Browser Notification Permission immediately
     if ("Notification" in window) {
-      const permission = await Notification.requestPermission();
+      permission = await Notification.requestPermission();
       if (permission === "granted") {
         toast({
           title: "Alerts Enabled",
-          description: "We'll notify you directly on launch morning.",
+          description: "Testing notification system... sending in 5 seconds.",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Alerts Blocked",
+          description: "Please enable notifications in your browser to receive launch alerts.",
         });
       }
     }
 
-    // Simulate form submission
+    // 5-second delay for testing as requested
     setTimeout(() => {
       setIsSubmitting(false);
       setIsReserveOpen(false);
+      
+      // Trigger real browser notification if permission was granted
+      if (permission === "granted") {
+        new Notification("Focuslinks Academy", {
+          body: `Confirmed: Your spot for "${course.title}" is reserved. We'll alert you again on March 28!`,
+        });
+      }
+
       toast({
         title: "Spot Reserved!",
-        description: "You're in the founding cohort. Expect an email with early access details soon.",
+        description: "You're in the founding cohort. You'll receive a notification on launch day.",
       });
-    }, 1500);
+    }, 5000);
   }
 
   return (
