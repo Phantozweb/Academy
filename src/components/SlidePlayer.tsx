@@ -35,7 +35,7 @@ const getAudioFilename = (index: number) => {
     case 3: return 'slide%202.wav'; 
     case 4: return 'slide%203.wav'; 
     case 5: return 'slide%204.wav'; 
-    case 6: return 'slide%205.wav'; // Slide 6 uses slide 5.wav
+    case 6: return 'slide%205.wav'; 
     case 7: return 'slide%206.wav'; 
     case 8: return 'slide%207.wav'; 
     case 9: return 'slide8.wav';
@@ -97,10 +97,17 @@ export function SlidePlayer() {
     audio.src = `${AUDIO_BASE_URL}/${filename}`;
     audio.load();
 
-    // Proactively preload next track
+    // Safety timeout: if audio doesn't load in 6 seconds, assume it failed and allow visual play
+    const loadingTimeout = setTimeout(() => {
+      if (isAudioLoading) {
+        setIsAudioLoading(false);
+      }
+    }, 6000);
+
     preloadNextTrack(currentSlide);
 
     const handleCanPlay = () => {
+      clearTimeout(loadingTimeout);
       setIsAudioLoading(false);
       if (isPlaying) {
         audio.play().catch(() => {
@@ -139,11 +146,11 @@ export function SlidePlayer() {
     };
 
     const handleError = () => {
-      // If audio fails, don't stay stuck. Allow visual presentation.
+      clearTimeout(loadingTimeout);
       setIsAudioLoading(false);
+      // Fallback: If audio fails, simulate a short timer so the slide eventually finishes
       if (isPlaying) {
-        // Mock a 10s timer if audio fails so slide eventually finishes
-        const mockDuration = 10000;
+        const mockDuration = 8000;
         const start = Date.now();
         const interval = setInterval(() => {
            const elapsed = Date.now() - start;
@@ -164,6 +171,7 @@ export function SlidePlayer() {
     audio.addEventListener('error', handleError);
 
     return () => {
+      clearTimeout(loadingTimeout);
       audio.removeEventListener('canplaythrough', handleCanPlay);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
@@ -230,7 +238,7 @@ export function SlidePlayer() {
     }
   };
 
-  const handleTestNext = () => {
+  const handleDevSkip = () => {
     if (currentSlide < SLIDE_COUNT) {
       const nextS = currentSlide + 1;
       setHighestSlideReached(Math.max(highestSlideReached, nextS));
@@ -251,7 +259,7 @@ export function SlidePlayer() {
       )}
     >
       <div className="relative h-full w-full flex items-center justify-center bg-black">
-        {(!isSlideLoaded || isAudioLoading) && (
+        {(!isSlideLoaded || (isAudioLoading && isPlaying)) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
           </div>
@@ -268,19 +276,9 @@ export function SlidePlayer() {
           onLoadingComplete={() => setIsSlideLoaded(true)}
           priority
         />
-
-        {currentSlide < SLIDE_COUNT && (
-          <div className="hidden">
-            <Image 
-              src={`${SLIDE_BASE_URL}/${currentSlide + 1}.png`} 
-              alt="Preload" 
-              width={1} 
-              height={1} 
-            />
-          </div>
-        )}
       </div>
 
+      {/* Control Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-8">
         <div className="flex justify-between items-start">
           <div className="space-y-2">
@@ -292,16 +290,13 @@ export function SlidePlayer() {
                 IDENTITY MASTERCLASS
               </Badge>
             </div>
-            <div className="flex items-center gap-2 text-white/50 text-[11px] font-bold uppercase tracking-[0.15em]">
-              <Lock className="h-3.5 w-3.5" /> Narration Locked Playback
-            </div>
           </div>
           <div className="flex gap-4">
             <Button 
               size="sm" 
               variant="outline" 
               className="text-white/40 border-white/10 hover:bg-white/10 hover:text-white h-8 text-[10px] font-black uppercase tracking-widest"
-              onClick={handleTestNext}
+              onClick={handleDevSkip}
             >
               <FastForward className="h-3 w-3 mr-2" />
               Dev Skip
@@ -339,11 +334,10 @@ export function SlidePlayer() {
               <Button 
                 size="icon" 
                 variant="ghost" 
-                disabled={isAudioLoading}
                 className="text-white hover:text-secondary h-14 w-14 bg-white/5 hover:bg-white/10 rounded-full border border-white/10 transition-all" 
                 onClick={() => setIsPlaying(!isPlaying)}
               >
-                {isAudioLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : isPlaying ? <Pause className="h-7 w-7 fill-current" /> : <Play className="h-7 w-7 fill-current ml-1" />}
+                {isAudioLoading && isPlaying ? <Loader2 className="h-6 w-6 animate-spin" /> : isPlaying ? <Pause className="h-7 w-7 fill-current" /> : <Play className="h-7 w-7 fill-current ml-1" />}
               </Button>
               
               <div className="text-white text-xs font-black font-mono tracking-widest bg-white/10 px-5 py-2 rounded-xl border border-white/10 uppercase shadow-inner">
@@ -373,28 +367,27 @@ export function SlidePlayer() {
                 onClick={handleRestart}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Restart Module
+                Restart
               </Button>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Start Screen */}
       {!isPlaying && progress === 0 && currentSlide === 1 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-xl cursor-pointer transition-all hover:bg-black/80 z-[60]" onClick={() => setIsPlaying(true)}>
-           <div className="bg-primary/30 p-10 rounded-full border-2 border-primary/50 animate-pulse shadow-[0_0_80px_rgba(39,110,202,0.4)] hover:scale-110 transition-transform duration-500">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-xl cursor-pointer z-[60]" onClick={() => setIsPlaying(true)}>
+           <div className="bg-primary/30 p-10 rounded-full border-2 border-primary/50 animate-pulse shadow-[0_0_80px_rgba(39,110,202,0.4)]">
               <Play className="h-20 w-20 text-white fill-white" />
            </div>
            <div className="mt-12 text-center space-y-6">
-             <h2 className="text-white font-black uppercase tracking-[0.5em] text-3xl md:text-4xl">Identity Masterclass</h2>
-             <div className="flex flex-col items-center justify-center gap-4">
-                <Badge variant="secondary" className="text-xs font-black uppercase tracking-widest px-6 py-2 rounded-full shadow-lg">Module 1: The Identity Crisis</Badge>
-                <span className="text-white/40 font-bold uppercase tracking-[0.3em] text-xs">A Mandatory Learning Segment for Optometrists</span>
-             </div>
+             <h2 className="text-white font-black uppercase tracking-[0.5em] text-3xl md:text-4xl">Module 1: Identity</h2>
+             <span className="text-white/40 font-bold uppercase tracking-[0.3em] text-xs">A Mandatory Learning Segment for Optometrists</span>
            </div>
         </div>
       )}
 
+      {/* Completion Screen */}
       {currentSlide === SLIDE_COUNT && progress >= 99 && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/95 backdrop-blur-3xl z-[70] text-white p-12 text-center animate-in fade-in zoom-in duration-700">
            <div className="h-24 w-24 bg-secondary rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(74,209,209,0.5)]">
@@ -407,7 +400,7 @@ export function SlidePlayer() {
                 <Coffee className="h-5 w-5" /> 5-Minute Transition Break
               </div>
               <p className="text-blue-100/80 text-sm leading-relaxed font-medium">
-                Professional growth takes reflection. Please take a short break. Module 2: The Invisible Profession Problem will begin shortly.
+                Professional growth takes reflection. Module 2: The Invisible Profession Problem will begin shortly.
               </p>
            </div>
 
