@@ -51,7 +51,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    // Register the Service Worker for reliable push notifications on load
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' })
         .then(registration => {
@@ -98,36 +97,36 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       description: "Testing Academy secure alerts. Please wait 5 seconds.",
     });
 
-    // 5-second delay for testing
     setTimeout(async () => {
       setIsSubmitting(false);
       setIsReserveOpen(false);
       
       const title = "Focuslinks Academy 🎓";
-      const options: NotificationOptions = {
-        body: `Access Confirmed: Your spot for "${course.title}" is secured. We'll alert you here on March 28!`,
-        icon: "https://picsum.photos/seed/focus/256/256", // High-res icon
-        badge: "https://picsum.photos/seed/focus-badge/128/128", // Status bar badge
-        image: "https://picsum.photos/seed/academy-banner/800/400", // Rich image preview
+      const options = {
+        body: `Founding Cohort Confirmed: Your spot for "${course.title}" is secured. We'll alert you here on March 28!`,
+        icon: "https://picsum.photos/seed/focus-logo/256/256",
+        badge: "https://picsum.photos/seed/focus-badge/128/128",
+        image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
         tag: "academy-launch-reservation",
-        vibrate: [200, 100, 200], // Professional vibration pattern
+        vibrate: [200, 100, 200, 100, 200],
         requireInteraction: true,
+        actions: [
+          { action: 'open', title: '🚀 Open Academy' },
+          { action: 'support', title: '💬 Contact Support' }
+        ],
         data: {
-          url: '/'
+          url: window.location.origin + '/courses'
         }
       };
 
       try {
-        // Primary method: Service Worker (Required for many mobile browsers/Chrome)
         const registration = await navigator.serviceWorker.ready;
         if (registration && 'showNotification' in registration) {
           await registration.showNotification(title, options);
         } else {
-          // Fallback to standard constructor
           new Notification(title, options);
         }
       } catch (err) {
-        // Final fallback if SW is not ready
         try {
           new Notification(title, options);
         } catch (innerErr) {
