@@ -8,7 +8,6 @@ import { courses } from '@/lib/courses';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { AbstractGenerator } from '@/components/AbstractGenerator';
 import { SlidePlayer } from '@/components/SlidePlayer';
 import { CountdownTimer } from '@/components/CountdownTimer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -278,9 +277,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   </p>
                 </CardContent>
               </Card>
-
-              {/* AI Marketing Tool for Students */}
-              <AbstractGenerator course={course} />
               
               {/* Audience Context Card */}
               <Card className="bg-slate-900 text-white border-none rounded-[2.5rem] overflow-hidden shadow-xl">
