@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { use } from 'react';
 import { courses } from '@/lib/courses';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { AbstractGenerator } from '@/components/AbstractGenerator';
 import { SlidePlayer } from '@/components/SlidePlayer';
 import { CountdownTimer } from '@/components/CountdownTimer';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import { 
   Clock, 
   BarChart, 
@@ -21,10 +22,11 @@ import {
   Users,
   Award,
   Calendar,
-  Sparkles,
   ShieldCheck,
   Target,
-  BookOpen
+  BookOpen,
+  Info,
+  Layers
 } from 'lucide-react';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
@@ -36,192 +38,258 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <div className="container mx-auto px-4 md:px-8 py-10 space-y-12">
-      {/* Breadcrumbs */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-        <ChevronRight className="h-4 w-4" />
-        <Link href="/courses" className="hover:text-primary transition-colors">Course Portal</Link>
-        <ChevronRight className="h-4 w-4" />
-        <span className="text-primary font-medium">{course.title}</span>
-      </div>
+    <div className="flex flex-col min-h-screen bg-slate-50/50">
+      {/* Course Header / Banner */}
+      <section className="bg-primary pt-12 pb-24 px-4 md:px-8 border-b border-primary/10">
+        <div className="container mx-auto">
+          {/* Breadcrumbs - Responsive Hide/Show */}
+          <div className="flex items-center gap-2 text-sm text-blue-100/60 mb-8 overflow-hidden whitespace-nowrap">
+            <Link href="/" className="hover:text-white transition-colors shrink-0">Home</Link>
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <Link href="/courses" className="hover:text-white transition-colors shrink-0">Courses</Link>
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <span className="text-white font-bold truncate">{course.title}</span>
+          </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Left Column: Main Content */}
-        <div className="lg:col-span-2 space-y-10">
-          <div className="space-y-6">
-            <div className="flex flex-wrap gap-2">
-              <Badge className="bg-primary text-white hover:bg-primary/90">
+          <div className="max-w-4xl space-y-6 text-center md:text-left">
+            <div className="flex flex-wrap justify-center md:justify-start gap-3">
+              <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-4 py-1">
                 MASTERCLASS
               </Badge>
-              <Badge variant="outline" className="border-secondary text-secondary font-bold uppercase tracking-widest text-[10px]">
-                Professional Visibility Series
+              <Badge variant="outline" className="border-blue-400/30 text-blue-100 font-bold uppercase tracking-[0.2em] text-[10px]">
+                Professional Series
               </Badge>
             </div>
-            <h1 className="text-4xl md:text-5xl font-headline font-bold text-primary leading-tight">
+            
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] uppercase tracking-tighter">
               {course.title}
             </h1>
-            <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl font-medium">
-              A specialized career-development module designed exclusively for the modern optometrist community.
+            
+            <p className="text-lg md:text-xl text-blue-100/80 font-medium max-w-2xl mx-auto md:mx-0 leading-relaxed">
+              {course.shortDescription}
             </p>
-            <div className="flex flex-wrap items-center gap-6 text-sm border-b pb-8">
-              <div className="flex items-center gap-6 py-1">
-                <span className="flex items-center gap-1.5 font-bold text-primary"><Clock className="h-4 w-4 text-secondary" /> {course.duration} Masterclass</span>
-                <span className="flex items-center gap-1.5 font-bold text-primary"><BarChart className="h-4 w-4 text-secondary" /> {course.level} Content</span>
-                <span className="flex items-center gap-1.5 font-bold text-primary"><Award className="h-4 w-4 text-secondary" /> Professional Certification</span>
+
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 pt-4 border-t border-white/10">
+              <div className="flex items-center gap-2 text-white/70 text-xs font-black uppercase tracking-widest">
+                <Clock className="h-4 w-4 text-secondary" /> {course.duration} Masterclass
+              </div>
+              <div className="flex items-center gap-2 text-white/70 text-xs font-black uppercase tracking-widest">
+                <BarChart className="h-4 w-4 text-secondary" /> {course.level} Level
+              </div>
+              <div className="flex items-center gap-2 text-white/70 text-xs font-black uppercase tracking-widest">
+                <Award className="h-4 w-4 text-secondary" /> Certification
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Masterclass Presentation Player */}
-          <section className="space-y-6">
-            <div className="w-full">
+      {/* Main Content Area */}
+      <section className="container mx-auto px-4 md:px-8 -mt-12 pb-24 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Left Side: Player & Content Tabs */}
+          <div className="lg:col-span-8 space-y-8 w-full min-w-0">
+            {/* Slide Player - Full Width Container */}
+            <div className="w-full shadow-2xl rounded-[2.5rem] overflow-hidden bg-black border-4 border-white">
               <SlidePlayer />
             </div>
-          </section>
 
-          <div className="space-y-12">
-            {/* Value Proposition Section */}
-            <section className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="bg-white p-8 rounded-2xl border border-primary/5 shadow-sm space-y-4">
-                  <div className="h-12 w-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary">
-                    <Target className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-xl font-bold text-primary">Strategic Career Growth</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Transform your role from a clinical technician to a recognized authority in eye care. This course teaches you the "invisible skills" that define a successful career.
-                  </p>
-                </div>
-                <div className="bg-white p-8 rounded-2xl border border-primary/5 shadow-sm space-y-4">
-                  <div className="h-12 w-12 rounded-xl bg-secondary/5 flex items-center justify-center text-secondary">
-                    <BookOpen className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-xl font-bold text-primary">Evidence-Based Learning</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Built on real-world clinical scenarios and professional visibility research, this module provides actionable strategies that you can implement immediately.
-                  </p>
-                </div>
-              </div>
-            </section>
+            {/* Tabbed Content Navigation */}
+            <Tabs defaultValue="overview" className="w-full">
+              <TabsList className="bg-white p-1 rounded-2xl border shadow-sm h-14 md:h-16 w-full md:w-auto grid grid-cols-3 md:flex md:inline-flex mb-6 overflow-hidden">
+                <TabsTrigger value="overview" className="rounded-xl font-black uppercase tracking-widest text-[9px] md:text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+                  <Info className="h-3.5 w-3.5 mr-2 hidden sm:block" /> Overview
+                </TabsTrigger>
+                <TabsTrigger value="curriculum" className="rounded-xl font-black uppercase tracking-widest text-[9px] md:text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+                  <Layers className="h-3.5 w-3.5 mr-2 hidden sm:block" /> Curriculum
+                </TabsTrigger>
+                <TabsTrigger value="outcomes" className="rounded-xl font-black uppercase tracking-widest text-[9px] md:text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+                  <Target className="h-3.5 w-3.5 mr-2 hidden sm:block" /> Outcomes
+                </TabsTrigger>
+              </TabsList>
 
-            {/* Strategic Outcomes */}
-            <section className="space-y-4 bg-primary/5 p-8 rounded-3xl border border-primary/10">
-              <h2 className="text-2xl font-bold text-primary">What You Will Gain</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {course.objectives.map((obj, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
-                    <span className="text-sm text-primary/80 font-bold">{obj}</span>
+              {/* Tab 1: Detailed Overview */}
+              <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-primary/5 shadow-xl space-y-10">
+                  <div className="space-y-4">
+                    <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter">About This Masterclass</h2>
+                    <p className="text-muted-foreground text-base md:text-lg leading-relaxed font-medium">
+                      {course.longDescription}
+                    </p>
                   </div>
-                ))}
-              </div>
-            </section>
 
-            {/* Curriculum with Detailed Module Breakdown */}
-            <section className="space-y-6">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <h2 className="text-2xl font-bold text-primary">Masterclass Curriculum</h2>
-                  <p className="text-sm text-muted-foreground">Complete all 4 modules (60 minutes) to unlock your professional certification.</p>
-                </div>
-                <div className="flex items-center gap-2 text-[10px] font-black text-secondary uppercase tracking-[0.2em] bg-secondary/5 px-4 py-2 rounded-full border border-secondary/10">
-                   <Award className="h-3.5 w-3.5" /> Certification Requirement
-                </div>
-              </div>
-              
-              <div className="space-y-6">
-                {course.curriculum.map((item, i) => (
-                  <div key={i} className={`flex flex-col p-8 rounded-3xl border transition-all ${item.isLocked ? 'bg-muted/30 border-dashed border-muted-foreground/20' : 'bg-white border-primary/10 shadow-md hover:border-primary/30'}`}>
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                      <div className="flex items-start gap-5">
-                        <div className={`h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${item.isLocked ? 'bg-muted text-muted-foreground' : 'bg-primary/5 text-primary'}`}>
-                          {item.isLocked ? <Sparkles className="h-6 w-6 opacity-20" /> : <Award className="h-6 w-6" />}
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-3">
-                            <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${item.isLocked ? 'text-muted-foreground' : 'text-secondary'}`}>Module {i + 1}</span>
-                            {item.isLocked && <Badge variant="secondary" className="text-[8px] h-4 font-black">LOCKED</Badge>}
-                            {!item.isLocked && <Badge className="bg-emerald-500 text-white text-[8px] h-4 font-black">ACTIVE</Badge>}
-                          </div>
-                          <h3 className={`font-bold text-xl ${item.isLocked ? 'text-muted-foreground' : 'text-primary'}`}>{item.title}</h3>
-                          <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
-                            {item.description}
-                          </p>
-                        </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-6 md:p-8 rounded-3xl bg-slate-50 border border-primary/5 space-y-4 hover:border-primary/20 transition-all group">
+                      <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary transition-transform group-hover:scale-110">
+                        <Target className="h-6 w-6" />
                       </div>
-                      <div className="flex items-center gap-4 self-end md:self-center">
-                        <span className="text-xs text-muted-foreground flex items-center gap-1.5 font-bold uppercase tracking-tighter">
-                          <Clock className="h-3.5 w-3.5 text-secondary" /> {item.duration}
-                        </span>
+                      <h3 className="font-black text-primary uppercase text-sm tracking-tight">Strategic Objective</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        Transform clinical expertise into professional authority within your local health community.
+                      </p>
+                    </div>
+                    <div className="p-6 md:p-8 rounded-3xl bg-slate-50 border border-primary/5 space-y-4 hover:border-secondary/20 transition-all group">
+                      <div className="h-12 w-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary transition-transform group-hover:scale-110">
+                        <BookOpen className="h-6 w-6" />
                       </div>
+                      <h3 className="font-black text-primary uppercase text-sm tracking-tight">Evidence Based</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        Built on real-world clinical data and professional identity research for optometrists.
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </section>
+                </div>
+              </TabsContent>
+
+              {/* Tab 2: Module Breakdown */}
+              <TabsContent value="curriculum" className="space-y-6 outline-none animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="space-y-4">
+                  {course.curriculum.map((item, i) => (
+                    <div key={i} className={`group relative p-6 md:p-8 rounded-[2rem] border transition-all duration-300 ${item.isLocked ? 'bg-muted/40 border-dashed border-muted-foreground/30' : 'bg-white border-primary/10 shadow-lg hover:shadow-primary/5 hover:border-primary/30'}`}>
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex items-start gap-5 min-w-0 flex-1">
+                          <div className={cn(
+                            "h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner transition-all duration-500",
+                            item.isLocked ? 'bg-muted text-muted-foreground' : 'bg-primary/5 text-primary group-hover:bg-primary group-hover:text-white'
+                          )}>
+                            <span className="font-black text-lg">{i + 1}</span>
+                          </div>
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center flex-wrap gap-2 mb-1">
+                              <span className={cn("text-[9px] font-black uppercase tracking-[0.2em]", item.isLocked ? "text-muted-foreground" : "text-secondary")}>
+                                {item.duration} Audio Sync
+                              </span>
+                              {item.isLocked && <Badge variant="secondary" className="text-[7px] font-black h-4 px-2 tracking-widest">LOCKED</Badge>}
+                              {!item.isLocked && <Badge className="bg-emerald-500 text-[7px] font-black h-4 px-2 tracking-widest">ACTIVE</Badge>}
+                            </div>
+                            <h3 className={cn("font-black text-lg md:text-xl uppercase tracking-tighter truncate md:whitespace-normal", item.isLocked ? 'text-muted-foreground/60' : 'text-primary')}>
+                              {item.title}
+                            </h3>
+                            <p className="text-sm text-muted-foreground leading-relaxed">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+                        {item.isLocked && (
+                          <div className="hidden md:flex flex-col items-center gap-2 opacity-30">
+                            <ShieldCheck className="h-6 w-6" />
+                            <span className="text-[8px] font-black uppercase">Progression Required</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+
+              {/* Tab 3: Outcomes & Benefits */}
+              <TabsContent value="outcomes" className="space-y-8 outline-none animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8">
+                  <div className="space-y-2">
+                    <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tighter text-secondary">Verified Growth Outcomes</h2>
+                    <p className="text-slate-400 font-medium">Upon successful completion, the modern optometrist will be equipped with:</p>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {course.objectives.map((obj, i) => (
+                      <div key={i} className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
+                        <CheckCircle2 className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
+                        <span className="text-sm font-bold text-slate-100 leading-snug">{obj}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center gap-6 justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="h-12 w-12 rounded-full bg-secondary/20 flex items-center justify-center text-secondary">
+                        <Award className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-black uppercase tracking-widest">Professional Credential</div>
+                        <div className="text-slate-400 text-[10px] font-bold">Shareable LinkedIn Certification</div>
+                      </div>
+                    </div>
+                    <Button className="bg-white text-primary hover:bg-slate-100 font-black rounded-full px-8 py-6 uppercase tracking-widest text-xs">
+                      Claim Your Certificate
+                    </Button>
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
-        </div>
 
-        {/* Right Column: Enrollment Sidebar */}
-        <div className="space-y-6">
-          <div className="sticky top-24 space-y-6">
-            <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="bg-primary text-white p-10 text-center space-y-4 relative">
-                <div className="absolute top-4 right-4 text-white/20">
-                   <ShieldCheck className="h-12 w-12" />
-                </div>
-                <div className="text-[10px] font-bold text-blue-200 uppercase tracking-[0.3em]">Official Enrollment</div>
-                <div className="space-y-1">
-                  <div className="text-5xl font-black">$49.00</div>
-                  <p className="text-blue-100/60 text-[10px] font-bold uppercase tracking-widest">Single Payment | Lifetime Access</p>
-                </div>
-                <div className="pt-6 border-t border-white/10">
-                  <p className="text-[10px] uppercase font-bold text-secondary mb-3 tracking-[0.2em]">Cohort Launching In</p>
-                  <CountdownTimer />
-                </div>
-              </CardHeader>
-              <CardContent className="p-10 space-y-8 bg-white">
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3 font-bold"><Award className="h-4 w-4 text-secondary" /> Certification</span>
-                    <span className="font-black text-primary uppercase text-xs">Professional</span>
+          {/* Right Side: Sticky Action Column */}
+          <div className="lg:col-span-4 space-y-6 w-full">
+            <div className="sticky top-24 space-y-6">
+              <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
+                <CardHeader className="bg-primary text-white p-10 text-center space-y-4 relative">
+                  <div className="absolute top-4 right-4 text-white/10">
+                    <ShieldCheck className="h-12 w-12" />
                   </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3 font-bold"><Calendar className="h-4 w-4 text-secondary" /> Access Period</span>
-                    <span className="font-black text-primary uppercase text-xs">Unlimited</span>
+                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Full Enrollment Access</div>
+                  <div className="space-y-1">
+                    <div className="text-5xl font-black">$49.00</div>
+                    <p className="text-blue-100/60 text-[9px] font-bold uppercase tracking-widest">Single Professional Payment</p>
                   </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground flex items-center gap-3 font-bold"><FileText className="h-4 w-4 text-secondary" /> Resource Kit</span>
-                    <span className="font-black text-primary uppercase text-xs">Included</span>
+                  <div className="pt-6 border-t border-white/10">
+                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Next Cohort Countdown</p>
+                    <CountdownTimer />
                   </div>
-                </div>
-                <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-lg shadow-xl shadow-secondary/20 font-black transition-transform hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
-                  Enroll In Academy
-                </Button>
-                <div className="flex items-center justify-center gap-2 text-muted-foreground/60 pt-2">
-                   <ShieldCheck className="h-4 w-4" />
-                   <p className="text-[9px] font-black uppercase tracking-widest text-center">Verified Optometrist Education</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <AbstractGenerator course={course} />
-            
-            <Card className="bg-slate-900 text-white border-none rounded-[2rem] overflow-hidden">
-               <CardHeader className="p-8">
-                  <div className="flex items-center gap-3 mb-4">
-                     <Users className="h-5 w-5 text-secondary" />
-                     <h3 className="font-bold uppercase tracking-widest text-xs">Target Audience</h3>
+                </CardHeader>
+                <CardContent className="p-10 space-y-8">
+                  <div className="space-y-5">
+                    {[
+                      { icon: <Award className="h-4 w-4" />, label: "Certification", val: "Professional" },
+                      { icon: <Calendar className="h-4 w-4" />, label: "Access Period", val: "Lifetime" },
+                      { icon: <FileText className="h-4 w-4" />, label: "Resource Kit", val: "Included" },
+                      { icon: <Users className="h-4 w-4" />, label: "Peer Cohort", val: "Verified" }
+                    ].map((item, idx) => (
+                      <div key={idx} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground flex items-center gap-3 font-bold">
+                          <span className="text-secondary">{item.icon}</span> {item.label}
+                        </span>
+                        <span className="font-black text-primary uppercase text-[10px] tracking-widest">{item.val}</span>
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed font-medium">
-                    This masterclass is designed exclusively for the <span className="text-secondary font-bold">Optometrist community</span>. From students to veteran clinicians, this program addresses the unique professional identity challenges in modern eye care.
+                  
+                  <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl shadow-secondary/20 font-black transition-all hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
+                    Enroll In Academy
+                  </Button>
+                  
+                  <p className="text-[9px] font-black uppercase tracking-widest text-center text-muted-foreground/40 leading-relaxed">
+                    Verified Optometrist Professional Identity Education <br /> Secured by Focuslinks Academy
                   </p>
-               </CardHeader>
-            </Card>
+                </CardContent>
+              </Card>
+
+              {/* AI Marketing Tool for Students */}
+              <AbstractGenerator course={course} />
+              
+              {/* Audience Context Card */}
+              <Card className="bg-slate-900 text-white border-none rounded-[2.5rem] overflow-hidden shadow-xl">
+                <CardHeader className="p-10 space-y-6">
+                  <div className="flex items-center gap-3">
+                    <Users className="h-5 w-5 text-secondary" />
+                    <h3 className="font-black uppercase tracking-widest text-xs">Community Identity</h3>
+                  </div>
+                  <p className="text-sm text-slate-300 leading-relaxed font-medium italic">
+                    "This masterclass isn't just about clinical data; it's about the <span className="text-secondary font-bold">Optometrist's professional soul</span>. It addresses the unique identity challenges we face in modern eye care."
+                  </p>
+                  <div className="flex items-center gap-3 pt-4 border-t border-white/5">
+                    <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-black">DR</div>
+                    <div>
+                      <div className="text-xs font-black uppercase tracking-wider">Course Author</div>
+                      <div className="text-[9px] text-slate-500 font-bold">Focuslinks Professional Board</div>
+                    </div>
+                  </div>
+                </CardHeader>
+              </Card>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
