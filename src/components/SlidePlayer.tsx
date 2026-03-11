@@ -35,7 +35,7 @@ const getAudioFilename = (index: number) => {
     case 3: return 'slide%202.wav'; 
     case 4: return 'slide%203.wav'; 
     case 5: return 'slide%204.wav'; 
-    case 6: return 'slide%205.wav'; // Fixed naming for slide 5
+    case 6: return 'slide%205.wav'; // Slide 6 uses slide 5.wav
     case 7: return 'slide%206.wav'; 
     case 8: return 'slide%207.wav'; 
     case 9: return 'slide8.wav';
@@ -93,7 +93,8 @@ export function SlidePlayer() {
     audio.pause();
     
     // Set source for current slide
-    audio.src = `${AUDIO_BASE_URL}/${getAudioFilename(currentSlide)}`;
+    const filename = getAudioFilename(currentSlide);
+    audio.src = `${AUDIO_BASE_URL}/${filename}`;
     audio.load();
 
     // Proactively preload next track
@@ -137,16 +138,38 @@ export function SlidePlayer() {
       });
     };
 
+    const handleError = () => {
+      // If audio fails, don't stay stuck. Allow visual presentation.
+      setIsAudioLoading(false);
+      if (isPlaying) {
+        // Mock a 10s timer if audio fails so slide eventually finishes
+        const mockDuration = 10000;
+        const start = Date.now();
+        const interval = setInterval(() => {
+           const elapsed = Date.now() - start;
+           const p = (elapsed / mockDuration) * 100;
+           if (p >= 100) {
+             clearInterval(interval);
+             handleEnded();
+           } else {
+             setProgress(p);
+           }
+        }, 100);
+      }
+    };
+
     audio.addEventListener('canplaythrough', handleCanPlay);
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('error', handleError);
 
     return () => {
       audio.removeEventListener('canplaythrough', handleCanPlay);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('error', handleError);
     };
-  }, [currentSlide, preloadNextTrack, highestSlideReached]);
+  }, [currentSlide, preloadNextTrack, isPlaying]);
 
   // Handle Play/Pause Global State
   useEffect(() => {
@@ -214,6 +237,8 @@ export function SlidePlayer() {
       setCurrentSlide(nextS);
       setProgress(0);
       setIsSlideLoaded(false);
+    } else {
+      setProgress(100);
     }
   };
 
