@@ -23,8 +23,6 @@ import {
   Calendar,
   Sparkles,
   ShieldCheck,
-  Lock,
-  Unlock,
   Target,
   BookOpen
 } from 'lucide-react';
@@ -75,17 +73,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             </div>
           </div>
 
-          {/* Module 1 Presentation Player - Full Width within grid */}
+          {/* Masterclass Presentation Player */}
           <section className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <h2 className="text-2xl font-bold text-primary flex items-center gap-3 uppercase tracking-tight">
-                  <Sparkles className="h-6 w-6 text-secondary animate-pulse" /> Interactive Mastery Player
-                </h2>
-                <p className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.3em]">Module 1: The Identity Crisis Behind the Phoropter</p>
-              </div>
-              <Badge variant="outline" className="text-[11px] font-black border-secondary text-secondary px-4 py-1.5 uppercase rounded-full">Primary Learning Content</Badge>
-            </div>
             <div className="w-full">
               <SlidePlayer />
             </div>
@@ -134,7 +123,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="space-y-1">
                   <h2 className="text-2xl font-bold text-primary">Masterclass Curriculum</h2>
-                  <p className="text-sm text-muted-foreground">Complete all 4 modules (60 minutes) and clear the 5-minute transition breaks to unlock certification.</p>
+                  <p className="text-sm text-muted-foreground">Complete all 4 modules (60 minutes) to unlock your professional certification.</p>
                 </div>
                 <div className="flex items-center gap-2 text-[10px] font-black text-secondary uppercase tracking-[0.2em] bg-secondary/5 px-4 py-2 rounded-full border border-secondary/10">
                    <Award className="h-3.5 w-3.5" /> Certification Requirement
@@ -147,7 +136,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-start gap-5">
                         <div className={`h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${item.isLocked ? 'bg-muted text-muted-foreground' : 'bg-primary/5 text-primary'}`}>
-                          {item.isLocked ? <Lock className="h-6 w-6" /> : <Unlock className="h-6 w-6" />}
+                          {item.isLocked ? <Sparkles className="h-6 w-6 opacity-20" /> : <Award className="h-6 w-6" />}
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center gap-3">

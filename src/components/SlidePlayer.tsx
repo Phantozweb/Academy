@@ -16,7 +16,8 @@ import {
   ChevronRight,
   Coffee,
   VolumeX,
-  FastForward
+  FastForward,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -26,7 +27,6 @@ const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-
 
 /**
  * Maps slide index to specific audio filenames from the repository.
- * Corrected Slide 5 to use 'Slide 4.wav' per user instruction.
  */
 const getAudioFilename = (index: number) => {
   switch(index) {
@@ -72,7 +72,6 @@ export function SlidePlayer() {
 
   /**
    * Fetches audio via the Fetch API to prevent continuous buffering.
-   * Converts the response into a local Object URL for reliable playback.
    */
   const loadAudioFromFetch = useCallback(async (slideIndex: number) => {
     const filename = getAudioFilename(slideIndex);
@@ -215,7 +214,7 @@ export function SlidePlayer() {
     const x = e.clientX - rect.left;
     const clickedProgress = (x / rect.width) * 100;
     
-    // Logic: allow seeking anywhere if current slide < highestSlideReached OR within current slide's maxProgress
+    // Allow seeking back
     const isPastSlide = currentSlide < highestSlideReached;
     const maxAllowed = isPastSlide ? 100 : (maxProgressPerSlide[currentSlide - 1] || 0);
 
@@ -250,7 +249,6 @@ export function SlidePlayer() {
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
-            <span className="absolute mt-20 text-[10px] text-white/40 font-bold uppercase tracking-widest">Preloading Clinical Assets...</span>
           </div>
         )}
         
