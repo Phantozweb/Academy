@@ -25,21 +25,21 @@ const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-
 
 /**
  * Maps slide index to specific audio filenames found in the repository.
- * Handles inconsistent naming (spaces vs no spaces, capitalization).
+ * Handles inconsistent naming (spaces, capitalization, and numbering).
  */
 const getAudioFilename = (index: number) => {
   switch(index) {
     case 1: return 'intro.wav';
     case 2: return 'slide1.wav';
-    case 3: return 'slide%202.wav'; // slide 2.wav
-    case 4: return 'slide%203.wav'; // slide 3.wav
-    case 5: return 'slide%204.wav'; // slide 4.wav
-    case 6: return 'slide%205.wav'; // slide 5.wav
-    case 7: return 'slide%206.wav'; // slide 6.wav
-    case 8: return 'slide%207.wav'; // slide 7.wav
+    case 3: return 'slide%202.wav'; 
+    case 4: return 'slide%203.wav'; 
+    case 5: return 'slide%204.wav'; 
+    case 6: return 'slide%205.wav'; 
+    case 7: return 'slide%206.wav'; 
+    case 8: return 'slide%207.wav'; 
     case 9: return 'slide8.wav';
     case 10: return 'slide9.wav';
-    case 11: return 'Slide%2010.wav'; // Slide 10.wav (Capital S)
+    case 11: return 'Slide%2010.wav'; 
     default: return `slide${index - 1}.wav`;
   }
 };
@@ -60,32 +60,63 @@ export function SlidePlayer() {
   
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const nextAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Initialize and handle audio track transitions
+  // Initialize Audio Elements
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
+      audioRef.current.preload = 'auto';
     }
-    
+    if (!nextAudioRef.current) {
+      nextAudioRef.current = new Audio();
+      nextAudioRef.current.preload = 'auto';
+    }
+  }, []);
+
+  // Preload next track whenever current slide changes
+  const preloadNextTrack = useCallback((slideIndex: number) => {
+    if (slideIndex < SLIDE_COUNT && nextAudioRef.current) {
+      const nextFilename = getAudioFilename(slideIndex + 1);
+      nextAudioRef.current.src = `${AUDIO_BASE_URL}/${nextFilename}`;
+      nextAudioRef.current.load();
+    }
+  }, []);
+
+  // Handle slide transitions and audio setup
+  useEffect(() => {
     const audio = audioRef.current;
+    if (!audio) return;
+
     setIsAudioLoading(true);
-    
-    // Stop current playback before switching source
     audio.pause();
+    
+    // Set source for current slide
     audio.src = `${AUDIO_BASE_URL}/${getAudioFilename(currentSlide)}`;
     audio.load();
 
+    // Proactively preload next track
+    preloadNextTrack(currentSlide);
+
     const handleCanPlay = () => {
       setIsAudioLoading(false);
-      // Resume if player was already in playing state
       if (isPlaying) {
-        audio.play().catch(e => console.warn("Audio play interrupted:", e));
+        audio.play().catch(() => {
+          // Silent catch for interaction policy
+          setIsPlaying(false);
+        });
       }
     };
 
     const handleEnded = () => {
       if (currentSlide < SLIDE_COUNT) {
-        nextSlide();
+        const nextS = currentSlide + 1;
+        setCurrentSlide(nextS);
+        if (nextS > highestSlideReached) {
+          setHighestSlideReached(nextS);
+        }
+        setProgress(0);
+        setIsSlideLoaded(false);
       } else {
         setIsPlaying(false);
         setProgress(100);
@@ -97,7 +128,6 @@ export function SlidePlayer() {
       const p = (audio.currentTime / audio.duration) * 100;
       setProgress(p);
       
-      // Update watched memory
       setMaxProgressPerSlide(prev => {
         const newMax = [...prev];
         if (p > (newMax[currentSlide - 1] || 0)) {
@@ -116,44 +146,30 @@ export function SlidePlayer() {
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
     };
-  }, [currentSlide]);
+  }, [currentSlide, preloadNextTrack, highestSlideReached]);
 
-  // Handle Global Play/Pause
+  // Handle Play/Pause Global State
   useEffect(() => {
     if (audioRef.current && !isAudioLoading) {
       if (isPlaying) {
-        audioRef.current.play().catch(e => console.warn("Audio play failed interaction check:", e));
+        audioRef.current.play().catch(() => setIsPlaying(false));
       } else {
         audioRef.current.pause();
       }
     }
   }, [isPlaying, isAudioLoading]);
 
-  // Handle Volume
+  // Handle Volume/Mute
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = isMuted ? 0 : volume / 100;
     }
   }, [volume, isMuted]);
 
-  const nextSlide = useCallback(() => {
-    if (currentSlide === SLIDE_COUNT) return;
-    
-    const nextS = currentSlide + 1;
-    setCurrentSlide(nextS);
-    if (nextS > highestSlideReached) {
-      setHighestSlideReached(nextS);
-    }
-    setProgress(0);
-    setIsSlideLoaded(false);
-  }, [currentSlide, highestSlideReached]);
-
   const toggleFullscreen = () => {
     if (!playerRef.current) return;
     if (!document.fullscreenElement) {
-      playerRef.current.requestFullscreen().catch(err => {
-        console.error(`Fullscreen error: ${err.message}`);
-      });
+      playerRef.current.requestFullscreen();
     } else {
       document.exitFullscreen();
     }
@@ -181,7 +197,7 @@ export function SlidePlayer() {
     const x = e.clientX - rect.left;
     const clickedProgress = (x / rect.width) * 100;
     
-    // Allow seeking back to any watched part, but lock forward progress
+    // Locked forward progress check
     const isPastSlide = currentSlide < highestSlideReached;
     const maxAllowed = isPastSlide ? 100 : (maxProgressPerSlide[currentSlide - 1] || 0);
 
@@ -200,29 +216,40 @@ export function SlidePlayer() {
         isFullscreen && "rounded-none border-0 ring-0"
       )}
     >
-      {/* Presentation Canvas */}
       <div className="relative h-full w-full flex items-center justify-center bg-black">
         {(!isSlideLoaded || isAudioLoading) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
           </div>
         )}
+        
+        {/* Current Slide */}
         <Image
           src={`${SLIDE_BASE_URL}/${currentSlide}.png`}
-          alt={`Beyond the Phoropter - Masterclass Slide ${currentSlide}`}
+          alt={`Masterclass Slide ${currentSlide}`}
           fill
           className={cn(
             "object-contain transition-all duration-700",
             isSlideLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           )}
           onLoadingComplete={() => setIsSlideLoaded(true)}
-          priority={currentSlide === 1}
+          priority
         />
+
+        {/* Proactive Preload for Next Slide Image */}
+        {currentSlide < SLIDE_COUNT && (
+          <div className="hidden">
+            <Image 
+              src={`${SLIDE_BASE_URL}/${currentSlide + 1}.png`} 
+              alt="Preload" 
+              width={1} 
+              height={1} 
+            />
+          </div>
+        )}
       </div>
 
-      {/* Cinematic HUD Controls */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-8">
-        {/* Top Bar */}
         <div className="flex justify-between items-start">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
@@ -234,7 +261,7 @@ export function SlidePlayer() {
               </Badge>
             </div>
             <div className="flex items-center gap-2 text-white/50 text-[11px] font-bold uppercase tracking-[0.15em]">
-              <Lock className="h-3.5 w-3.5" /> Sequential Audio Locked
+              <Lock className="h-3.5 w-3.5" /> Narration Locked Playback
             </div>
           </div>
           <div className="flex gap-4">
@@ -249,7 +276,6 @@ export function SlidePlayer() {
           </div>
         </div>
 
-        {/* Playback Progress & HUD Bottom */}
         <div className="space-y-6">
           <div 
             className="relative group/progress cursor-pointer h-4 flex items-center"
@@ -313,7 +339,6 @@ export function SlidePlayer() {
         </div>
       </div>
 
-      {/* Initial Entry Overlay */}
       {!isPlaying && progress === 0 && currentSlide === 1 && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-xl cursor-pointer transition-all hover:bg-black/80 z-[60]" onClick={() => setIsPlaying(true)}>
            <div className="bg-primary/30 p-10 rounded-full border-2 border-primary/50 animate-pulse shadow-[0_0_80px_rgba(39,110,202,0.4)] hover:scale-110 transition-transform duration-500">
@@ -329,7 +354,6 @@ export function SlidePlayer() {
         </div>
       )}
 
-      {/* Completion & Break Transition Overlay */}
       {currentSlide === SLIDE_COUNT && progress >= 99 && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/95 backdrop-blur-3xl z-[70] text-white p-12 text-center animate-in fade-in zoom-in duration-700">
            <div className="h-24 w-24 bg-secondary rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(74,209,209,0.5)]">
