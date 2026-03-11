@@ -26,7 +26,7 @@ const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-
 
 /**
  * Maps slide index to specific audio filenames from the repository.
- * Corrected Slide 5 to use 'slide4.wav' per user instruction.
+ * Corrected Slide 5 to use 'Slide 4.wav' per user instruction.
  */
 const getAudioFilename = (index: number) => {
   switch(index) {
@@ -34,7 +34,7 @@ const getAudioFilename = (index: number) => {
     case 2: return 'slide1.wav';
     case 3: return 'slide 2.wav'; 
     case 4: return 'slide 3.wav'; 
-    case 5: return 'slide4.wav'; // Corrected mapping
+    case 5: return 'Slide 4.wav'; // Corrected mapping: Slide 4.wav for Slide 5
     case 6: return 'slide 5.wav'; 
     case 7: return 'slide 6.wav'; 
     case 8: return 'slide 7.wav'; 
@@ -86,6 +86,7 @@ export function SlidePlayer() {
       
       const blob = await response.blob();
       
+      // Clear previous local URL to free memory
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
       }
@@ -97,17 +98,17 @@ export function SlidePlayer() {
         audioRef.current.src = localUrl;
         audioRef.current.load();
         
-        // Safety timeout ensures the UI never hangs
-        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 6000));
-        const loadPromise = new Promise((resolve) => {
+        // Wait for it to be ready
+        await new Promise((resolve) => {
           const handler = () => {
             audioRef.current?.removeEventListener('canplaythrough', handler);
             resolve(true);
           };
           audioRef.current?.addEventListener('canplaythrough', handler);
+          
+          // Safety timeout
+          setTimeout(resolve, 6000);
         });
-
-        await Promise.race([loadPromise, timeoutPromise]);
       }
     } catch (error) {
       console.warn(`Audio track ${filename} could not be loaded:`, error);
@@ -214,6 +215,7 @@ export function SlidePlayer() {
     const x = e.clientX - rect.left;
     const clickedProgress = (x / rect.width) * 100;
     
+    // Logic: allow seeking anywhere if current slide < highestSlideReached OR within current slide's maxProgress
     const isPastSlide = currentSlide < highestSlideReached;
     const maxAllowed = isPastSlide ? 100 : (maxProgressPerSlide[currentSlide - 1] || 0);
 
@@ -248,7 +250,7 @@ export function SlidePlayer() {
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
-            <span className="absolute mt-20 text-[10px] text-white/40 font-bold uppercase tracking-widest">Preloading Masterclass Assets...</span>
+            <span className="absolute mt-20 text-[10px] text-white/40 font-bold uppercase tracking-widest">Preloading Clinical Assets...</span>
           </div>
         )}
         
