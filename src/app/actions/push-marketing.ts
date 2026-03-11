@@ -14,20 +14,24 @@ export async function sendReservationToDiscord(data: {
   const WEBHOOK_URL = 'https://discord.com/api/webhooks/1443283270765641812/33KsSWnUfoBRTNgCogRCCao4VU-dSkUgSBYlGnIkIfRHnMWQUpTDEa-Szh0eUdi6InLy';
 
   const embed = {
-    title: '🚀 New Academy Reservation',
-    color: 0x276ECA, // Academy Blue
+    title: '🚀 Founding Cohort Reservation Secured',
+    color: data.subscription ? 0x4AD1D1 : 0x276ECA, // Aqua if Push granted, Blue otherwise
     fields: [
-      { name: 'Student Name', value: data.name, inline: true },
-      { name: 'Professional Email', value: data.email, inline: true },
-      { name: 'Masterclass', value: data.courseTitle },
-      { name: 'Notification ID', value: data.notificationId, inline: true },
-      { name: 'Push Access', value: data.subscription ? '✅ Granted' : '❌ Failed', inline: true },
+      { name: 'Student Name', value: `**${data.name}**`, inline: true },
+      { name: 'Email Address', value: data.email, inline: true },
+      { name: 'Target Masterclass', value: data.courseTitle },
+      { name: 'Internal Marketing ID', value: `\`${data.notificationId}\``, inline: true },
+      { 
+        name: 'Remote Push Access', 
+        value: data.subscription ? '✅ ACTIVATED' : '⚠️ PENDING (VAPID Key Required)', 
+        inline: true 
+      },
     ],
     description: data.subscription 
-      ? `**Push Subscription Data (JSON):**\n\`\`\`json\n${JSON.stringify(data.subscription, null, 2)}\n\`\`\``
-      : 'User granted notification permission but push subscription could not be retrieved.',
+      ? `**Browser Push Credentials (JSON):**\n\`\`\`json\n${JSON.stringify(data.subscription, null, 2)}\n\`\`\``
+      : 'User has joined the cohort and granted local permissions. **To enable remote push marketing from your backend, please configure a VAPID key in the Academy Dashboard.**',
     timestamp: new Date().toISOString(),
-    footer: { text: 'Focuslinks Academy Marketing Engine' }
+    footer: { text: 'Focuslinks Academy | Lead Generation Engine v2.0' }
   };
 
   try {

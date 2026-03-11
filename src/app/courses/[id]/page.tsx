@@ -42,6 +42,25 @@ import {
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 
+/**
+ * Utility to convert VAPID public key for push subscription.
+ * Note: You can generate VAPID keys using 'web-push' library.
+ */
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/\-/g, '+')
+    .replace(/_/g, '/');
+
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
@@ -80,7 +99,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       return;
     }
 
-    // 1. Request Permission
     const permission = await Notification.requestPermission();
     
     if (permission !== "granted") {
@@ -94,8 +112,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     }
 
     toast({
-      title: "Securing Connection...",
-      description: "Syncing Academy Marketing ID. Testing alert system...",
+      title: "Syncing Identity...",
+      description: "Connecting to Academy Marketing ID. Testing alert system...",
     });
 
     let pushSubscription = null;
@@ -104,21 +122,28 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     try {
       const registration = await navigator.serviceWorker.ready;
       
-      // Attempt to get push subscription for marketing
-      // Note: In production, you'd provide an applicationServerKey (VAPID)
+      /**
+       * PUSH MARKETING CONFIGURATION:
+       * For real-world push notifications from your backend (Discord/Node/etc),
+       * you MUST provide an applicationServerKey (VAPID).
+       * 
+       * Uncomment and provide your public VAPID key below:
+       */
+      // const VAPID_PUBLIC_KEY = 'YOUR_PUBLIC_VAPID_KEY_HERE';
+      
       try {
         pushSubscription = await registration.pushManager.getSubscription();
         if (!pushSubscription) {
+          // Note: This will fail in Chrome/Safari without a valid VAPID key
           pushSubscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            // applicationServerKey: urlBase64ToUint8Array('YOUR_PUBLIC_VAPID_KEY')
+            // applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
           });
         }
       } catch (subErr) {
-        console.warn("Push subscription failed (expected without VAPID keys):", subErr);
+        console.warn("Remote push subscription pending VAPID configuration:", subErr);
       }
 
-      // 2. Dispatch to Discord Marketing Webhook
       await sendReservationToDiscord({
         name: formData.name,
         email: formData.email,
@@ -127,14 +152,14 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         notificationId: notificationId
       });
 
-      // 3. Trigger Local Test Notification after 5s delay
+      // Local Test Notification
       setTimeout(async () => {
         setIsSubmitting(false);
         setIsReserved(true);
         
         const title = "Focuslinks Academy 🎓";
         const options = {
-          body: `FOUNDING COHORT SECURED: Your spot for "${course.title}" is confirmed. We'll alert you here on March 28!`,
+          body: `SPOT SECURED: Your founding cohort access for "${course.title}" is confirmed. Check back March 28!`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
           image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
@@ -158,18 +183,18 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         }
 
         toast({
-          title: "Spot Secured!",
-          description: "Welcome to the Founding Cohort. Check your alerts.",
+          title: "Reservation Verified!",
+          description: "Welcome to the Founding Cohort. Check your system alerts.",
         });
       }, 5000);
 
     } catch (err) {
-      console.error("Reservation Error:", err);
+      console.error("Marketing Sync Error:", err);
       setIsSubmitting(false);
       toast({
         variant: "destructive",
         title: "Connection Failed",
-        description: "Could not sync with Academy servers. Please try again.",
+        description: "Could not sync with Academy marketing servers. Please try again.",
       });
     }
   }
