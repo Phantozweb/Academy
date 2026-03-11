@@ -23,10 +23,25 @@ const SLIDE_COUNT = 11;
 const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
 const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
 
+/**
+ * Maps slide index to specific audio filenames found in the repository.
+ * Handles inconsistent naming (spaces vs no spaces, capitalization).
+ */
 const getAudioFilename = (index: number) => {
-  if (index === 1) return 'intro.wav';
-  if (index === 11) return 'Slide%2010.wav';
-  return `slide${index - 1}.wav`;
+  switch(index) {
+    case 1: return 'intro.wav';
+    case 2: return 'slide1.wav';
+    case 3: return 'slide%202.wav'; // slide 2.wav
+    case 4: return 'slide%203.wav'; // slide 3.wav
+    case 5: return 'slide%204.wav'; // slide 4.wav
+    case 6: return 'slide%205.wav'; // slide 5.wav
+    case 7: return 'slide%206.wav'; // slide 6.wav
+    case 8: return 'slide%207.wav'; // slide 7.wav
+    case 9: return 'slide8.wav';
+    case 10: return 'slide9.wav';
+    case 11: return 'Slide%2010.wav'; // Slide 10.wav (Capital S)
+    default: return `slide${index - 1}.wav`;
+  }
 };
 
 export function SlidePlayer() {
@@ -46,7 +61,7 @@ export function SlidePlayer() {
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Initialize and handle audio
+  // Initialize and handle audio track transitions
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
@@ -54,19 +69,38 @@ export function SlidePlayer() {
     
     const audio = audioRef.current;
     setIsAudioLoading(true);
+    
+    // Stop current playback before switching source
+    audio.pause();
     audio.src = `${AUDIO_BASE_URL}/${getAudioFilename(currentSlide)}`;
     audio.load();
 
-    const handleCanPlay = () => setIsAudioLoading(false);
-    const handleEnded = () => nextSlide();
+    const handleCanPlay = () => {
+      setIsAudioLoading(false);
+      // Resume if player was already in playing state
+      if (isPlaying) {
+        audio.play().catch(e => console.warn("Audio play interrupted:", e));
+      }
+    };
+
+    const handleEnded = () => {
+      if (currentSlide < SLIDE_COUNT) {
+        nextSlide();
+      } else {
+        setIsPlaying(false);
+        setProgress(100);
+      }
+    };
+
     const handleTimeUpdate = () => {
+      if (!audio.duration) return;
       const p = (audio.currentTime / audio.duration) * 100;
       setProgress(p);
       
       // Update watched memory
       setMaxProgressPerSlide(prev => {
         const newMax = [...prev];
-        if (p > newMax[currentSlide - 1]) {
+        if (p > (newMax[currentSlide - 1] || 0)) {
           newMax[currentSlide - 1] = p;
         }
         return newMax;
@@ -77,28 +111,23 @@ export function SlidePlayer() {
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('timeupdate', handleTimeUpdate);
 
-    if (isPlaying) {
-      audio.play().catch(e => console.error("Audio play failed:", e));
-    }
-
     return () => {
       audio.removeEventListener('canplaythrough', handleCanPlay);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
-      audio.pause();
     };
   }, [currentSlide]);
 
-  // Handle Play/Pause
+  // Handle Global Play/Pause
   useEffect(() => {
-    if (audioRef.current) {
+    if (audioRef.current && !isAudioLoading) {
       if (isPlaying) {
-        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+        audioRef.current.play().catch(e => console.warn("Audio play failed interaction check:", e));
       } else {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying]);
+  }, [isPlaying, isAudioLoading]);
 
   // Handle Volume
   useEffect(() => {
@@ -108,11 +137,8 @@ export function SlidePlayer() {
   }, [volume, isMuted]);
 
   const nextSlide = useCallback(() => {
-    if (currentSlide === SLIDE_COUNT) {
-      setIsPlaying(false);
-      setProgress(100);
-      return;
-    }
+    if (currentSlide === SLIDE_COUNT) return;
+    
     const nextS = currentSlide + 1;
     setCurrentSlide(nextS);
     if (nextS > highestSlideReached) {
@@ -126,12 +152,10 @@ export function SlidePlayer() {
     if (!playerRef.current) return;
     if (!document.fullscreenElement) {
       playerRef.current.requestFullscreen().catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+        console.error(`Fullscreen error: ${err.message}`);
       });
-      setIsFullscreen(true);
     } else {
       document.exitFullscreen();
-      setIsFullscreen(false);
     }
   };
 
@@ -152,13 +176,14 @@ export function SlidePlayer() {
   };
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!audioRef.current || isAudioLoading) return;
+    if (!audioRef.current || isAudioLoading || !audioRef.current.duration) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const clickedProgress = (x / rect.width) * 100;
     
+    // Allow seeking back to any watched part, but lock forward progress
     const isPastSlide = currentSlide < highestSlideReached;
-    const maxAllowed = isPastSlide ? 100 : maxProgressPerSlide[currentSlide - 1];
+    const maxAllowed = isPastSlide ? 100 : (maxProgressPerSlide[currentSlide - 1] || 0);
 
     if (clickedProgress <= maxAllowed) {
       const newTime = (clickedProgress / 100) * audioRef.current.duration;
@@ -237,7 +262,7 @@ export function SlidePlayer() {
               />
               <div 
                 className="absolute top-0 left-0 h-full bg-white/20 transition-all duration-300 rounded-full" 
-                style={{ width: `${maxProgressPerSlide[currentSlide - 1]}%` }} 
+                style={{ width: `${maxProgressPerSlide[currentSlide - 1] || 0}%` }} 
               />
             </div>
           </div>
