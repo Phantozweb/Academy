@@ -1,9 +1,8 @@
 'use client';
 
-import Image from 'next/image';
+import { useState, use } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { use } from 'react';
 import { courses } from '@/lib/courses';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,17 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { SlidePlayer } from '@/components/SlidePlayer';
 import { CountdownTimer } from '@/components/CountdownTimer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { 
   Clock, 
@@ -27,15 +37,45 @@ import {
   Info,
   Layers,
   Sparkles,
-  AlertCircle
+  AlertCircle,
+  BellRing,
+  Send
 } from 'lucide-react';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
+  const [isReserveOpen, setIsReserveOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!course) {
     notFound();
+  }
+
+  async function handleReservation(e: React.FormEvent) {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    // Request Browser Notification Permission
+    if ("Notification" in window) {
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        toast({
+          title: "Alerts Enabled",
+          description: "We'll notify you directly on launch morning.",
+        });
+      }
+    }
+
+    // Simulate form submission
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setIsReserveOpen(false);
+      toast({
+        title: "Spot Reserved!",
+        description: "You're in the founding cohort. Expect an email with early access details soon.",
+      });
+    }, 1500);
   }
 
   return (
@@ -264,12 +304,46 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   </div>
                   
                   <div className="space-y-3">
-                    <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl shadow-secondary/20 font-black transition-all hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
-                      Reserve Your Spot
-                    </Button>
-                    <Button variant="outline" className="w-full h-12 rounded-xl border-primary/20 text-primary font-black uppercase tracking-widest text-[10px] hover:bg-primary/5 transition-all">
-                      Book Early Access Slot
-                    </Button>
+                    <Dialog open={isReserveOpen} onOpenChange={setIsReserveOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl shadow-secondary/20 font-black transition-all hover:scale-[1.02] active:scale-95 uppercase tracking-widest">
+                          Reserve Your Spot
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px] rounded-[2rem] border-primary/10">
+                        <DialogHeader className="space-y-3">
+                          <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">
+                            Join the Launch Cohort
+                          </DialogTitle>
+                          <DialogDescription className="text-muted-foreground font-medium">
+                            Register your interest to secure free access before the March 28 launch. We'll notify you via your browser as soon as the doors open.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleReservation} className="space-y-6 py-4">
+                          <div className="space-y-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Full Name</Label>
+                              <Input id="name" placeholder="Dr. Jane Doe" required className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold" />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Professional Email</Label>
+                              <Input id="email" type="email" placeholder="jane@clinic.com" required className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold" />
+                            </div>
+                          </div>
+                          
+                          <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 flex items-start gap-3">
+                            <BellRing className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                            <p className="text-[10px] font-bold text-primary leading-relaxed uppercase tracking-tight">
+                              By reserving, you agree to receive a browser notification on launch day to ensure you don't miss the free access window.
+                            </p>
+                          </div>
+
+                          <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl shadow-lg shadow-primary/20">
+                            {isSubmitting ? "Processing..." : "Confirm My Reservation"} <Send className="ml-2 h-4 w-4" />
+                          </Button>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
                   </div>
                   
                   <p className="text-[9px] font-black uppercase tracking-widest text-center text-muted-foreground/40 leading-relaxed">
