@@ -25,8 +25,8 @@ const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-
 const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
 
 /**
- * Maps slide index to specific audio filenames.
- * Precise mapping to match the repository structure.
+ * Maps slide index to specific audio filenames from the repository.
+ * Corrected Slide 5 to use 'slide4.wav' per user instruction.
  */
 const getAudioFilename = (index: number) => {
   switch(index) {
@@ -34,7 +34,7 @@ const getAudioFilename = (index: number) => {
     case 2: return 'slide1.wav';
     case 3: return 'slide 2.wav'; 
     case 4: return 'slide 3.wav'; 
-    case 5: return 'slide 4.wav'; 
+    case 5: return 'slide4.wav'; // Corrected mapping
     case 6: return 'slide 5.wav'; 
     case 7: return 'slide 6.wav'; 
     case 8: return 'slide 7.wav'; 
@@ -61,8 +61,6 @@ export function SlidePlayer() {
   
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  
-  // Track cleanup for Object URLs
   const objectUrlRef = useRef<string | null>(null);
 
   // Initialize Audio Element
@@ -73,7 +71,8 @@ export function SlidePlayer() {
   }, []);
 
   /**
-   * Fetches audio via the Fetch API to ensure it's fully loaded locally
+   * Fetches audio via the Fetch API to prevent continuous buffering.
+   * Converts the response into a local Object URL for reliable playback.
    */
   const loadAudioFromFetch = useCallback(async (slideIndex: number) => {
     const filename = getAudioFilename(slideIndex);
@@ -87,7 +86,6 @@ export function SlidePlayer() {
       
       const blob = await response.blob();
       
-      // Revoke previous URL to free memory
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
       }
@@ -99,28 +97,29 @@ export function SlidePlayer() {
         audioRef.current.src = localUrl;
         audioRef.current.load();
         
-        // Wait for enough data to be ready locally
-        await new Promise((resolve) => {
+        // Safety timeout ensures the UI never hangs
+        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 6000));
+        const loadPromise = new Promise((resolve) => {
           const handler = () => {
             audioRef.current?.removeEventListener('canplaythrough', handler);
             resolve(true);
           };
           audioRef.current?.addEventListener('canplaythrough', handler);
-          // Safety timeout for local load
-          setTimeout(resolve, 1000);
         });
+
+        await Promise.race([loadPromise, timeoutPromise]);
       }
     } catch (error) {
-      console.warn("Audio fetch failed, falling back to basic play:", error);
+      console.warn(`Audio track ${filename} could not be loaded:`, error);
     } finally {
       setIsAudioLoading(false);
     }
   }, []);
 
-  // Handle slide transitions
+  // Handle slide transitions and progress tracking
   useEffect(() => {
     loadAudioFromFetch(currentSlide).then(() => {
-      if (isPlaying && audioRef.current) {
+      if (isPlaying && audioRef.current && audioRef.current.src) {
         audioRef.current.play().catch(e => console.warn("Auto-play blocked:", e));
       }
     });
@@ -249,7 +248,7 @@ export function SlidePlayer() {
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
-            <span className="absolute mt-20 text-[10px] text-white/40 font-bold uppercase tracking-widest">Fetching Assets...</span>
+            <span className="absolute mt-20 text-[10px] text-white/40 font-bold uppercase tracking-widest">Preloading Masterclass Assets...</span>
           </div>
         )}
         
