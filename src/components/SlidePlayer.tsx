@@ -25,22 +25,22 @@ const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-
 const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
 
 /**
- * Maps slide index to specific audio filenames found in the repository.
- * Handles inconsistent naming (spaces, capitalization, and numbering).
+ * Maps slide index to specific audio filenames.
+ * Precise mapping to match the repository structure.
  */
 const getAudioFilename = (index: number) => {
   switch(index) {
     case 1: return 'intro.wav';
     case 2: return 'slide1.wav';
-    case 3: return 'slide%202.wav'; 
-    case 4: return 'slide%203.wav'; 
-    case 5: return 'slide%204.wav'; 
-    case 6: return 'slide%205.wav'; 
-    case 7: return 'slide%206.wav'; 
-    case 8: return 'slide%207.wav'; 
+    case 3: return 'slide 2.wav'; 
+    case 4: return 'slide 3.wav'; 
+    case 5: return 'slide 4.wav'; 
+    case 6: return 'slide 5.wav'; 
+    case 7: return 'slide 6.wav'; 
+    case 8: return 'slide 7.wav'; 
     case 9: return 'slide8.wav';
     case 10: return 'slide9.wav';
-    case 11: return 'Slide%2010.wav'; 
+    case 11: return 'Slide 10.wav'; 
     default: return `slide${index - 1}.wav`;
   }
 };
@@ -50,7 +50,7 @@ export function SlidePlayer() {
   const [currentSlide, setCurrentSlide] = useState(1);
   const [progress, setProgress] = useState(0);
   const [isSlideLoaded, setIsSlideLoaded] = useState(false);
-  const [isAudioLoading, setIsAudioLoading] = useState(true);
+  const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [volume, setVolume] = useState(80);
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -61,60 +61,72 @@ export function SlidePlayer() {
   
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const nextAudioRef = useRef<HTMLAudioElement | null>(null);
+  
+  // Track cleanup for Object URLs
+  const objectUrlRef = useRef<string | null>(null);
 
-  // Initialize Audio Elements
+  // Initialize Audio Element
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
-      audioRef.current.preload = 'auto';
-    }
-    if (!nextAudioRef.current) {
-      nextAudioRef.current = new Audio();
-      nextAudioRef.current.preload = 'auto';
     }
   }, []);
 
-  // Preload next track whenever current slide changes
-  const preloadNextTrack = useCallback((slideIndex: number) => {
-    if (slideIndex < SLIDE_COUNT && nextAudioRef.current) {
-      const nextFilename = getAudioFilename(slideIndex + 1);
-      nextAudioRef.current.src = `${AUDIO_BASE_URL}/${nextFilename}`;
-      nextAudioRef.current.load();
-    }
-  }, []);
-
-  // Handle slide transitions and audio setup
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    setIsAudioLoading(true);
-    audio.pause();
+  /**
+   * Fetches audio via the Fetch API to ensure it's fully loaded locally
+   */
+  const loadAudioFromFetch = useCallback(async (slideIndex: number) => {
+    const filename = getAudioFilename(slideIndex);
+    const url = `${AUDIO_BASE_URL}/${encodeURIComponent(filename)}`;
     
-    // Set source for current slide
-    const filename = getAudioFilename(currentSlide);
-    audio.src = `${AUDIO_BASE_URL}/${filename}`;
-    audio.load();
+    setIsAudioLoading(true);
 
-    // Safety timeout: if audio doesn't load in 6 seconds, assume it failed and allow visual play
-    const loadingTimeout = setTimeout(() => {
-      if (isAudioLoading) {
-        setIsAudioLoading(false);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      
+      const blob = await response.blob();
+      
+      // Revoke previous URL to free memory
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
       }
-    }, 6000);
+      
+      const localUrl = URL.createObjectURL(blob);
+      objectUrlRef.current = localUrl;
 
-    preloadNextTrack(currentSlide);
-
-    const handleCanPlay = () => {
-      clearTimeout(loadingTimeout);
-      setIsAudioLoading(false);
-      if (isPlaying) {
-        audio.play().catch(() => {
-          setIsPlaying(false);
+      if (audioRef.current) {
+        audioRef.current.src = localUrl;
+        audioRef.current.load();
+        
+        // Wait for enough data to be ready locally
+        await new Promise((resolve) => {
+          const handler = () => {
+            audioRef.current?.removeEventListener('canplaythrough', handler);
+            resolve(true);
+          };
+          audioRef.current?.addEventListener('canplaythrough', handler);
+          // Safety timeout for local load
+          setTimeout(resolve, 1000);
         });
       }
-    };
+    } catch (error) {
+      console.warn("Audio fetch failed, falling back to basic play:", error);
+    } finally {
+      setIsAudioLoading(false);
+    }
+  }, []);
+
+  // Handle slide transitions
+  useEffect(() => {
+    loadAudioFromFetch(currentSlide).then(() => {
+      if (isPlaying && audioRef.current) {
+        audioRef.current.play().catch(e => console.warn("Auto-play blocked:", e));
+      }
+    });
+
+    const audio = audioRef.current;
+    if (!audio) return;
 
     const handleEnded = () => {
       if (currentSlide < SLIDE_COUNT) {
@@ -145,39 +157,14 @@ export function SlidePlayer() {
       });
     };
 
-    const handleError = () => {
-      clearTimeout(loadingTimeout);
-      setIsAudioLoading(false);
-      // Fallback: If audio fails, simulate a short timer so the slide eventually finishes
-      if (isPlaying) {
-        const mockDuration = 8000;
-        const start = Date.now();
-        const interval = setInterval(() => {
-           const elapsed = Date.now() - start;
-           const p = (elapsed / mockDuration) * 100;
-           if (p >= 100) {
-             clearInterval(interval);
-             handleEnded();
-           } else {
-             setProgress(p);
-           }
-        }, 100);
-      }
-    };
-
-    audio.addEventListener('canplaythrough', handleCanPlay);
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('timeupdate', handleTimeUpdate);
-    audio.addEventListener('error', handleError);
 
     return () => {
-      clearTimeout(loadingTimeout);
-      audio.removeEventListener('canplaythrough', handleCanPlay);
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
-      audio.removeEventListener('error', handleError);
     };
-  }, [currentSlide, preloadNextTrack, isPlaying]);
+  }, [currentSlide, loadAudioFromFetch, isPlaying, highestSlideReached]);
 
   // Handle Play/Pause Global State
   useEffect(() => {
@@ -262,6 +249,7 @@ export function SlidePlayer() {
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
+            <span className="absolute mt-20 text-[10px] text-white/40 font-bold uppercase tracking-widest">Fetching Assets...</span>
           </div>
         )}
         
