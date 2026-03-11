@@ -40,7 +40,8 @@ import {
   Sparkles,
   AlertCircle,
   BellRing,
-  Send
+  Send,
+  PartyPopper
 } from 'lucide-react';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
@@ -50,14 +51,14 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    // Register the Service Worker for reliable push notifications
+    // Register the Service Worker for reliable push notifications on load
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js')
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
         .then(registration => {
-          console.log('SW registered:', registration);
+          console.log('Academy SW registered:', registration);
         })
         .catch(err => {
-          console.error('SW registration failed:', err);
+          console.error('Academy SW registration failed:', err);
         });
     }
   }, []);
@@ -74,7 +75,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       toast({
         variant: "destructive",
         title: "Unsupported Browser",
-        description: "Your browser doesn't support push notifications.",
+        description: "Your browser doesn't support the Academy notification system.",
       });
       setIsSubmitting(false);
       return;
@@ -86,15 +87,15 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       toast({
         variant: "destructive",
         title: "Permission Denied",
-        description: "Please allow notifications to receive launch alerts.",
+        description: "Please enable notifications to receive your launch day access link.",
       });
       setIsSubmitting(false);
       return;
     }
 
     toast({
-      title: "Permission Granted",
-      description: "Testing notification system... Wait 5 seconds.",
+      title: "Verifying Connection...",
+      description: "Testing Academy secure alerts. Please wait 5 seconds.",
     });
 
     // 5-second delay for testing
@@ -102,16 +103,22 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       setIsSubmitting(false);
       setIsReserveOpen(false);
       
-      const title = "Focuslinks Academy";
-      const options = {
-        body: `Confirmed: Your spot for "${course.title}" is reserved. We'll alert you on March 28!`,
-        icon: "https://picsum.photos/seed/focus/128/128",
-        badge: "https://picsum.photos/seed/focus/128/128",
-        tag: "launch-reservation"
+      const title = "Focuslinks Academy 🎓";
+      const options: NotificationOptions = {
+        body: `Access Confirmed: Your spot for "${course.title}" is secured. We'll alert you here on March 28!`,
+        icon: "https://picsum.photos/seed/focus/256/256", // High-res icon
+        badge: "https://picsum.photos/seed/focus-badge/128/128", // Status bar badge
+        image: "https://picsum.photos/seed/academy-banner/800/400", // Rich image preview
+        tag: "academy-launch-reservation",
+        vibrate: [200, 100, 200], // Professional vibration pattern
+        requireInteraction: true,
+        data: {
+          url: '/'
+        }
       };
 
       try {
-        // Primary method for modern/mobile browsers: Service Worker
+        // Primary method: Service Worker (Required for many mobile browsers/Chrome)
         const registration = await navigator.serviceWorker.ready;
         if (registration && 'showNotification' in registration) {
           await registration.showNotification(title, options);
@@ -124,13 +131,13 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         try {
           new Notification(title, options);
         } catch (innerErr) {
-          console.error("All notification methods failed:", innerErr);
+          console.error("All Academy notification methods failed:", innerErr);
         }
       }
 
       toast({
-        title: "Spot Reserved!",
-        description: "Registration confirmed. You'll receive an alert on launch day.",
+        title: "Reservation Secured!",
+        description: "Welcome to the Founding Cohort. Your test notification has been sent.",
       });
     }, 5000);
   }
