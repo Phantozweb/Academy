@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, use, useEffect } from 'react';
@@ -29,10 +28,8 @@ import {
   ChevronRight, 
   CheckCircle2, 
   FileText,
-  Users,
   Award,
   Calendar,
-  ShieldCheck,
   Target,
   BookOpen,
   Info,
@@ -41,14 +38,17 @@ import {
   AlertCircle,
   BellRing,
   Send,
-  PartyPopper
+  Check
 } from 'lucide-react';
+import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
   const [isReserveOpen, setIsReserveOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isReserved, setIsReserved] = useState(false);
+  const [formData, setFormData] = useState({ name: '', email: '' });
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
@@ -80,65 +80,98 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       return;
     }
 
+    // 1. Request Permission
     const permission = await Notification.requestPermission();
     
     if (permission !== "granted") {
       toast({
         variant: "destructive",
-        title: "Permission Denied",
-        description: "Please enable notifications to receive your launch day access link.",
+        title: "Permission Required",
+        description: "Please enable notifications to secure your founding cohort spot.",
       });
       setIsSubmitting(false);
       return;
     }
 
     toast({
-      title: "Verifying Connection...",
-      description: "Testing Academy secure alerts. Please wait 5 seconds.",
+      title: "Securing Connection...",
+      description: "Syncing Academy Marketing ID. Testing alert system...",
     });
 
-    setTimeout(async () => {
-      setIsSubmitting(false);
-      setIsReserveOpen(false);
-      
-      const title = "Focuslinks Academy 🎓";
-      const options = {
-        body: `Founding Cohort Confirmed: Your spot for "${course.title}" is secured. We'll alert you here on March 28!`,
-        icon: "https://picsum.photos/seed/focus-logo/256/256",
-        badge: "https://picsum.photos/seed/focus-badge/128/128",
-        image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
-        tag: "academy-launch-reservation",
-        vibrate: [200, 100, 200, 100, 200],
-        requireInteraction: true,
-        actions: [
-          { action: 'open', title: '🚀 Open Academy' },
-          { action: 'support', title: '💬 Contact Support' }
-        ],
-        data: {
-          url: window.location.origin + '/courses'
-        }
-      };
+    let pushSubscription = null;
+    const notificationId = `focus-${Math.random().toString(36).substring(2, 9)}`;
 
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      
+      // Attempt to get push subscription for marketing
+      // Note: In production, you'd provide an applicationServerKey (VAPID)
       try {
-        const registration = await navigator.serviceWorker.ready;
+        pushSubscription = await registration.pushManager.getSubscription();
+        if (!pushSubscription) {
+          pushSubscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            // applicationServerKey: urlBase64ToUint8Array('YOUR_PUBLIC_VAPID_KEY')
+          });
+        }
+      } catch (subErr) {
+        console.warn("Push subscription failed (expected without VAPID keys):", subErr);
+      }
+
+      // 2. Dispatch to Discord Marketing Webhook
+      await sendReservationToDiscord({
+        name: formData.name,
+        email: formData.email,
+        courseTitle: course.title,
+        subscription: pushSubscription ? pushSubscription.toJSON() : null,
+        notificationId: notificationId
+      });
+
+      // 3. Trigger Local Test Notification after 5s delay
+      setTimeout(async () => {
+        setIsSubmitting(false);
+        setIsReserved(true);
+        
+        const title = "Focuslinks Academy 🎓";
+        const options = {
+          body: `FOUNDING COHORT SECURED: Your spot for "${course.title}" is confirmed. We'll alert you here on March 28!`,
+          icon: "https://picsum.photos/seed/focus-logo/256/256",
+          badge: "https://picsum.photos/seed/focus-badge/128/128",
+          image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
+          tag: "academy-launch-reservation",
+          vibrate: [200, 100, 200, 100, 200],
+          requireInteraction: true,
+          actions: [
+            { action: 'open', title: '🚀 Open Academy' },
+            { action: 'support', title: '💬 Contact Support' }
+          ],
+          data: {
+            url: window.location.origin + '/courses',
+            notificationId: notificationId
+          }
+        };
+
         if (registration && 'showNotification' in registration) {
           await registration.showNotification(title, options);
         } else {
           new Notification(title, options);
         }
-      } catch (err) {
-        try {
-          new Notification(title, options);
-        } catch (innerErr) {
-          console.error("All Academy notification methods failed:", innerErr);
-        }
-      }
 
+        toast({
+          title: "Spot Secured!",
+          description: "Welcome to the Founding Cohort. Check your alerts.",
+        });
+      }, 5000);
+
+    } catch (err) {
+      console.error("Reservation Error:", err);
+      setIsSubmitting(false);
       toast({
-        title: "Reservation Secured!",
-        description: "Welcome to the Founding Cohort. Your test notification has been sent.",
+        variant: "destructive",
+        title: "Connection Failed",
+        description: "Could not sync with Academy servers. Please try again.",
       });
-    }, 5000);
+    }
   }
 
   return (
@@ -310,33 +343,66 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-[425px] rounded-[2rem]">
-                      <DialogHeader className="space-y-3">
-                        <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Join the Launch Cohort</DialogTitle>
-                        <DialogDescription className="text-muted-foreground font-medium">
-                          Register to secure free access before the March 28 launch. We'll notify you via your browser as soon as the doors open.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <form onSubmit={handleReservation} className="space-y-6 py-4">
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Full Name</Label>
-                            <Input placeholder="Dr. Jane Doe" required className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold" />
+                      {!isReserved ? (
+                        <>
+                          <DialogHeader className="space-y-3">
+                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Join the Launch Cohort</DialogTitle>
+                            <DialogDescription className="text-muted-foreground font-medium">
+                              Register to secure free access before the March 28 launch. We'll notify you via your browser as soon as the doors open.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <form onSubmit={handleReservation} className="space-y-6 py-4">
+                            <div className="space-y-4">
+                              <div className="space-y-2">
+                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Full Name</Label>
+                                <Input 
+                                  placeholder="Dr. Jane Doe" 
+                                  required 
+                                  className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold"
+                                  value={formData.name}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Professional Email</Label>
+                                <Input 
+                                  type="email" 
+                                  placeholder="jane@clinic.com" 
+                                  required 
+                                  className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold"
+                                  value={formData.email}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                                />
+                              </div>
+                            </div>
+                            <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 flex items-start gap-3">
+                              <BellRing className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                              <p className="text-[10px] font-bold text-primary uppercase leading-relaxed tracking-tight">
+                                This grants us permission to send you a browser alert on launch day.
+                              </p>
+                            </div>
+                            <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
+                              {isSubmitting ? "Syncing ID..." : "Confirm My Reservation"} <Send className="ml-2 h-4 w-4" />
+                            </Button>
+                          </form>
+                        </>
+                      ) : (
+                        <div className="py-12 text-center space-y-6">
+                          <div className="h-20 w-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-in zoom-in duration-500">
+                            <Check className="h-10 w-10 stroke-[3px]" />
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Professional Email</Label>
-                            <Input type="email" placeholder="jane@clinic.com" required className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold" />
+                            <h3 className="text-2xl font-black text-primary uppercase tracking-tighter">Reservation Secured</h3>
+                            <p className="text-muted-foreground font-medium">
+                              You are now a verified member of the Founding Cohort. 
+                              <span className="block mt-2 font-bold text-secondary">A test alert has been sent to your browser.</span>
+                            </p>
                           </div>
+                          <Button onClick={() => setIsReserveOpen(false)} className="bg-primary text-white font-black uppercase tracking-widest px-8 rounded-xl h-12">
+                            Return to Dashboard
+                          </Button>
                         </div>
-                        <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 flex items-start gap-3">
-                          <BellRing className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                          <p className="text-[10px] font-bold text-primary uppercase leading-relaxed tracking-tight">
-                            You will receive a browser notification on launch day to claim your free access window.
-                          </p>
-                        </div>
-                        <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
-                          {isSubmitting ? "Processing..." : "Confirm My Reservation"} <Send className="ml-2 h-4 w-4" />
-                        </Button>
-                      </form>
+                      )}
                     </DialogContent>
                   </Dialog>
                   
