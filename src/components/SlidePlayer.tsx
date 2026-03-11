@@ -14,20 +14,29 @@ import {
   Lock,
   Award,
   ChevronRight,
-  Coffee
+  Coffee,
+  VolumeX
 } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 const SLIDE_COUNT = 11; 
-const BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
+const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
+const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
+
+const getAudioFilename = (index: number) => {
+  if (index === 1) return 'intro.wav';
+  if (index === 11) return 'Slide%2010.wav';
+  return `slide${index - 1}.wav`;
+};
 
 export function SlidePlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [progress, setProgress] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isSlideLoaded, setIsSlideLoaded] = useState(false);
+  const [isAudioLoading, setIsAudioLoading] = useState(true);
   const [volume, setVolume] = useState(80);
+  const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   
   // Mandatory viewing state
@@ -35,6 +44,68 @@ export function SlidePlayer() {
   const [maxProgressPerSlide, setMaxProgressPerSlide] = useState<number[]>(new Array(SLIDE_COUNT).fill(0));
   
   const playerRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Initialize and handle audio
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+    }
+    
+    const audio = audioRef.current;
+    setIsAudioLoading(true);
+    audio.src = `${AUDIO_BASE_URL}/${getAudioFilename(currentSlide)}`;
+    audio.load();
+
+    const handleCanPlay = () => setIsAudioLoading(false);
+    const handleEnded = () => nextSlide();
+    const handleTimeUpdate = () => {
+      const p = (audio.currentTime / audio.duration) * 100;
+      setProgress(p);
+      
+      // Update watched memory
+      setMaxProgressPerSlide(prev => {
+        const newMax = [...prev];
+        if (p > newMax[currentSlide - 1]) {
+          newMax[currentSlide - 1] = p;
+        }
+        return newMax;
+      });
+    };
+
+    audio.addEventListener('canplaythrough', handleCanPlay);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+
+    if (isPlaying) {
+      audio.play().catch(e => console.error("Audio play failed:", e));
+    }
+
+    return () => {
+      audio.removeEventListener('canplaythrough', handleCanPlay);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.pause();
+    };
+  }, [currentSlide]);
+
+  // Handle Play/Pause
+  useEffect(() => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+      } else {
+        audioRef.current.pause();
+      }
+    }
+  }, [isPlaying]);
+
+  // Handle Volume
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = isMuted ? 0 : volume / 100;
+    }
+  }, [volume, isMuted]);
 
   const nextSlide = useCallback(() => {
     if (currentSlide === SLIDE_COUNT) {
@@ -48,39 +119,11 @@ export function SlidePlayer() {
       setHighestSlideReached(nextS);
     }
     setProgress(0);
-    setIsLoaded(false);
+    setIsSlideLoaded(false);
   }, [currentSlide, highestSlideReached]);
-
-  // Handle slide playback progress
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isPlaying) {
-      interval = setInterval(() => {
-        setProgress((prev) => {
-          const nextProgress = prev >= 100 ? 100 : prev + 1;
-          
-          // Update the "watched" memory for this specific slide
-          setMaxProgressPerSlide(prevMax => {
-            const newMax = [...prevMax];
-            if (nextProgress > newMax[currentSlide - 1]) {
-              newMax[currentSlide - 1] = nextProgress;
-            }
-            return newMax;
-          });
-
-          if (nextProgress === 100) {
-            nextSlide();
-          }
-          return nextProgress;
-        });
-      }, 100); // 10 seconds per slide
-    }
-    return () => clearInterval(interval);
-  }, [isPlaying, nextSlide, currentSlide]);
 
   const toggleFullscreen = () => {
     if (!playerRef.current) return;
-    
     if (!document.fullscreenElement) {
       playerRef.current.requestFullscreen().catch(err => {
         console.error(`Error attempting to enable full-screen mode: ${err.message}`);
@@ -93,9 +136,7 @@ export function SlidePlayer() {
   };
 
   useEffect(() => {
-    const handleFsChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
+    const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', handleFsChange);
     return () => document.removeEventListener('fullscreenchange', handleFsChange);
   }, []);
@@ -104,21 +145,24 @@ export function SlidePlayer() {
     setCurrentSlide(1);
     setProgress(0);
     setIsPlaying(true);
-    setIsLoaded(false);
-    // Note: We don't reset maxProgressPerSlide here so user can still skip forward to what they already saw if they want
+    setIsSlideLoaded(false);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+    }
   };
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!audioRef.current || isAudioLoading) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
-    const clickedProgress = Math.round((x / rect.width) * 100);
+    const clickedProgress = (x / rect.width) * 100;
     
-    // Logic: User can seek anywhere if they've reached a higher slide
-    // OR seek up to the max progress they've reached in the current slide
     const isPastSlide = currentSlide < highestSlideReached;
     const maxAllowed = isPastSlide ? 100 : maxProgressPerSlide[currentSlide - 1];
 
     if (clickedProgress <= maxAllowed) {
+      const newTime = (clickedProgress / 100) * audioRef.current.duration;
+      audioRef.current.currentTime = newTime;
       setProgress(clickedProgress);
     }
   };
@@ -133,20 +177,20 @@ export function SlidePlayer() {
     >
       {/* Presentation Canvas */}
       <div className="relative h-full w-full flex items-center justify-center bg-black">
-        {!isLoaded && (
+        {(!isSlideLoaded || isAudioLoading) && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
           </div>
         )}
         <Image
-          src={`${BASE_URL}/${currentSlide}.png`}
+          src={`${SLIDE_BASE_URL}/${currentSlide}.png`}
           alt={`Beyond the Phoropter - Masterclass Slide ${currentSlide}`}
           fill
           className={cn(
             "object-contain transition-all duration-700",
-            isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+            isSlideLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           )}
-          onLoadingComplete={() => setIsLoaded(true)}
+          onLoadingComplete={() => setIsSlideLoaded(true)}
           priority={currentSlide === 1}
         />
       </div>
@@ -165,7 +209,7 @@ export function SlidePlayer() {
               </Badge>
             </div>
             <div className="flex items-center gap-2 text-white/50 text-[11px] font-bold uppercase tracking-[0.15em]">
-              <Lock className="h-3.5 w-3.5" /> Sequential Mandatory Viewing
+              <Lock className="h-3.5 w-3.5" /> Sequential Audio Locked
             </div>
           </div>
           <div className="flex gap-4">
@@ -191,7 +235,6 @@ export function SlidePlayer() {
                 className="absolute top-0 left-0 h-full bg-secondary shadow-[0_0_15px_rgba(74,209,209,0.6)] transition-all duration-300 rounded-full" 
                 style={{ width: `${progress}%` }} 
               />
-              {/* Visualize the "watched" area which is seekable */}
               <div 
                 className="absolute top-0 left-0 h-full bg-white/20 transition-all duration-300 rounded-full" 
                 style={{ width: `${maxProgressPerSlide[currentSlide - 1]}%` }} 
@@ -204,10 +247,11 @@ export function SlidePlayer() {
               <Button 
                 size="icon" 
                 variant="ghost" 
+                disabled={isAudioLoading}
                 className="text-white hover:text-secondary h-14 w-14 bg-white/5 hover:bg-white/10 rounded-full border border-white/10 transition-all" 
                 onClick={() => setIsPlaying(!isPlaying)}
               >
-                {isPlaying ? <Pause className="h-7 w-7 fill-current" /> : <Play className="h-7 w-7 fill-current ml-1" />}
+                {isAudioLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : isPlaying ? <Pause className="h-7 w-7 fill-current" /> : <Play className="h-7 w-7 fill-current ml-1" />}
               </Button>
               
               <div className="text-white text-xs font-black font-mono tracking-widest bg-white/10 px-5 py-2 rounded-xl border border-white/10 uppercase shadow-inner">
@@ -215,11 +259,14 @@ export function SlidePlayer() {
               </div>
               
               <div className="hidden md:flex items-center gap-4 bg-white/5 px-4 py-2 rounded-full border border-white/5">
-                <Volume2 className="h-4 w-4 text-white/60" />
+                <Button size="icon" variant="ghost" className="h-6 w-6 text-white/60 hover:text-white p-0" onClick={() => setIsMuted(!isMuted)}>
+                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </Button>
                 <div className="w-32 h-1.5 bg-white/10 rounded-full relative group/vol cursor-pointer" onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const x = e.clientX - rect.left;
                   setVolume(Math.round((x / rect.width) * 100));
+                  setIsMuted(false);
                 }}>
                   <div className="h-full bg-secondary rounded-full" style={{ width: `${volume}%` }} />
                 </div>
@@ -258,7 +305,7 @@ export function SlidePlayer() {
       )}
 
       {/* Completion & Break Transition Overlay */}
-      {currentSlide === SLIDE_COUNT && progress === 100 && (
+      {currentSlide === SLIDE_COUNT && progress >= 99 && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/95 backdrop-blur-3xl z-[70] text-white p-12 text-center animate-in fade-in zoom-in duration-700">
            <div className="h-24 w-24 bg-secondary rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(74,209,209,0.5)]">
               <Award className="h-12 w-12 text-white" />
