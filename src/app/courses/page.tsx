@@ -6,7 +6,7 @@ export default function CoursesPage() {
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
       {/* Portal Header - Premium Aesthetic */}
-      <section className="bg-primary pt-20 pb-36 md:pb-48 px-4 md:px-8 relative overflow-hidden">
+      <section className="bg-primary pt-20 pb-24 md:pb-32 px-4 md:px-8 relative overflow-hidden">
         {/* Background Decorative Elements */}
         <div className="absolute top-0 right-0 w-1/2 h-full bg-secondary/10 skew-x-12 transform translate-x-1/4 pointer-events-none"></div>
         <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -41,50 +41,7 @@ export default function CoursesPage() {
       </section>
 
       {/* Main Content Area */}
-      <section className="container mx-auto px-4 md:px-8 -mt-12 md:-mt-20 pb-24 relative z-20">
-        {/* Quick Filter Categories - Mobile Horizontal Scrollable */}
-        <div className="flex overflow-x-auto md:grid md:grid-cols-4 gap-4 mb-12 pb-4 no-scrollbar">
-          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 flex items-center gap-4 min-w-[240px] md:min-w-0 group hover:border-primary/20 transition-all cursor-pointer">
-            <div className="bg-primary/5 p-4 rounded-2xl text-primary group-hover:scale-110 transition-transform">
-              <BookOpen className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="text-sm font-black text-primary uppercase tracking-tight">Clinical</div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Optometry Core</div>
-            </div>
-          </div>
-          
-          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 flex items-center gap-4 min-w-[240px] md:min-w-0 group hover:border-emerald-200 transition-all cursor-pointer">
-            <div className="bg-emerald-50 p-4 rounded-2xl text-emerald-600 group-hover:scale-110 transition-transform">
-              <TrendingUp className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="text-sm font-black text-primary uppercase tracking-tight">Career</div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Development</div>
-            </div>
-          </div>
-          
-          <div className="bg-white/60 p-6 rounded-[2rem] shadow-sm border border-dashed border-muted-foreground/20 flex items-center gap-4 min-w-[240px] md:min-w-0 grayscale opacity-60">
-            <div className="bg-muted p-4 rounded-2xl text-muted-foreground">
-              <Laptop className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="text-sm font-black text-muted-foreground uppercase tracking-tight">Tech</div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Coming Soon</div>
-            </div>
-          </div>
-          
-          <div className="bg-white/60 p-6 rounded-[2rem] shadow-sm border border-dashed border-muted-foreground/20 flex items-center gap-4 min-w-[240px] md:min-w-0 grayscale opacity-60">
-            <div className="bg-muted p-4 rounded-2xl text-muted-foreground">
-              <Briefcase className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="text-sm font-black text-muted-foreground uppercase tracking-tight">Practice</div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Coming Soon</div>
-            </div>
-          </div>
-        </div>
-
+      <section className="container mx-auto px-4 md:px-8 py-12 relative z-20">
         {/* Course Directory Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b pb-8 border-primary/5">
           <div className="space-y-2">
@@ -97,7 +54,7 @@ export default function CoursesPage() {
             </p>
           </div>
           
-          <div className="bg-secondary/5 px-6 py-3 rounded-full border border-secondary/10 flex items-center gap-3">
+          <div className="bg-secondary/5 px-6 py-3 rounded-full border border-secondary/10 flex items-center gap-3 w-fit">
              <div className="flex -space-x-2">
                 {[1, 2, 3].map((i) => (
                    <div key={i} className="h-6 w-6 rounded-full bg-primary/20 border-2 border-white flex items-center justify-center text-[8px] font-black text-primary">
@@ -106,6 +63,49 @@ export default function CoursesPage() {
                 ))}
              </div>
              <span className="text-[10px] font-black uppercase tracking-widest text-primary">450+ Enrolled Professionals</span>
+          </div>
+        </div>
+
+        {/* Quick Filter Categories - Repositioned and Full Width Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 flex items-center gap-4 group hover:border-primary/20 transition-all cursor-pointer w-full">
+            <div className="bg-primary/5 p-4 rounded-2xl text-primary group-hover:scale-110 transition-transform shrink-0">
+              <BookOpen className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-black text-primary uppercase tracking-tight truncate">Clinical</div>
+              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest truncate">Optometry Core</div>
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 flex items-center gap-4 group hover:border-emerald-200 transition-all cursor-pointer w-full">
+            <div className="bg-emerald-50 p-4 rounded-2xl text-emerald-600 group-hover:scale-110 transition-transform shrink-0">
+              <TrendingUp className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-black text-primary uppercase tracking-tight truncate">Career</div>
+              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest truncate">Development</div>
+            </div>
+          </div>
+          
+          <div className="bg-white/60 p-6 rounded-[2rem] shadow-sm border border-dashed border-muted-foreground/20 flex items-center gap-4 grayscale opacity-60 w-full">
+            <div className="bg-muted p-4 rounded-2xl text-muted-foreground shrink-0">
+              <Laptop className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-black text-muted-foreground uppercase tracking-tight truncate">Tech</div>
+              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest truncate">Coming Soon</div>
+            </div>
+          </div>
+          
+          <div className="bg-white/60 p-6 rounded-[2rem] shadow-sm border border-dashed border-muted-foreground/20 flex items-center gap-4 grayscale opacity-60 w-full">
+            <div className="bg-muted p-4 rounded-2xl text-muted-foreground shrink-0">
+              <Briefcase className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-black text-muted-foreground uppercase tracking-tight truncate">Practice</div>
+              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest truncate">Coming Soon</div>
+            </div>
           </div>
         </div>
 
