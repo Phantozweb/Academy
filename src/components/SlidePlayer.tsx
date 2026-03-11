@@ -17,7 +17,8 @@ import {
   Coffee,
   VolumeX,
   FastForward,
-  Sparkles
+  Sparkles,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +28,18 @@ const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-
 
 /**
  * Maps slide index to specific audio filenames from the repository.
+ * Based on user instruction:
+ * 1 -> intro.wav
+ * 2 -> slide1.wav
+ * 3 -> slide 2.wav
+ * 4 -> slide 3.wav
+ * 5 -> Slide 4.wav
+ * 6 -> slide 5.wav
+ * 7 -> slide 6.wav
+ * 8 -> slide 7.wav
+ * 9 -> slide8.wav
+ * 10 -> slide9.wav
+ * 11 -> Slide 10.wav
  */
 const getAudioFilename = (index: number) => {
   switch(index) {
@@ -34,7 +47,7 @@ const getAudioFilename = (index: number) => {
     case 2: return 'slide1.wav';
     case 3: return 'slide 2.wav'; 
     case 4: return 'slide 3.wav'; 
-    case 5: return 'Slide 4.wav'; // Corrected mapping: Slide 4.wav for Slide 5
+    case 5: return 'Slide 4.wav';
     case 6: return 'slide 5.wav'; 
     case 7: return 'slide 6.wav'; 
     case 8: return 'slide 7.wav'; 
@@ -241,8 +254,8 @@ export function SlidePlayer() {
     <div 
       ref={playerRef}
       className={cn(
-        "relative aspect-video w-full bg-slate-950 rounded-2xl overflow-hidden shadow-2xl group border-4 border-white/10 ring-1 ring-primary/20 transition-all duration-500",
-        isFullscreen && "rounded-none border-0 ring-0"
+        "relative aspect-video w-full bg-slate-950 rounded-3xl overflow-hidden shadow-2xl group border-4 border-white/10 transition-all duration-500",
+        isFullscreen && "rounded-none border-0"
       )}
     >
       <div className="relative h-full w-full flex items-center justify-center bg-black">
@@ -268,21 +281,19 @@ export function SlidePlayer() {
       {/* Control Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-8">
         <div className="flex justify-between items-start">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[11px] px-4 py-1 rounded-full shadow-lg">
-                MODULE 1
-              </Badge>
-              <Badge variant="outline" className="border-white/20 text-white/80 text-[10px] font-black tracking-[0.2em] uppercase backdrop-blur-md px-3 py-1">
-                IDENTITY MASTERCLASS
-              </Badge>
-            </div>
+          <div className="flex items-center gap-3">
+            <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[11px] px-4 py-1 rounded-full shadow-lg">
+              MODULE 1
+            </Badge>
+            <span className="text-white/60 text-[10px] font-black tracking-[0.2em] uppercase backdrop-blur-md px-3 py-1 border border-white/10 rounded-full">
+              Identity Crisis
+            </span>
           </div>
           <div className="flex gap-4">
             <Button 
               size="sm" 
               variant="outline" 
-              className="text-white/40 border-white/10 hover:bg-white/10 hover:text-white h-8 text-[10px] font-black uppercase tracking-widest"
+              className="text-white/40 border-white/10 hover:bg-white/10 hover:text-white h-8 text-[10px] font-black uppercase tracking-widest rounded-full"
               onClick={handleDevSkip}
             >
               <FastForward className="h-3 w-3 mr-2" />
@@ -327,7 +338,7 @@ export function SlidePlayer() {
                 {isAudioLoading && isPlaying ? <Loader2 className="h-6 w-6 animate-spin" /> : isPlaying ? <Pause className="h-7 w-7 fill-current" /> : <Play className="h-7 w-7 fill-current ml-1" />}
               </Button>
               
-              <div className="text-white text-xs font-black font-mono tracking-widest bg-white/10 px-5 py-2 rounded-xl border border-white/10 uppercase shadow-inner">
+              <div className="text-white text-xs font-black font-mono tracking-widest bg-white/10 px-5 py-2 rounded-xl border border-white/10 uppercase">
                 Slide {String(currentSlide).padStart(2, '0')} <span className="text-white/30 mx-2">/</span> {String(SLIDE_COUNT).padStart(2, '0')}
               </div>
               
@@ -346,48 +357,86 @@ export function SlidePlayer() {
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
-              <Button 
-                size="sm" 
-                variant="ghost" 
-                className="text-white/60 hover:text-white text-[11px] font-black uppercase tracking-widest gap-2 bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full" 
-                onClick={handleRestart}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Restart
-              </Button>
-            </div>
+            <Button 
+              size="sm" 
+              variant="ghost" 
+              className="text-white/60 hover:text-white text-[11px] font-black uppercase tracking-widest gap-2 bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full" 
+              onClick={handleRestart}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Restart
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Start Screen */}
+      {/* Start Screen - Enhanced Brand Presence */}
       {!isPlaying && progress === 0 && currentSlide === 1 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-xl cursor-pointer z-[60]" onClick={() => setIsPlaying(true)}>
-           <div className="bg-primary/30 p-10 rounded-full border-2 border-primary/50 animate-pulse shadow-[0_0_80px_rgba(39,110,202,0.4)]">
-              <Play className="h-20 w-20 text-white fill-white" />
+        <div 
+          className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 cursor-pointer z-[60]" 
+          onClick={() => setIsPlaying(true)}
+        >
+           {/* Background branding subtle element */}
+           <div className="absolute inset-0 opacity-10 flex items-center justify-center overflow-hidden pointer-events-none">
+              <span className="text-[20rem] font-black text-white/10 leading-none select-none">M1</span>
            </div>
-           <div className="mt-12 text-center space-y-6">
-             <h2 className="text-white font-black uppercase tracking-[0.5em] text-3xl md:text-4xl">Module 1: Identity</h2>
-             <span className="text-white/40 font-bold uppercase tracking-[0.3em] text-xs">A Mandatory Learning Segment for Optometrists</span>
+
+           <div className="relative flex flex-col items-center space-y-12">
+              <div className="bg-primary p-12 rounded-full shadow-[0_0_100px_rgba(39,110,202,0.5)] transition-transform hover:scale-105 active:scale-95 duration-500">
+                <Play className="h-24 w-24 text-white fill-white" />
+              </div>
+
+              <div className="text-center space-y-6">
+                 <div className="flex flex-col items-center gap-3">
+                    <Badge className="bg-secondary text-secondary-foreground font-black tracking-[0.3em] uppercase text-xs px-6 py-2 rounded-full mb-2">
+                      MODULE 1
+                    </Badge>
+                    <h2 className="text-white font-black uppercase tracking-[0.2em] text-4xl md:text-5xl leading-tight">
+                       The Identity Crisis
+                    </h2>
+                    <p className="text-blue-100/40 font-bold uppercase tracking-[0.4em] text-[10px] md:text-xs">
+                       BEYOND THE PHOROPTER MASTERCLASS SERIES
+                    </p>
+                 </div>
+                 
+                 <div className="pt-8 flex items-center justify-center gap-4 text-white/30">
+                    <div className="h-px w-12 bg-white/10"></div>
+                    <span className="text-[9px] font-black uppercase tracking-[0.5em]">Exclusive Optometry Content</span>
+                    <div className="h-px w-12 bg-white/10"></div>
+                 </div>
+              </div>
+           </div>
+
+           {/* Academy Branding Footer */}
+           <div className="absolute bottom-12 left-0 w-full flex justify-center">
+              <div className="flex items-center gap-3 opacity-50">
+                 <ShieldCheck className="h-5 w-5 text-secondary" />
+                 <span className="text-[10px] font-black text-white uppercase tracking-[0.3em]">Verified Academy Enrollment</span>
+              </div>
            </div>
         </div>
       )}
 
-      {/* Completion Screen */}
+      {/* Completion Screen - 5 Minute Break Transition */}
       {currentSlide === SLIDE_COUNT && progress >= 99 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/95 backdrop-blur-3xl z-[70] text-white p-12 text-center animate-in fade-in zoom-in duration-700">
-           <div className="h-24 w-24 bg-secondary rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(74,209,209,0.5)]">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary z-[70] text-white p-12 text-center animate-in fade-in zoom-in duration-700">
+           <div className="h-24 w-24 bg-secondary rounded-full flex items-center justify-center mb-10 shadow-[0_0_50px_rgba(74,209,209,0.5)]">
               <Award className="h-12 w-12 text-white" />
            </div>
-           <h3 className="text-4xl font-black uppercase tracking-tight mb-4">Module 1 Complete</h3>
            
-           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 mb-10 border border-white/20 flex flex-col items-center gap-4 max-w-md">
-              <div className="flex items-center gap-3 text-secondary font-black uppercase tracking-widest text-sm">
-                <Coffee className="h-5 w-5" /> 5-Minute Transition Break
+           <div className="space-y-4 mb-12">
+             <Badge className="bg-white/10 text-white font-black uppercase tracking-widest text-[10px] px-4 py-1">
+               Module 1 Complete
+             </Badge>
+             <h3 className="text-4xl md:text-5xl font-black uppercase tracking-tight">Identity Mastered</h3>
+           </div>
+           
+           <div className="bg-white/10 backdrop-blur-md rounded-[2rem] p-8 mb-12 border border-white/20 flex flex-col items-center gap-6 max-w-lg">
+              <div className="flex items-center gap-4 text-secondary font-black uppercase tracking-[0.3em] text-sm">
+                <Coffee className="h-6 w-6" /> 5-Minute Transition Break
               </div>
-              <p className="text-blue-100/80 text-sm leading-relaxed font-medium">
-                Professional growth takes reflection. Module 2: The Invisible Profession Problem will begin shortly.
+              <p className="text-blue-50 text-sm leading-relaxed font-medium">
+                Professional evolution requires reflection. Please take 5 minutes to reflect on your current visibility strategy before proceeding to Module 2.
               </p>
            </div>
 
@@ -395,7 +444,7 @@ export function SlidePlayer() {
              <Button className="bg-secondary text-secondary-foreground font-black uppercase tracking-widest rounded-full px-12 h-16 text-sm shadow-2xl shadow-secondary/30 hover:scale-105 active:scale-95 transition-all">
                Proceed to Module 2 <ChevronRight className="ml-2 h-5 w-5" />
              </Button>
-             <Button onClick={handleRestart} variant="outline" className="text-white border-white/30 hover:bg-white/10 font-black uppercase tracking-widest rounded-full px-10 h-16 text-sm backdrop-blur-md">
+             <Button onClick={handleRestart} variant="outline" className="text-white border-white/30 hover:bg-white/10 font-black uppercase tracking-widest rounded-full px-10 h-16 text-sm">
                Review Module 1
              </Button>
            </div>
