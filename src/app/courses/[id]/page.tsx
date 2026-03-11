@@ -58,7 +58,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
     let permission: NotificationPermission = "default";
     
-    // Request Browser Notification Permission immediately
     if ("Notification" in window) {
       permission = await Notification.requestPermission();
       if (permission === "granted") {
@@ -75,16 +74,30 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       }
     }
 
-    // 5-second delay for testing as requested
-    setTimeout(() => {
+    // 5-second delay for testing
+    setTimeout(async () => {
       setIsSubmitting(false);
       setIsReserveOpen(false);
       
-      // Trigger real browser notification if permission was granted
       if (permission === "granted") {
-        new Notification("Focuslinks Academy", {
+        const title = "Focuslinks Academy";
+        const options = {
           body: `Confirmed: Your spot for "${course.title}" is reserved. We'll alert you again on March 28!`,
-        });
+          icon: "/favicon.ico"
+        };
+
+        try {
+          // Attempt standard constructor
+          new Notification(title, options);
+        } catch (err) {
+          // Fallback for browsers (like mobile Chrome) that require ServiceWorkerRegistration
+          if ('serviceWorker' in navigator) {
+            const registration = await navigator.serviceWorker.ready;
+            if (registration && 'showNotification' in registration) {
+              registration.showNotification(title, options);
+            }
+          }
+        }
       }
 
       toast({
@@ -96,10 +109,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
-      {/* Course Header / Banner */}
       <section className="bg-primary pt-12 pb-24 px-4 md:px-8 border-b border-primary/10">
         <div className="container mx-auto">
-          {/* Breadcrumbs */}
           <div className="flex items-center gap-2 text-sm text-blue-100/60 mb-8 overflow-hidden whitespace-nowrap">
             <Link href="/" className="hover:text-white transition-colors shrink-0">Home</Link>
             <ChevronRight className="h-3 w-3 shrink-0" />
@@ -141,18 +152,13 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         </div>
       </section>
 
-      {/* Main Content Area */}
       <section className="container mx-auto px-4 md:px-8 -mt-12 pb-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Side: Player & Content Tabs */}
           <div className="lg:col-span-8 space-y-8 w-full min-w-0">
-            {/* Slide Player */}
             <div className="w-full shadow-2xl rounded-[2.5rem] overflow-hidden bg-black border-4 border-white">
               <SlidePlayer />
             </div>
 
-            {/* Tabbed Content Navigation */}
             <Tabs defaultValue="overview" className="w-full">
               <TabsList className="bg-white p-1 rounded-2xl border shadow-sm h-14 md:h-16 w-full grid grid-cols-3 mb-6 overflow-hidden">
                 <TabsTrigger value="overview" className="rounded-xl font-black uppercase tracking-widest text-[9px] md:text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
@@ -166,7 +172,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 </TabsTrigger>
               </TabsList>
 
-              {/* Tab 1: Detailed Overview */}
               <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-primary/5 shadow-xl space-y-10">
                   <div className="space-y-4">
@@ -199,7 +204,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 </div>
               </TabsContent>
 
-              {/* Tab 2: Module Breakdown */}
               <TabsContent value="curriculum" className="space-y-6 outline-none animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="space-y-4">
                   {course.curriculum.map((item, i) => (
@@ -240,7 +244,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 </div>
               </TabsContent>
 
-              {/* Tab 3: Outcomes & Benefits */}
               <TabsContent value="outcomes" className="space-y-8 outline-none animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8">
                   <div className="space-y-2">
@@ -267,16 +270,12 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                         <div className="text-slate-400 text-[10px] font-bold">Shareable LinkedIn Certification</div>
                       </div>
                     </div>
-                    <Button className="bg-white text-primary hover:bg-slate-100 font-black rounded-full px-8 py-6 uppercase tracking-widest text-xs">
-                      Claim Your Certificate
-                    </Button>
                   </div>
                 </div>
               </TabsContent>
             </Tabs>
           </div>
 
-          {/* Right Side: Sticky Action Column */}
           <div className="lg:col-span-4 space-y-6 w-full">
             <div className="sticky top-24 space-y-6">
               <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
@@ -368,7 +367,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 </CardContent>
               </Card>
               
-              {/* Audience Context Card */}
               <Card className="bg-slate-900 text-white border-none rounded-[2.5rem] overflow-hidden shadow-xl">
                 <CardHeader className="p-10 space-y-6">
                   <div className="flex items-center gap-3">
