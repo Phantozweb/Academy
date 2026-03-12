@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -15,7 +14,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Award,
-  Key
+  Key,
+  Lock,
+  CheckCircle2,
+  ArrowRight
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -23,6 +25,13 @@ import { toast } from '@/hooks/use-toast';
 const SLIDE_COUNT = 41; 
 const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
 const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
+
+const MODULES = [
+  { id: 1, start: 1, end: 11, title: "The Identity Crisis Behind the Phoropter" },
+  { id: 2, start: 12, end: 21, title: "The Invisible Profession Problem" },
+  { id: 3, start: 22, end: 31, title: "Building Professional Authority" },
+  { id: 4, start: 32, end: 41, title: "Visibility Strategy for Optometrists" }
+];
 
 const getAudioFilename = (index: number) => {
   switch(index) {
@@ -51,6 +60,7 @@ export function SlidePlayer() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [membershipId, setMembershipId] = useState('');
+  const [showModuleBreak, setShowModuleBreak] = useState(false);
   
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -62,8 +72,9 @@ export function SlidePlayer() {
     }
   }, []);
 
+  const currentModule = MODULES.find(m => currentSlide >= m.start && currentSlide <= m.end) || MODULES[0];
+
   const loadAudioFromFetch = useCallback(async (slideIndex: number) => {
-    // Only attempt to load audio for slides we have audio for (currently 1-11)
     if (slideIndex > 11) {
       setIsAudioLoading(false);
       if (audioRef.current) audioRef.current.src = "";
@@ -103,7 +114,7 @@ export function SlidePlayer() {
   }, []);
 
   useEffect(() => {
-    if (!isUnlocked) return;
+    if (!isUnlocked || showModuleBreak) return;
     loadAudioFromFetch(currentSlide).then(() => {
       if (isPlaying && audioRef.current?.src) {
         audioRef.current.play().catch(() => {});
@@ -114,12 +125,7 @@ export function SlidePlayer() {
     if (!audio) return;
 
     const handleEnded = () => {
-      if (currentSlide < SLIDE_COUNT) {
-        handleNext();
-      } else {
-        setIsPlaying(false);
-        setProgress(100);
-      }
+      handleNext();
     };
 
     const handleTimeUpdate = () => {
@@ -134,10 +140,10 @@ export function SlidePlayer() {
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
     };
-  }, [currentSlide, loadAudioFromFetch, isPlaying, isUnlocked]);
+  }, [currentSlide, loadAudioFromFetch, isPlaying, isUnlocked, showModuleBreak]);
 
   useEffect(() => {
-    if (audioRef.current && !isAudioLoading && isUnlocked) {
+    if (audioRef.current && !isAudioLoading && isUnlocked && !showModuleBreak) {
       if (isPlaying) {
         if (audioRef.current.src) {
           audioRef.current.play().catch(() => setIsPlaying(false));
@@ -145,18 +151,33 @@ export function SlidePlayer() {
       } else {
         audioRef.current.pause();
       }
+    } else {
+      audioRef.current?.pause();
     }
-  }, [isPlaying, isAudioLoading, isUnlocked]);
+  }, [isPlaying, isAudioLoading, isUnlocked, showModuleBreak]);
 
   const handleNext = () => {
+    const nextSlide = currentSlide + 1;
+    
+    // Check for module completion
+    if (currentSlide === currentModule.end && currentSlide < SLIDE_COUNT) {
+      setIsPlaying(false);
+      setShowModuleBreak(true);
+      return;
+    }
+
     if (currentSlide < SLIDE_COUNT) {
-      setCurrentSlide(prev => prev + 1);
+      setCurrentSlide(nextSlide);
       setProgress(0);
       setIsSlideLoaded(false);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
+    } else {
+      setIsPlaying(false);
+      setProgress(100);
+      toast({ title: "Masterclass Complete", description: "You have finished all modules!" });
     }
   };
 
@@ -165,6 +186,7 @@ export function SlidePlayer() {
       setCurrentSlide(prev => prev - 1);
       setProgress(0);
       setIsSlideLoaded(false);
+      setShowModuleBreak(false);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -172,11 +194,20 @@ export function SlidePlayer() {
     }
   };
 
+  const handleContinue = () => {
+    setShowModuleBreak(false);
+    setCurrentSlide(prev => prev + 1);
+    setIsPlaying(true);
+    setIsSlideLoaded(false);
+    setProgress(0);
+  };
+
   const handleRestart = () => {
     setCurrentSlide(1);
     setProgress(0);
     setIsPlaying(true);
     setIsSlideLoaded(false);
+    setShowModuleBreak(false);
     if (audioRef.current) audioRef.current.currentTime = 0;
   };
 
@@ -195,7 +226,7 @@ export function SlidePlayer() {
   return (
     <div ref={playerRef} className={cn("relative aspect-video w-full bg-slate-950 rounded-[2.5rem] overflow-hidden shadow-2xl group border-4 border-white", isFullscreen && "rounded-none border-0")}>
       <div className="relative h-full w-full flex items-center justify-center bg-black">
-        {(!isSlideLoaded || (isAudioLoading && isPlaying)) && isUnlocked && (
+        {(!isSlideLoaded || (isAudioLoading && isPlaying)) && isUnlocked && !showModuleBreak && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
             <Loader2 className="h-12 w-12 text-secondary animate-spin" />
           </div>
@@ -204,12 +235,13 @@ export function SlidePlayer() {
           src={`${SLIDE_BASE_URL}/${currentSlide}.png`} 
           alt={`Masterclass Slide ${currentSlide}`} 
           fill 
-          className={cn("object-contain transition-all duration-700", (isSlideLoaded || !isUnlocked) ? 'opacity-100 scale-100' : 'opacity-0 scale-95')} 
+          className={cn("object-contain transition-all duration-700", (isSlideLoaded || !isUnlocked || showModuleBreak) ? 'opacity-100 scale-100' : 'opacity-0 scale-95')} 
           onLoadingComplete={() => setIsSlideLoaded(true)} 
           priority 
         />
       </div>
 
+      {/* Login Screen */}
       {!isUnlocked && (
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-[50] flex items-center justify-center">
           {!showLogin ? (
@@ -233,12 +265,51 @@ export function SlidePlayer() {
         </div>
       )}
 
-      {isUnlocked && (
+      {/* Module Break Screen */}
+      {showModuleBreak && isUnlocked && (
+        <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-8 animate-in fade-in duration-500">
+          <div className="max-w-md w-full text-center space-y-8">
+            <div className="space-y-4">
+              <div className="h-20 w-20 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border border-secondary/30">
+                <CheckCircle2 className="h-10 w-10" />
+              </div>
+              <div className="space-y-2">
+                <Badge variant="outline" className="text-secondary border-secondary/30 uppercase tracking-[0.3em] text-[10px] font-black px-4">Module {currentModule.id} Complete</Badge>
+                <h2 className="text-3xl font-black text-white uppercase tracking-tighter leading-tight italic">
+                  Identity Mastered. <br /> <span className="text-secondary">Ready for the Next Level?</span>
+                </h2>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-[2rem] bg-white/5 border border-white/10 space-y-4 text-left">
+              <div className="flex items-center gap-3">
+                <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white text-xs font-black italic">NEXT</div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Coming Up in Module {currentModule.id + 1}</span>
+              </div>
+              <h3 className="text-xl font-black text-white uppercase tracking-tight leading-none">
+                {MODULES[currentModule.id].title}
+              </h3>
+            </div>
+
+            <Button 
+              onClick={handleContinue}
+              className="w-full h-16 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-2xl text-base font-black uppercase tracking-widest shadow-[0_0_30px_rgba(74,209,209,0.3)] transition-transform hover:scale-[1.02]"
+            >
+              Continue to Module {currentModule.id + 1} <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {isUnlocked && !showModuleBreak && (
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-8">
           <div className="flex justify-between items-start">
-            <div className="flex gap-2">
-              <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[11px] px-4 py-1 rounded-full uppercase">Masterclass</Badge>
-              <Badge variant="outline" className="border-white/20 text-white/60 font-black tracking-widest text-[11px] px-4 py-1 rounded-full uppercase">Verified</Badge>
+            <div className="flex flex-col gap-2">
+              <div className="flex gap-2">
+                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[11px] px-4 py-1 rounded-full uppercase">Module {currentModule.id}</Badge>
+                <Badge variant="outline" className="border-white/20 text-white/60 font-black tracking-widest text-[11px] px-4 py-1 rounded-full uppercase">Verified</Badge>
+              </div>
+              <span className="text-white/40 text-[9px] font-black uppercase tracking-[0.2em]">{currentModule.title}</span>
             </div>
             <Button size="icon" variant="ghost" className="text-white/80" onClick={() => { if (!playerRef.current) return; document.fullscreenElement ? document.exitFullscreen() : playerRef.current.requestFullscreen(); }}><Maximize2 className="h-5 w-5" /></Button>
           </div>
