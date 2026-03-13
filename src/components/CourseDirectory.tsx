@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -6,7 +5,7 @@ import { Course, courses } from '@/lib/courses';
 import { CourseCard } from './CourseCard';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 export function CourseDirectory() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -24,24 +23,24 @@ export function CourseDirectory() {
   }, [searchTerm, categoryFilter, levelFilter]);
 
   return (
-    <div className="space-y-6 md:space-y-8 w-full max-w-full overflow-x-hidden">
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-primary/5 w-full">
+    <div className="space-y-10 w-full max-w-full">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-6 md:p-8 rounded-[2rem] shadow-xl border border-primary/5 w-full">
         <div className="relative w-full md:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary/40" />
           <Input
-            placeholder="Search eye care courses..."
-            className="pl-10 h-11 md:h-12 bg-background/50 border-primary/10 w-full"
+            placeholder="Search masterclasses..."
+            className="pl-12 h-14 bg-slate-50 border-primary/5 rounded-2xl font-bold placeholder:text-muted-foreground/50 w-full focus:bg-white transition-all"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
-        <div className="grid grid-cols-2 md:flex gap-3 w-full md:w-auto">
+        <div className="grid grid-cols-2 md:flex gap-4 w-full md:w-auto">
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-full md:w-[140px] h-11 md:h-12 bg-background/50 border-primary/10">
+            <SelectTrigger className="w-full md:w-[180px] h-14 bg-slate-50 border-primary/5 rounded-2xl font-black uppercase text-[10px] tracking-widest">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl border-primary/5">
               <SelectItem value="all">All Categories</SelectItem>
               <SelectItem value="Diagnostics">Diagnostics</SelectItem>
               <SelectItem value="Clinical Care">Clinical Care</SelectItem>
@@ -51,10 +50,10 @@ export function CourseDirectory() {
           </Select>
 
           <Select value={levelFilter} onValueChange={setLevelFilter}>
-            <SelectTrigger className="w-full md:w-[140px] h-11 md:h-12 bg-background/50 border-primary/10">
+            <SelectTrigger className="w-full md:w-[180px] h-14 bg-slate-50 border-primary/5 rounded-2xl font-black uppercase text-[10px] tracking-widest">
               <SelectValue placeholder="Level" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl border-primary/5">
               <SelectItem value="all">All Levels</SelectItem>
               <SelectItem value="Beginner">Beginner</SelectItem>
               <SelectItem value="Intermediate">Intermediate</SelectItem>
@@ -65,16 +64,16 @@ export function CourseDirectory() {
       </div>
 
       {filteredCourses.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full">
+        <div className="flex flex-col gap-8 w-full">
           {filteredCourses.map(course => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 md:py-20 bg-white rounded-2xl border border-dashed w-full">
-          <Search className="h-10 w-10 md:h-12 md:w-12 text-muted-foreground/30 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-primary">No courses found</h3>
-          <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms.</p>
+        <div className="text-center py-24 bg-white rounded-[3rem] border border-dashed border-primary/10 w-full">
+          <Search className="h-16 w-16 text-primary/10 mx-auto mb-6" />
+          <h3 className="text-2xl font-black text-primary uppercase tracking-tighter">No results found</h3>
+          <p className="text-muted-foreground font-medium mt-2">Try adjusting your filters to find the right module.</p>
         </div>
       )}
     </div>
