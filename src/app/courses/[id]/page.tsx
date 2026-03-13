@@ -38,7 +38,8 @@ import {
   AlertCircle,
   BellRing,
   Send,
-  Check
+  Check,
+  ShieldCheck
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 
@@ -122,22 +123,11 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     try {
       const registration = await navigator.serviceWorker.ready;
       
-      /**
-       * PUSH MARKETING CONFIGURATION:
-       * For real-world push notifications from your backend (Discord/Node/etc),
-       * you MUST provide an applicationServerKey (VAPID).
-       * 
-       * Uncomment and provide your public VAPID key below:
-       */
-      // const VAPID_PUBLIC_KEY = 'YOUR_PUBLIC_VAPID_KEY_HERE';
-      
       try {
         pushSubscription = await registration.pushManager.getSubscription();
         if (!pushSubscription) {
-          // Note: This will fail in Chrome/Safari without a valid VAPID key
           pushSubscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            // applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
           });
         }
       } catch (subErr) {
@@ -152,7 +142,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         notificationId: notificationId
       });
 
-      // Local Test Notification
       setTimeout(async () => {
         setIsSubmitting(false);
         setIsReserved(true);
@@ -311,15 +300,39 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               </TabsContent>
 
               <TabsContent value="outcomes" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                <div className="bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8">
-                  <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tighter text-secondary">Verified Growth Outcomes</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {course.objectives.map((obj, i) => (
-                      <div key={i} className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/5">
-                        <CheckCircle2 className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
-                        <span className="text-sm font-bold text-slate-100">{obj}</span>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="md:col-span-2 bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8">
+                    <div className="space-y-2">
+                      <Badge className="bg-secondary text-secondary-foreground font-black text-[10px] tracking-widest uppercase">Verified Outcomes</Badge>
+                      <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter text-white">Strategic <span className="text-secondary italic">Milestones</span></h2>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {course.objectives.map((obj, i) => (
+                        <div key={i} className="flex flex-col gap-3 p-6 rounded-3xl bg-white/5 border border-white/10 hover:border-secondary/30 transition-colors group">
+                          <div className="h-10 w-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 transition-transform">
+                            <CheckCircle2 className="h-5 w-5" />
+                          </div>
+                          <span className="text-sm font-bold text-slate-100 leading-tight">{obj}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="bg-white p-8 rounded-[2.5rem] border border-primary/10 shadow-xl space-y-6 flex flex-col justify-between">
+                    <div className="space-y-4">
+                      <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary">
+                        <Award className="h-8 w-8" />
                       </div>
-                    ))}
+                      <h3 className="font-black text-xl text-primary uppercase tracking-tighter">Professional Certification</h3>
+                      <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+                        Upon successful completion of all modules and the final assessment, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong>.
+                      </p>
+                    </div>
+                    <div className="pt-6 border-t border-slate-100">
+                      <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-secondary">
+                        <ShieldCheck className="h-4 w-4" /> Global Recognition
+                      </div>
+                    </div>
                   </div>
                 </div>
               </TabsContent>
