@@ -25,7 +25,7 @@ import { toast } from '@/hooks/use-toast';
 const SLIDE_COUNT = 41; 
 const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
 const M1_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
-const M2_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/m2';
+const COMMON_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/m2';
 
 const MODULES = [
   { id: 1, start: 1, end: 11, title: "The Identity Crisis Behind the Phoropter" },
@@ -35,6 +35,7 @@ const MODULES = [
 ];
 
 const getAudioConfig = (index: number) => {
+  // Module 1 logic
   if (index <= 11) {
     let filename = '';
     switch(index) {
@@ -53,9 +54,22 @@ const getAudioConfig = (index: number) => {
     return { baseUrl: M1_AUDIO_BASE_URL, filename };
   }
   
+  // Module 2 logic
   if (index >= 12 && index <= 21) {
     const trackNum = index - 11;
-    return { baseUrl: M2_AUDIO_BASE_URL, filename: `m2-${trackNum}.wav` };
+    return { baseUrl: COMMON_AUDIO_BASE_URL, filename: `m2-${trackNum}.wav` };
+  }
+
+  // Module 3 logic
+  if (index >= 22 && index <= 31) {
+    const trackNum = index - 21;
+    return { baseUrl: COMMON_AUDIO_BASE_URL, filename: `m3-${trackNum}.wav` };
+  }
+
+  // Module 4 logic
+  if (index >= 32 && index <= 41) {
+    const trackNum = index - 31;
+    return { baseUrl: COMMON_AUDIO_BASE_URL, filename: `m4-${trackNum}.wav` };
   }
 
   return null;
@@ -255,8 +269,8 @@ export function SlidePlayer() {
       {!isUnlocked && (
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-[50] flex items-center justify-center">
           {!showLogin ? (
-            <Button onClick={() => setShowLogin(true)} className="h-24 w-24 md:h-28 md:w-28 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_60px_rgba(39,110,202,0.8)] transition-all hover:scale-110 active:scale-95">
-              <Play className="h-10 w-10 md:h-12 md:w-12 fill-white text-white" />
+            <Button onClick={() => setShowLogin(true)} className="h-20 w-20 md:h-28 md:w-28 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_60px_rgba(39,110,202,0.8)] transition-all hover:scale-110 active:scale-95">
+              <Play className="h-8 w-8 md:h-12 md:w-12 fill-white text-white" />
             </Button>
           ) : (
             <div className="bg-white p-6 md:p-10 rounded-[2rem] shadow-2xl w-full max-w-sm mx-4 space-y-4 md:space-y-6">
@@ -276,35 +290,35 @@ export function SlidePlayer() {
       )}
 
       {showModuleBreak && isUnlocked && (
-        <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-4 md:p-8 animate-in fade-in duration-500">
-          <div className="max-w-md w-full text-center space-y-4 md:space-y-6">
-            <div className="space-y-3 md:space-y-4">
-              <div className="h-12 w-12 md:h-16 md:w-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border border-secondary/30">
-                <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8" />
+        <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-4 md:p-6 animate-in fade-in duration-500">
+          <div className="max-w-md w-full text-center space-y-3 md:space-y-4">
+            <div className="space-y-2 md:space-y-3">
+              <div className="h-10 w-10 md:h-14 md:w-14 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border border-secondary/30">
+                <CheckCircle2 className="h-5 w-5 md:h-7 md:w-7" />
               </div>
               <div className="space-y-1">
-                <Badge variant="outline" className="text-secondary border-secondary/30 uppercase tracking-[0.2em] text-[9px] md:text-[10px] font-black px-3 py-0.5">Module {currentModule.id} Complete</Badge>
-                <h2 className="text-xl md:text-2xl lg:text-3xl font-black text-white uppercase tracking-tighter leading-tight italic">
+                <Badge variant="outline" className="text-secondary border-secondary/30 uppercase tracking-[0.2em] text-[8px] md:text-[10px] font-black px-3 py-0.5">Module {currentModule.id} Complete</Badge>
+                <h2 className="text-lg md:text-2xl font-black text-white uppercase tracking-tighter leading-tight italic">
                   Identity Mastered. <br /> <span className="text-secondary">Ready for the Next Level?</span>
                 </h2>
               </div>
             </div>
 
-            <div className="p-4 md:p-6 rounded-[1.5rem] md:rounded-[2rem] bg-white/5 border border-white/10 space-y-2 text-left">
+            <div className="p-3 md:p-4 rounded-[1.2rem] md:rounded-[1.5rem] bg-white/5 border border-white/10 space-y-1 text-left">
               <div className="flex items-center gap-2">
-                <div className="h-6 w-6 bg-primary rounded flex items-center justify-center text-white text-[9px] font-black italic">NEXT</div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-blue-200/60">Module {currentModule.id + 1} Preview</span>
+                <div className="h-5 w-5 bg-primary rounded flex items-center justify-center text-white text-[8px] font-black italic">NEXT</div>
+                <span className="text-[8px] font-black uppercase tracking-widest text-blue-200/60">Module {currentModule.id + 1} Preview</span>
               </div>
-              <h3 className="text-base md:text-lg font-black text-white uppercase tracking-tight leading-none truncate">
+              <h3 className="text-sm md:text-base font-black text-white uppercase tracking-tight leading-none truncate">
                 {MODULES[currentModule.id]?.title || "Final Assessment"}
               </h3>
             </div>
 
             <Button 
               onClick={handleContinue}
-              className="w-full h-12 md:h-14 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl md:rounded-2xl text-sm md:text-base font-black uppercase tracking-widest shadow-[0_0_30px_rgba(74,209,209,0.3)] transition-transform hover:scale-[1.02]"
+              className="w-full h-10 md:h-12 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl md:rounded-2xl text-xs md:text-sm font-black uppercase tracking-widest shadow-[0_0_20px_rgba(74,209,209,0.3)] transition-transform hover:scale-[1.02]"
             >
-              Continue <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
+              Continue <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </div>
