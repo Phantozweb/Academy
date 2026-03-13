@@ -35,7 +35,7 @@ const MODULES = [
 ];
 
 const getAudioConfig = (index: number) => {
-  // Module 1 logic
+  // Module 1 Logic (Original Files)
   if (index <= 11) {
     let filename = '';
     switch(index) {
@@ -54,19 +54,19 @@ const getAudioConfig = (index: number) => {
     return { baseUrl: M1_AUDIO_BASE_URL, filename };
   }
   
-  // Module 2 logic
+  // Module 2 Logic (m2-x.wav)
   if (index >= 12 && index <= 21) {
     const trackNum = index - 11;
     return { baseUrl: COMMON_AUDIO_BASE_URL, filename: `m2-${trackNum}.wav` };
   }
 
-  // Module 3 logic
+  // Module 3 Logic (m3-x.wav)
   if (index >= 22 && index <= 31) {
     const trackNum = index - 21;
     return { baseUrl: COMMON_AUDIO_BASE_URL, filename: `m3-${trackNum}.wav` };
   }
 
-  // Module 4 logic
+  // Module 4 Logic (m4-x.wav)
   if (index >= 32 && index <= 41) {
     const trackNum = index - 31;
     return { baseUrl: COMMON_AUDIO_BASE_URL, filename: `m4-${trackNum}.wav` };
@@ -141,6 +141,7 @@ export function SlidePlayer() {
 
   useEffect(() => {
     if (!isUnlocked || showModuleBreak) return;
+    
     loadAudioFromFetch(currentSlide).then(() => {
       if (isPlaying && audioRef.current?.src) {
         audioRef.current.play().catch(() => {});
@@ -185,6 +186,7 @@ export function SlidePlayer() {
   const handleNext = () => {
     const nextSlide = currentSlide + 1;
     
+    // Check for Module Transition Breaks
     if (currentSlide === currentModule.end && currentSlide < SLIDE_COUNT) {
       setIsPlaying(false);
       setShowModuleBreak(true);
@@ -202,7 +204,10 @@ export function SlidePlayer() {
     } else {
       setIsPlaying(false);
       setProgress(100);
-      toast({ title: "Masterclass Complete", description: "You have finished all modules!" });
+      toast({ 
+        title: "Masterclass Complete", 
+        description: "You have successfully finished the Founding Cohort course!" 
+      });
     }
   };
 
@@ -250,6 +255,7 @@ export function SlidePlayer() {
 
   return (
     <div ref={playerRef} className={cn("relative aspect-video w-full bg-slate-950 rounded-[2.5rem] overflow-hidden shadow-2xl group border-4 border-white", isFullscreen && "rounded-none border-0")}>
+      {/* Background Slide Display */}
       <div className="relative h-full w-full flex items-center justify-center bg-black">
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && isUnlocked && !showModuleBreak && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
@@ -266,6 +272,7 @@ export function SlidePlayer() {
         />
       </div>
 
+      {/* Lock Screen UI */}
       {!isUnlocked && (
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-[50] flex items-center justify-center">
           {!showLogin ? (
@@ -275,7 +282,9 @@ export function SlidePlayer() {
           ) : (
             <div className="bg-white p-6 md:p-10 rounded-[2rem] shadow-2xl w-full max-w-sm mx-4 space-y-4 md:space-y-6">
               <div className="text-center space-y-2">
-                <div className="h-10 w-10 md:h-12 md:w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto"><Key className="h-5 w-5 md:h-6 md:w-6" /></div>
+                <div className="h-10 w-10 md:h-12 md:w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto">
+                  <Key className="h-5 w-5 md:h-6 md:w-6" />
+                </div>
                 <h3 className="text-lg md:text-xl font-black text-primary uppercase tracking-tighter">Membership Access</h3>
                 <p className="text-[10px] md:text-xs text-muted-foreground font-medium">Verify your Academy ID to begin</p>
               </div>
@@ -289,6 +298,7 @@ export function SlidePlayer() {
         </div>
       )}
 
+      {/* Module Completion Overlay - Compact Redesign */}
       {showModuleBreak && isUnlocked && (
         <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-4 md:p-6 animate-in fade-in duration-500">
           <div className="max-w-md w-full text-center space-y-3 md:space-y-4">
@@ -324,6 +334,7 @@ export function SlidePlayer() {
         </div>
       )}
 
+      {/* Interactive Controls Overlay */}
       {isUnlocked && !showModuleBreak && (
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-4 md:p-8">
           <div className="flex justify-between items-start">
@@ -334,7 +345,9 @@ export function SlidePlayer() {
               </div>
               <span className="text-white/40 text-[8px] md:text-[9px] font-black uppercase tracking-[0.2em]">{currentModule.title}</span>
             </div>
-            <Button size="icon" variant="ghost" className="text-white/80 h-8 w-8 md:h-10 md:w-10" onClick={() => { if (!playerRef.current) return; document.fullscreenElement ? document.exitFullscreen() : playerRef.current.requestFullscreen(); }}><Maximize2 className="h-4 w-4 md:h-5 md:w-5" /></Button>
+            <Button size="icon" variant="ghost" className="text-white/80 h-8 w-8 md:h-10 md:w-10" onClick={() => { if (!playerRef.current) return; document.fullscreenElement ? document.exitFullscreen() : playerRef.current.requestFullscreen(); }}>
+              <Maximize2 className="h-4 w-4 md:h-5 md:w-5" />
+            </Button>
           </div>
           
           <div className="space-y-3 md:space-y-6">
@@ -357,7 +370,9 @@ export function SlidePlayer() {
               
               <div className="flex items-center gap-2 md:gap-4">
                 <div className="text-white text-[8px] md:text-[10px] font-black bg-white/10 px-2 md:px-4 py-1 md:py-2 rounded-lg md:rounded-xl uppercase tracking-widest italic">Slide {currentSlide} / {SLIDE_COUNT}</div>
-                <Button variant="ghost" className="text-white/60 text-[8px] md:text-[10px] font-black uppercase hover:text-white hidden sm:flex" onClick={handleRestart}><RotateCcw className="h-3 w-3 mr-2" /> Restart</Button>
+                <Button variant="ghost" className="text-white/60 text-[8px] md:text-[10px] font-black uppercase hover:text-white hidden sm:flex" onClick={handleRestart}>
+                  <RotateCcw className="h-3 w-3 mr-2" /> Restart
+                </Button>
               </div>
             </div>
           </div>
