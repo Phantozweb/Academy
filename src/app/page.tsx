@@ -26,19 +26,19 @@ export default function Home() {
           <div className="max-w-4xl space-y-8">
             <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 text-white shadow-2xl">
               <Sparkles className="h-4 w-4 text-secondary animate-pulse" />
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Focuslinks Academy is Live</span>
+              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Founding Cohort Enrollment Open</span>
             </div>
             
             <div className="space-y-4">
               <h1 className="text-5xl md:text-8xl font-black leading-[0.9] uppercase tracking-tighter">
-                Advancing <br />
-                <span className="text-secondary italic">Eye Care</span> <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">Excellence</span>
+                Redefining the <br />
+                <span className="text-secondary italic">Modern</span> <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">Optometrist</span>
               </h1>
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              The premier clinical learning environment designed exclusively for the modern optometrist community.
+              Master the art of clinical authority and professional visibility. The premier learning environment for eye care leaders.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
@@ -82,7 +82,7 @@ export default function Home() {
                 <Badge className="bg-secondary text-secondary-foreground font-black uppercase tracking-widest text-[10px] px-4 py-1">
                   NEW RELEASE
                 </Badge>
-                <span className="text-blue-200 text-[10px] font-black uppercase tracking-[0.2em]">Founding Cohort Enrollment Open</span>
+                <span className="text-blue-200 text-[10px] font-black uppercase tracking-[0.2em]">Master the Long Game</span>
               </div>
               <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter leading-none italic">
                 Beyond the Phoropter: <br /> Redefining the Modern Optometrist
