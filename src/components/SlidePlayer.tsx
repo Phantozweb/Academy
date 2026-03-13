@@ -35,7 +35,6 @@ const MODULES = [
 ];
 
 const getAudioConfig = (index: number) => {
-  // Module 1 logic
   if (index <= 11) {
     let filename = '';
     switch(index) {
@@ -54,7 +53,6 @@ const getAudioConfig = (index: number) => {
     return { baseUrl: M1_AUDIO_BASE_URL, filename };
   }
   
-  // Module 2 logic
   if (index >= 12 && index <= 21) {
     const trackNum = index - 11;
     return { baseUrl: M2_AUDIO_BASE_URL, filename: `m2-${trackNum}.wav` };
@@ -117,7 +115,7 @@ export function SlidePlayer() {
             resolve(true);
           };
           audioRef.current?.addEventListener('canplaythrough', handler);
-          setTimeout(resolve, 8000); // 8s timeout for slower fetches
+          setTimeout(resolve, 8000); 
         });
       }
     } catch (error) {
@@ -173,7 +171,6 @@ export function SlidePlayer() {
   const handleNext = () => {
     const nextSlide = currentSlide + 1;
     
-    // Check for module completion
     if (currentSlide === currentModule.end && currentSlide < SLIDE_COUNT) {
       setIsPlaying(false);
       setShowModuleBreak(true);
@@ -255,100 +252,98 @@ export function SlidePlayer() {
         />
       </div>
 
-      {/* Login Screen */}
       {!isUnlocked && (
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-[50] flex items-center justify-center">
           {!showLogin ? (
-            <Button onClick={() => setShowLogin(true)} className="h-28 w-28 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_60px_rgba(39,110,202,0.8)] transition-all hover:scale-110 active:scale-95">
-              <Play className="h-12 w-12 fill-white text-white" />
+            <Button onClick={() => setShowLogin(true)} className="h-24 w-24 md:h-28 md:w-28 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_60px_rgba(39,110,202,0.8)] transition-all hover:scale-110 active:scale-95">
+              <Play className="h-10 w-10 md:h-12 md:w-12 fill-white text-white" />
             </Button>
           ) : (
-            <div className="bg-white p-10 rounded-[2rem] shadow-2xl w-full max-w-sm mx-4 space-y-6">
+            <div className="bg-white p-6 md:p-10 rounded-[2rem] shadow-2xl w-full max-w-sm mx-4 space-y-4 md:space-y-6">
               <div className="text-center space-y-2">
-                <div className="h-12 w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto"><Key className="h-6 w-6" /></div>
-                <h3 className="text-xl font-black text-primary uppercase tracking-tighter">Membership Access</h3>
-                <p className="text-xs text-muted-foreground font-medium">Verify your Academy ID to begin</p>
+                <div className="h-10 w-10 md:h-12 md:w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto"><Key className="h-5 w-5 md:h-6 md:w-6" /></div>
+                <h3 className="text-lg md:text-xl font-black text-primary uppercase tracking-tighter">Membership Access</h3>
+                <p className="text-[10px] md:text-xs text-muted-foreground font-medium">Verify your Academy ID to begin</p>
               </div>
-              <form onSubmit={handleUnlock} className="space-y-4">
-                <Input placeholder="Academy ID" value={membershipId} onChange={(e) => setMembershipId(e.target.value)} className="h-12 rounded-xl border-primary/10 text-center font-bold uppercase" />
-                <Button type="submit" className="w-full h-12 rounded-xl bg-primary font-black uppercase tracking-widest shadow-lg">Begin Masterclass</Button>
-                <Button type="button" variant="ghost" onClick={() => setShowLogin(false)} className="w-full text-[10px] font-black uppercase text-muted-foreground">Cancel</Button>
+              <form onSubmit={handleUnlock} className="space-y-3 md:space-y-4">
+                <Input placeholder="Academy ID" value={membershipId} onChange={(e) => setMembershipId(e.target.value)} className="h-10 md:h-12 rounded-xl border-primary/10 text-center font-bold uppercase" />
+                <Button type="submit" className="w-full h-10 md:h-12 rounded-xl bg-primary font-black uppercase tracking-widest shadow-lg">Begin Masterclass</Button>
+                <Button type="button" variant="ghost" onClick={() => setShowLogin(false)} className="w-full text-[9px] md:text-[10px] font-black uppercase text-muted-foreground">Cancel</Button>
               </form>
             </div>
           )}
         </div>
       )}
 
-      {/* Module Break Screen */}
       {showModuleBreak && isUnlocked && (
-        <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-8 animate-in fade-in duration-500">
-          <div className="max-w-md w-full text-center space-y-8">
-            <div className="space-y-4">
-              <div className="h-20 w-20 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border border-secondary/30">
-                <CheckCircle2 className="h-10 w-10" />
+        <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-4 md:p-8 animate-in fade-in duration-500">
+          <div className="max-w-md w-full text-center space-y-4 md:space-y-6">
+            <div className="space-y-3 md:space-y-4">
+              <div className="h-12 w-12 md:h-16 md:w-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border border-secondary/30">
+                <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8" />
               </div>
-              <div className="space-y-2">
-                <Badge variant="outline" className="text-secondary border-secondary/30 uppercase tracking-[0.3em] text-[10px] font-black px-4">Module {currentModule.id} Complete</Badge>
-                <h2 className="text-3xl font-black text-white uppercase tracking-tighter leading-tight italic">
+              <div className="space-y-1">
+                <Badge variant="outline" className="text-secondary border-secondary/30 uppercase tracking-[0.2em] text-[9px] md:text-[10px] font-black px-3 py-0.5">Module {currentModule.id} Complete</Badge>
+                <h2 className="text-xl md:text-2xl lg:text-3xl font-black text-white uppercase tracking-tighter leading-tight italic">
                   Identity Mastered. <br /> <span className="text-secondary">Ready for the Next Level?</span>
                 </h2>
               </div>
             </div>
 
-            <div className="p-8 rounded-[2rem] bg-white/5 border border-white/10 space-y-4 text-left">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-white text-xs font-black italic">NEXT</div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Coming Up in Module {currentModule.id + 1}</span>
+            <div className="p-4 md:p-6 rounded-[1.5rem] md:rounded-[2rem] bg-white/5 border border-white/10 space-y-2 text-left">
+              <div className="flex items-center gap-2">
+                <div className="h-6 w-6 bg-primary rounded flex items-center justify-center text-white text-[9px] font-black italic">NEXT</div>
+                <span className="text-[9px] font-black uppercase tracking-widest text-blue-200/60">Module {currentModule.id + 1} Preview</span>
               </div>
-              <h3 className="text-xl font-black text-white uppercase tracking-tight leading-none">
+              <h3 className="text-base md:text-lg font-black text-white uppercase tracking-tight leading-none truncate">
                 {MODULES[currentModule.id]?.title || "Final Assessment"}
               </h3>
             </div>
 
             <Button 
               onClick={handleContinue}
-              className="w-full h-16 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-2xl text-base font-black uppercase tracking-widest shadow-[0_0_30px_rgba(74,209,209,0.3)] transition-transform hover:scale-[1.02]"
+              className="w-full h-12 md:h-14 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl md:rounded-2xl text-sm md:text-base font-black uppercase tracking-widest shadow-[0_0_30px_rgba(74,209,209,0.3)] transition-transform hover:scale-[1.02]"
             >
-              Continue to Module {currentModule.id + 1} <ArrowRight className="ml-2 h-5 w-5" />
+              Continue <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
             </Button>
           </div>
         </div>
       )}
 
       {isUnlocked && !showModuleBreak && (
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-8">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-between p-4 md:p-8">
           <div className="flex justify-between items-start">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1 md:gap-2">
               <div className="flex gap-2">
-                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[11px] px-4 py-1 rounded-full uppercase">Module {currentModule.id}</Badge>
-                <Badge variant="outline" className="border-white/20 text-white/60 font-black tracking-widest text-[11px] px-4 py-1 rounded-full uppercase">Verified</Badge>
+                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[9px] md:text-[11px] px-2 md:px-4 py-0.5 md:py-1 rounded-full uppercase">Module {currentModule.id}</Badge>
+                <Badge variant="outline" className="border-white/20 text-white/60 font-black tracking-widest text-[9px] md:text-[11px] px-2 md:px-4 py-0.5 md:py-1 rounded-full uppercase">Verified</Badge>
               </div>
-              <span className="text-white/40 text-[9px] font-black uppercase tracking-[0.2em]">{currentModule.title}</span>
+              <span className="text-white/40 text-[8px] md:text-[9px] font-black uppercase tracking-[0.2em]">{currentModule.title}</span>
             </div>
-            <Button size="icon" variant="ghost" className="text-white/80" onClick={() => { if (!playerRef.current) return; document.fullscreenElement ? document.exitFullscreen() : playerRef.current.requestFullscreen(); }}><Maximize2 className="h-5 w-5" /></Button>
+            <Button size="icon" variant="ghost" className="text-white/80 h-8 w-8 md:h-10 md:w-10" onClick={() => { if (!playerRef.current) return; document.fullscreenElement ? document.exitFullscreen() : playerRef.current.requestFullscreen(); }}><Maximize2 className="h-4 w-4 md:h-5 md:w-5" /></Button>
           </div>
           
-          <div className="space-y-6">
-            <div className="w-full h-1.5 bg-white/10 rounded-full relative overflow-hidden">
+          <div className="space-y-3 md:space-y-6">
+            <div className="w-full h-1 md:h-1.5 bg-white/10 rounded-full relative overflow-hidden">
               <div className="absolute top-0 left-0 h-full bg-secondary transition-all" style={{ width: `${progress}%` }} />
             </div>
             
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <Button size="icon" variant="ghost" className="text-white h-10 w-10 bg-white/5 rounded-full hover:bg-white/20" onClick={handlePrev} disabled={currentSlide === 1}>
-                  <ChevronLeft className="h-5 w-5" />
+              <div className="flex items-center gap-2 md:gap-4">
+                <Button size="icon" variant="ghost" className="text-white h-8 w-8 md:h-10 md:w-10 bg-white/5 rounded-full hover:bg-white/20" onClick={handlePrev} disabled={currentSlide === 1}>
+                  <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
                 </Button>
-                <Button size="icon" variant="ghost" className="text-white h-12 w-12 bg-white/10 rounded-full hover:bg-white/20 scale-110" onClick={() => setIsPlaying(!isPlaying)}>
-                  {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="h-6 w-6 fill-current ml-1" />}
+                <Button size="icon" variant="ghost" className="text-white h-10 w-10 md:h-12 md:w-12 bg-white/10 rounded-full hover:bg-white/20 scale-100 md:scale-110" onClick={() => setIsPlaying(!isPlaying)}>
+                  {isPlaying ? <Pause className="h-5 w-5 md:h-6 md:w-6 fill-current" /> : <Play className="h-5 w-5 md:h-6 md:w-6 fill-current ml-1" />}
                 </Button>
-                <Button size="icon" variant="ghost" className="text-white h-10 w-10 bg-white/5 rounded-full hover:bg-white/20" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT}>
-                  <ChevronRight className="h-5 w-5" />
+                <Button size="icon" variant="ghost" className="text-white h-8 w-8 md:h-10 md:w-10 bg-white/5 rounded-full hover:bg-white/20" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT}>
+                  <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />
                 </Button>
               </div>
               
-              <div className="flex items-center gap-4">
-                <div className="text-white text-[10px] font-black bg-white/10 px-4 py-2 rounded-xl uppercase tracking-widest">Slide {currentSlide} / {SLIDE_COUNT}</div>
-                <Button variant="ghost" className="text-white/60 text-[10px] font-black uppercase hover:text-white" onClick={handleRestart}><RotateCcw className="h-3 w-3 mr-2" /> Restart</Button>
+              <div className="flex items-center gap-2 md:gap-4">
+                <div className="text-white text-[8px] md:text-[10px] font-black bg-white/10 px-2 md:px-4 py-1 md:py-2 rounded-lg md:rounded-xl uppercase tracking-widest italic">Slide {currentSlide} / {SLIDE_COUNT}</div>
+                <Button variant="ghost" className="text-white/60 text-[8px] md:text-[10px] font-black uppercase hover:text-white hidden sm:flex" onClick={handleRestart}><RotateCcw className="h-3 w-3 mr-2" /> Restart</Button>
               </div>
             </div>
           </div>
