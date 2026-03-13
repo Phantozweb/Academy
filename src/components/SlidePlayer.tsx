@@ -24,7 +24,8 @@ import { toast } from '@/hooks/use-toast';
 
 const SLIDE_COUNT = 41; 
 const SLIDE_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt';
-const AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
+const M1_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/module-1aud';
+const M2_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/m2';
 
 const MODULES = [
   { id: 1, start: 1, end: 11, title: "The Identity Crisis Behind the Phoropter" },
@@ -33,21 +34,33 @@ const MODULES = [
   { id: 4, start: 32, end: 41, title: "Visibility Strategy for Optometrists" }
 ];
 
-const getAudioFilename = (index: number) => {
-  switch(index) {
-    case 1: return 'intro.wav';
-    case 2: return 'slide1.wav';
-    case 3: return 'slide 2.wav'; 
-    case 4: return 'slide 3.wav'; 
-    case 5: return 'Slide 4.wav';
-    case 6: return 'slide 5.wav'; 
-    case 7: return 'slide 6.wav'; 
-    case 8: return 'slide 7.wav'; 
-    case 9: return 'slide8.wav';
-    case 10: return 'slide9.wav';
-    case 11: return 'Slide 10.wav'; 
-    default: return `slide${index - 1}.wav`;
+const getAudioConfig = (index: number) => {
+  // Module 1 logic
+  if (index <= 11) {
+    let filename = '';
+    switch(index) {
+      case 1: filename = 'intro.wav'; break;
+      case 2: filename = 'slide1.wav'; break;
+      case 3: filename = 'slide 2.wav'; break; 
+      case 4: filename = 'slide 3.wav'; break; 
+      case 5: filename = 'Slide 4.wav'; break;
+      case 6: filename = 'slide 5.wav'; break; 
+      case 7: filename = 'slide 6.wav'; break; 
+      case 8: filename = 'slide 7.wav'; break; 
+      case 9: filename = 'slide8.wav'; break;
+      case 10: filename = 'slide9.wav'; break;
+      case 11: filename = 'Slide 10.wav'; break;
+    }
+    return { baseUrl: M1_AUDIO_BASE_URL, filename };
   }
+  
+  // Module 2 logic
+  if (index >= 12 && index <= 21) {
+    const trackNum = index - 11;
+    return { baseUrl: M2_AUDIO_BASE_URL, filename: `m2-${trackNum}.wav` };
+  }
+
+  return null;
 };
 
 export function SlidePlayer() {
@@ -75,14 +88,15 @@ export function SlidePlayer() {
   const currentModule = MODULES.find(m => currentSlide >= m.start && currentSlide <= m.end) || MODULES[0];
 
   const loadAudioFromFetch = useCallback(async (slideIndex: number) => {
-    if (slideIndex > 11) {
+    const config = getAudioConfig(slideIndex);
+    
+    if (!config) {
       setIsAudioLoading(false);
       if (audioRef.current) audioRef.current.src = "";
       return;
     }
 
-    const filename = getAudioFilename(slideIndex);
-    const url = `${AUDIO_BASE_URL}/${encodeURIComponent(filename)}`;
+    const url = `${config.baseUrl}/${encodeURIComponent(config.filename)}`;
     
     setIsAudioLoading(true);
     try {
@@ -103,11 +117,11 @@ export function SlidePlayer() {
             resolve(true);
           };
           audioRef.current?.addEventListener('canplaythrough', handler);
-          setTimeout(resolve, 6000);
+          setTimeout(resolve, 8000); // 8s timeout for slower fetches
         });
       }
     } catch (error) {
-      console.warn(`Audio track ${filename} failed:`, error);
+      console.warn(`Audio track failed for slide ${slideIndex}:`, error);
     } finally {
       setIsAudioLoading(false);
     }
@@ -287,7 +301,7 @@ export function SlidePlayer() {
                 <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Coming Up in Module {currentModule.id + 1}</span>
               </div>
               <h3 className="text-xl font-black text-white uppercase tracking-tight leading-none">
-                {MODULES[currentModule.id].title}
+                {MODULES[currentModule.id]?.title || "Final Assessment"}
               </h3>
             </div>
 
