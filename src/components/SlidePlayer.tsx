@@ -269,16 +269,15 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
     if (membershipId.trim().length >= 4) {
-      // Direct interaction to satisfy browser requirements
       if (audioRef.current) {
         audioRef.current.load();
       }
       setIsUnlocked(true);
       setIsPlaying(true);
       setShowLogin(false);
-      toast({ title: "Founding Access Granted", description: "Exclusive Masterclass unlocked." });
+      toast({ title: "Founding Access Verified", description: "Strategic Masterclass unlocked." });
     } else {
-      toast({ variant: "destructive", title: "Invalid ID" });
+      toast({ variant: "destructive", title: "Invalid Intake ID" });
     }
   };
 
@@ -317,7 +316,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         />
       </div>
 
-      {/* Lock / Login Overlay - SOLID UI, NO GLASS */}
+      {/* Lock / Login Overlay - SOLID UI */}
       {!isUnlocked && (
         <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-4">
           {!showLogin ? (
@@ -329,15 +328,17 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                 <Play className="h-10 w-10 md:h-14 md:w-14 fill-current translate-x-1" />
               </div>
               <div className="space-y-4">
-                <Badge className="bg-secondary text-secondary-foreground uppercase tracking-[0.2em] text-[10px] md:text-xs font-black px-4 py-1">
+                <Badge className="bg-secondary text-secondary-foreground uppercase tracking-[0.3em] text-[10px] md:text-xs font-black px-5 py-1.5 rounded-full border-none shadow-xl">
                   FOUNDING ACCESS
                 </Badge>
-                <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter leading-tight italic">
-                  Academy <span className="text-secondary">Exclusive Masterclass</span>
-                </h2>
-                <p className="text-blue-100/60 text-xs md:text-sm font-bold uppercase tracking-widest max-w-md mx-auto">
-                  Secure your founding class credentials to begin the professional identity webinar.
-                </p>
+                <div className="space-y-2">
+                  <h2 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter leading-none italic">
+                    Academy <span className="text-secondary">Strategic Masterclass</span>
+                  </h2>
+                  <p className="text-blue-100/60 text-xs md:text-base font-black uppercase tracking-widest max-w-xl mx-auto leading-relaxed">
+                    Reclaim your clinical identity. <span className="text-secondary">Build professional authority.</span> <br className="hidden md:block" /> Master professional visibility. All in one hour.
+                  </p>
+                </div>
               </div>
             </div>
           ) : (
@@ -347,23 +348,23 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                   <Key className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Identity Verification</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Enter Your Founding Access ID</p>
+                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Founding Intake</h3>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Your Exclusive Access ID</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-4">
                 <Input 
-                  placeholder="Access ID" 
+                  placeholder="Verification ID" 
                   autoFocus
                   value={membershipId} 
                   onChange={(e) => setMembershipId(e.target.value)} 
                   className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
                 />
                 <Button type="submit" className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]">
-                  Verify Founding Access
+                  Join Founding Class
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setShowLogin(false)} className="w-full text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                  Back to Portal
+                  Back to Dashboard
                 </Button>
               </form>
             </div>
@@ -373,7 +374,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
 
       {/* Module Complete Break */}
       {showModuleBreak && isUnlocked && (
-        <div className="absolute inset-0 bg-slate-900/98 z-[55] flex items-center justify-center p-6">
+        <div className="absolute inset-0 bg-slate-900 z-[55] flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center space-y-6 animate-in zoom-in duration-500">
             <div className="space-y-3">
               <div className="h-16 w-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border-2 border-secondary/30">
@@ -389,7 +390,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
 
             <div className="p-6 rounded-[2rem] bg-white/5 border border-white/10 text-left space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Coming Up Next</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Phase {currentModule.id + 1} Strategy</span>
               </div>
               <h3 className="text-lg md:text-xl font-black text-white uppercase tracking-tight italic truncate">
                 {MODULES[currentModule.id]?.title || "Course Certification"}
@@ -403,7 +404,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         </div>
       )}
 
-      {/* Interactive Controls Overlay - SOLID ELEMENTS */}
+      {/* Interactive Controls Overlay */}
       {isUnlocked && !showModuleBreak && (
         <div 
           className={cn(
@@ -427,7 +428,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             </Button>
           </div>
 
-          {/* Central Play/Pause Toggle Feedback - SOLID */}
+          {/* Central Play/Pause Toggle Feedback */}
           <div className="absolute inset-0 flex items-center justify-center">
             <Button 
               size="icon" 
@@ -438,7 +439,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             </Button>
           </div>
           
-          {/* Control Strip - SOLID DARK */}
+          {/* Control Strip */}
           <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 space-y-4 bg-slate-900 pointer-events-auto">
             {/* Progress Scrubber */}
             <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden cursor-pointer">
@@ -466,7 +467,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
               
               <div className="flex items-center gap-4">
                 <div className="text-white text-[10px] font-black bg-white/10 px-5 py-2 rounded-xl uppercase tracking-[0.2em] italic border border-white/5">
-                  Slide <span className="text-secondary">{currentSlide}</span> / {SLIDE_COUNT}
+                  FOUNDING ACCESS PHASE <span className="text-secondary">{currentSlide}</span> / {SLIDE_COUNT}
                 </div>
                 <Button variant="ghost" className="text-white/40 text-[10px] font-black uppercase hover:text-white hidden sm:flex tracking-widest" onClick={handleRestart}>
                   <RotateCcw className="h-3 w-3 mr-2" /> Restart
