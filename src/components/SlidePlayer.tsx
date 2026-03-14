@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -5,6 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { useAcademyAuth } from '@/hooks/use-academy-auth';
 import { 
   Play, 
   Pause, 
@@ -85,12 +87,14 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const [isSlideLoaded, setIsSlideLoaded] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [membershipId, setMembershipId] = useState('');
   const [showModuleBreak, setShowModuleBreak] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   
+  const { isVerified, verify } = useAcademyAuth();
+  const isUnlocked = isVerified;
+
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
@@ -284,11 +288,10 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    if (membershipId.trim().length >= 4) {
+    if (verify(membershipId)) {
       if (audioRef.current) {
         audioRef.current.load();
       }
-      setIsUnlocked(true);
       setIsPlaying(true);
       setShowLogin(false);
       toast({ title: "Course Access Verified", description: "Exclusive Masterclass unlocked." });
