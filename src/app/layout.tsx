@@ -5,11 +5,11 @@ import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Focuslinks Academy | Professional Identity & Visibility Masterclass for Optometrists',
+    default: 'Focuslinks Academy | Professional Portal for Modern Optometrists',
     template: '%s | Focuslinks Academy'
   },
-  description: 'Advance your clinical career with Focuslinks Academy. The premier masterclass for optometrists on identity, authority, and professional visibility. Master the Long Game beyond the phoropter.',
-  keywords: ['optometrist masterclass', 'professional identity for optometrists', 'eye care career', 'clinical authority', 'optometrist visibility', 'Beyond the Phoropter', 'optometry leadership', 'optometrist identity'],
+  description: 'Advance your clinical career with Focuslinks Academy. The premier portal for optometrists on identity, authority, and professional visibility. Master the Long Game beyond the phoropter.',
+  keywords: ['optometrist masterclass', 'professional identity for optometrists', 'eye care career', 'clinical authority', 'optometrist visibility', 'Beyond the Phoropter', 'optometry leadership', 'optometrist identity', 'optometry academy'],
   authors: [{ name: 'Focuslinks Academy' }],
   creator: 'Focuslinks Academy',
   publisher: 'Focuslinks Academy',

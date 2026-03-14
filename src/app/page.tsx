@@ -25,7 +25,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(searchSchema) }}
       />
       
-      {/* Dynamic Hero Section - SEO Optimized Heading */}
+      {/* Dynamic Hero Section - Full Academy Focus */}
       <section className="relative min-h-[600px] md:min-h-[750px] flex items-center overflow-hidden w-full py-20 md:py-0 bg-slate-950">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(39,110,202,0.15),transparent_50%),radial-gradient(circle_at_70%_70%,rgba(74,209,209,0.1),transparent_50%)]"></div>
@@ -38,19 +38,19 @@ export default function Home() {
           <div className="max-w-4xl space-y-8">
             <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 text-white shadow-2xl">
               <Sparkles className="h-4 w-4 text-secondary animate-pulse" />
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Exclusive Access Now Open</span>
+              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Exclusive Academy Access</span>
             </div>
             
             <div className="space-y-4">
               <h1 className="text-5xl md:text-8xl font-black leading-[0.9] uppercase tracking-tighter">
-                Master the <br />
-                <span className="text-secondary italic">Long Game</span> <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">Optometrist Authority</span>
+                Redefining the <br />
+                <span className="text-secondary italic">Modern Optometrist</span> <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">Clinical Excellence</span>
               </h1>
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              The premier professional identity & visibility masterclass for modern <span className="text-secondary italic">optometrists</span>. Join an exclusive circle of eye care leaders and master the clinical authority that defines your professional future.
+              The premier clinical portal for <span className="text-secondary italic">optometrists</span>. Explore specialized modules on identity, authority, and professional visibility. Join an exclusive circle of leaders mastering the future of eye care.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
@@ -61,7 +61,7 @@ export default function Home() {
               </Link>
               <Link href="#vision">
                 <Button size="lg" variant="outline" className="bg-white/5 hover:bg-white/10 text-white border-white/20 backdrop-blur-md h-14 md:h-16 px-10 rounded-2xl text-base md:text-xl w-full font-black uppercase tracking-widest transition-colors">
-                  Our Vision
+                  Academy Vision
                 </Button>
               </Link>
             </div>
@@ -69,15 +69,15 @@ export default function Home() {
             <div className="pt-12 flex flex-wrap gap-8 opacity-60">
               <div className="flex items-center gap-3">
                 <Users className="h-5 w-5 text-secondary" />
-                <span className="text-xs font-black uppercase tracking-widest">450+ Professionals</span>
+                <span className="text-xs font-black uppercase tracking-widest">450+ Enrolled</span>
               </div>
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 text-secondary" />
-                <span className="text-xs font-black uppercase tracking-widest">Verified Content</span>
+                <span className="text-xs font-black uppercase tracking-widest">Verified Modules</span>
               </div>
               <div className="flex items-center gap-3">
                 <Award className="h-5 w-5 text-secondary" />
-                <span className="text-xs font-black uppercase tracking-widest">Global Certification</span>
+                <span className="text-xs font-black uppercase tracking-widest">Professional Certification</span>
               </div>
             </div>
           </div>
@@ -91,15 +91,15 @@ export default function Home() {
             <div className="flex-1 space-y-6 text-center lg:text-left">
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                 <Badge className="bg-secondary text-secondary-foreground font-black uppercase tracking-widest text-[10px] px-4 py-1">
-                  EXCLUSIVE ACCESS
+                  FEATURED MASTERCLASS
                 </Badge>
-                <span className="text-blue-200 text-[10px] font-black uppercase tracking-[0.2em]">Master the Long Game</span>
+                <span className="text-blue-200 text-[10px] font-black uppercase tracking-[0.2em]">Identity & Authority</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter leading-none italic">
                 Beyond the Phoropter: <br /> Redefining the Modern Optometrist
               </h2>
               <p className="text-blue-100/70 text-base md:text-lg max-w-2xl font-medium leading-relaxed">
-                The premier professional identity masterclass for optometrists. Reclaim your clinical authority and master the long game of professional visibility.
+                The career-defining professional identity masterclass for optometrists. Reclaim your clinical authority and master the strategy of professional visibility.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Link href="/courses/beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist">
@@ -130,10 +130,10 @@ export default function Home() {
             <div className="max-w-2xl space-y-4">
               <div className="flex items-center gap-3">
                 <div className="h-2 w-12 bg-secondary rounded-full"></div>
-                <h2 className="text-3xl md:text-5xl font-black text-primary uppercase tracking-tighter">Active Modules</h2>
+                <h2 className="text-3xl md:text-5xl font-black text-primary uppercase tracking-tighter">Academy Catalog</h2>
               </div>
               <p className="text-muted-foreground text-lg md:text-xl font-medium">
-                High-impact clinical learning. Explore specialized modules designed for the professional visibility and authority of optometrists.
+                High-impact clinical learning. Explore specialized modules designed specifically for the professional growth and authority of modern optometrists.
               </p>
             </div>
           </div>
@@ -162,13 +162,13 @@ export default function Home() {
             <div className="space-y-10 md:space-y-12">
               <div className="space-y-6">
                 <Badge className="bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/20 px-5 py-1.5 font-black uppercase tracking-widest">
-                  Our Strategic Vision
+                  Academy Vision
                 </Badge>
                 <h2 className="text-4xl md:text-6xl font-black text-primary leading-[0.9] uppercase tracking-tighter">
                   Learning that <br /> <span className="text-secondary italic">Develops Authority</span>
                 </h2>
                 <p className="text-lg md:text-xl text-muted-foreground leading-relaxed font-medium">
-                  Focuslinks Academy bridges the gap between clinical training and the professional recognition optometrists deserve as modern healthcare leaders.
+                  Focuslinks Academy bridges the gap between clinical training and the professional recognition modern optometrists deserve as healthcare leaders.
                 </p>
               </div>
 
@@ -178,7 +178,7 @@ export default function Home() {
                     <Target className="h-7 w-7" />
                   </div>
                   <h4 className="font-black text-xl text-primary uppercase tracking-tighter italic">Targeted Growth</h4>
-                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Specifically curated modules to enhance the clinical diagnostics and professional positioning of optometrists.</p>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Specifically curated modules to enhance clinical diagnostics and professional positioning for optometrists.</p>
                 </div>
                 <div className="space-y-4">
                   <div className="h-14 w-14 rounded-2xl bg-secondary/5 flex items-center justify-center text-secondary shadow-inner">
@@ -212,10 +212,10 @@ export default function Home() {
         <div className="container mx-auto text-center space-y-10 relative z-10">
           <div className="space-y-4">
             <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter leading-none">
-              Invest in your <br /> <span className="text-secondary italic">Career Development</span>
+              Invest in your <br /> <span className="text-secondary italic">Clinical Future</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our exclusive intake and lead the future of clinical excellence for optometrists with Focuslinks Academy.
+              Enroll in our exclusive intake and lead the future of professional excellence with Focuslinks Academy.
             </p>
           </div>
           <div className="flex justify-center gap-6">
