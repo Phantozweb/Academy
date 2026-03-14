@@ -102,13 +102,28 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
 
-  // Handle native fullscreen changes
+  // Handle native fullscreen changes with cross-browser support
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      setIsFullscreen(
+        !!document.fullscreenElement || 
+        !!(document as any).webkitFullscreenElement || 
+        !!(document as any).mozFullScreenElement || 
+        !!(document as any).msFullscreenElement
+      );
     };
+
     document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
+    };
   }, []);
 
   // Load saved progress on mount
@@ -334,18 +349,34 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     }
   };
 
-  const toggleFullscreen = () => {
+  const toggleFullscreen = async () => {
     if (!playerRef.current) return;
-    if (!document.fullscreenElement) {
-      playerRef.current.requestFullscreen().catch((err) => {
-        toast({
-          variant: "destructive",
-          title: "Fullscreen Error",
-          description: "Your browser could not enable fullscreen mode.",
-        });
+    
+    try {
+      if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
+        if (playerRef.current.requestFullscreen) {
+          await playerRef.current.requestFullscreen();
+        } else if ((playerRef.current as any).webkitRequestFullscreen) {
+          await (playerRef.current as any).webkitRequestFullscreen();
+        } else if ((playerRef.current as any).msRequestFullscreen) {
+          await (playerRef.current as any).msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          await (document as any).webkitExitFullscreen();
+        } else if ((document as any).msExitFullscreen) {
+          await (document as any).msExitFullscreen();
+        }
+      }
+    } catch (err) {
+      console.error('Fullscreen toggle failed:', err);
+      toast({
+        variant: "destructive",
+        title: "Fullscreen Error",
+        description: "Your browser could not enable fullscreen mode.",
       });
-    } else {
-      document.exitFullscreen();
     }
   };
 
@@ -353,8 +384,8 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     <div 
       ref={playerRef} 
       className={cn(
-        "relative aspect-video w-full bg-slate-950 rounded-[2.5rem] overflow-hidden shadow-2xl group border-4 border-white transition-all duration-500",
-        isFullscreen && "rounded-none border-0"
+        "relative aspect-video w-full bg-slate-950 overflow-hidden shadow-2xl group transition-all duration-500",
+        isFullscreen ? "rounded-none border-0 h-screen w-screen" : "rounded-[2.5rem] border-4 border-white"
       )}
     >
       <div className="relative h-full w-full flex items-center justify-center bg-black">
@@ -489,7 +520,15 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                 {currentModule.title}
               </h4>
             </div>
-            <Button size="icon" variant="ghost" className="text-white/60 hover:text-white hover:bg-white/10 h-10 w-10 rounded-full pointer-events-auto" onClick={toggleFullscreen}>
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              className="text-white/60 hover:text-white hover:bg-white/10 h-10 w-10 rounded-full pointer-events-auto" 
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFullscreen();
+              }}
+            >
               <Maximize2 className="h-5 w-5" />
             </Button>
           </div>
@@ -498,7 +537,10 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
             <Button 
               size="icon" 
               className="h-20 w-20 md:h-24 md:w-24 rounded-full bg-primary text-white border-4 border-white shadow-2xl pointer-events-auto hover:scale-105 transition-transform"
-              onClick={() => setIsPlaying(!isPlaying)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsPlaying(!isPlaying);
+              }}
             >
               {isPlaying ? <Pause className="h-10 w-10 fill-current" /> : <Play className="h-10 w-10 fill-current ml-1" />}
             </Button>
