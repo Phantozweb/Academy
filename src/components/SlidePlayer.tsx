@@ -269,7 +269,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       setIsUnlocked(true);
       setIsPlaying(true);
       setShowLogin(false);
-      toast({ title: "Founding Access Verified", description: "Strategic Masterclass unlocked." });
+      toast({ title: "Exclusive Access Verified", description: "Strategic Masterclass unlocked." });
     } else {
       toast({ variant: "destructive", title: "Invalid Intake ID" });
     }
@@ -310,12 +310,12 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       </div>
 
       {!isUnlocked && (
-        <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-6">
+        <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-6 space-y-6">
           {!showLogin ? (
-            <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
-              <div className="text-center">
+            <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full text-center">
+              <div>
                 <p className="text-[10px] md:text-sm font-black uppercase tracking-[0.4em] text-secondary">
-                  FOUNDING ACCESS
+                  EXCLUSIVE ACCESS
                 </p>
               </div>
               
@@ -326,7 +326,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                 <Play className="h-10 w-10 md:h-14 md:w-14 fill-current translate-x-1" />
               </div>
               
-              <div className="text-center">
+              <div>
                 <p className="text-blue-100/60 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] leading-relaxed max-w-[280px]">
                   Reclaim your identity. <span className="text-secondary">Build your authority.</span>
                 </p>
@@ -340,7 +340,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Founding Intake</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Your Access ID</p>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Exclusive Access</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-4">
@@ -402,10 +402,10 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
           )}
         >
           <div className="absolute top-0 left-0 w-full p-4 md:p-8 flex justify-between items-start bg-gradient-to-b from-black/80 to-transparent">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 text-left">
               <div className="flex gap-2">
                 <Badge className="bg-primary text-white font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">Module {currentModule.id}</Badge>
-                <Badge className="bg-white/10 text-secondary border border-secondary/30 font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">FOUNDING ACCESS</Badge>
+                <Badge className="bg-white/10 text-secondary border border-secondary/30 font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">EXCLUSIVE ACCESS</Badge>
               </div>
               <h4 className="text-white font-black uppercase text-[10px] md:text-xs tracking-tighter italic drop-shadow-md">
                 {currentModule.title}
@@ -452,7 +452,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
               
               <div className="flex items-center gap-4">
                 <div className="text-white text-[10px] font-black bg-white/10 px-5 py-2 rounded-xl uppercase tracking-[0.2em] italic border border-white/5">
-                  FOUNDING ACCESS PHASE <span className="text-secondary">{currentSlide}</span> / {SLIDE_COUNT}
+                  EXCLUSIVE ACCESS PHASE <span className="text-secondary">{currentSlide}</span> / {SLIDE_COUNT}
                 </div>
                 <Button variant="ghost" className="text-white/40 text-[10px] font-black uppercase hover:text-white hidden sm:flex tracking-widest" onClick={handleRestart}>
                   <RotateCcw className="h-3 w-3 mr-2" /> Restart

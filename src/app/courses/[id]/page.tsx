@@ -102,7 +102,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       toast({
         variant: "destructive",
         title: "Permission Required",
-        description: "Please enable notifications to secure your founding access.",
+        description: "Please enable notifications to secure your exclusive access.",
       });
       setIsSubmitting(false);
       return;
@@ -168,7 +168,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         }
 
         toast({
-          title: "Founding Access Verified!",
+          title: "Exclusive Access Verified!",
           description: "Welcome to the Founding Intake. Check your system alerts.",
         });
       }, 5000);
@@ -202,7 +202,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 MASTERCLASS
               </Badge>
               <Badge variant="outline" className="border-blue-400/30 text-blue-100 font-bold uppercase tracking-[0.2em] text-[10px]">
-                FOUNDING ACCESS GRANTED
+                EXCLUSIVE ACCESS GRANTED
               </Badge>
             </div>
             
@@ -357,7 +357,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             <div className="sticky top-24 space-y-6">
               <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
                 <CardHeader className="bg-primary text-white p-10 text-center space-y-4">
-                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Founding Access Offer</div>
+                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Exclusive Access Offer</div>
                   <div className="text-5xl font-black text-secondary uppercase italic">Free</div>
                   <div className="pt-6 border-t border-white/10">
                     <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Launch Countdown</p>
@@ -391,7 +391,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   <Dialog open={isReserveOpen} onOpenChange={setIsReserveOpen}>
                     <DialogTrigger asChild>
                       <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl font-black uppercase tracking-widest transition-transform hover:scale-[1.02]">
-                        Secure Founding Access
+                        Secure Exclusive Access
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-[425px] rounded-[2rem]">

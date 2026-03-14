@@ -63,7 +63,7 @@ export function CourseCard({ course }: { course: Course }) {
               {course.title}
             </h3>
 
-            <p className="hidden sm:block text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-2xl line-clamp-3">
+            <p className="hidden sm:block text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-2xl">
               {course.shortDescription}
             </p>
           </div>
@@ -79,7 +79,7 @@ export function CourseCard({ course }: { course: Course }) {
               <div className="h-10 w-10 rounded-full bg-secondary/5 flex items-center justify-center text-secondary border border-secondary/10">
                 <Award className="h-5 w-5" />
               </div>
-              <span className="text-[10px] font-black text-primary uppercase tracking-tight">Global Certification</span>
+              <span className="text-[10px] font-black text-primary uppercase tracking-tight">Exclusive Access</span>
             </div>
           </div>
         </div>
