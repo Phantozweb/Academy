@@ -73,10 +73,10 @@ const getAudioConfig = (index: number) => {
 };
 
 interface SlidePlayerProps {
-  courseId?: string;
+  courseId: string;
 }
 
-export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
+export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [progress, setProgress] = useState(0);

@@ -5,20 +5,32 @@ import { ArrowRight, Star, Users, Award, ShieldCheck, GraduationCap, Sparkles, T
 import Link from 'next/link';
 
 export default function Home() {
+  // Website Search Schema
+  const searchSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Focuslinks Academy",
+    "url": "https://focuslinks.in",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://focuslinks.in/courses?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  };
+
   return (
     <div className="flex flex-col w-full overflow-x-hidden">
-      {/* Dynamic Hero Section - No Images */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(searchSchema) }}
+      />
+      
+      {/* Dynamic Hero Section - SEO Optimized Heading */}
       <section className="relative min-h-[600px] md:min-h-[750px] flex items-center overflow-hidden w-full py-20 md:py-0 bg-slate-950">
-        {/* Dynamic Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {/* Main Gradient Mesh */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(39,110,202,0.15),transparent_50%),radial-gradient(circle_at_70%_70%,rgba(74,209,209,0.1),transparent_50%)]"></div>
-          
-          {/* Animated Blobs */}
           <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/20 rounded-full blur-[120px] animate-pulse"></div>
           <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/15 rounded-full blur-[100px] animate-pulse [animation-delay:2s]"></div>
-          
-          {/* Subtle Grid Overlay */}
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
         </div>
 
@@ -38,7 +50,7 @@ export default function Home() {
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              Get <span className="text-secondary">Exclusive Access</span> to the masterclass on clinical authority and professional visibility. The premier learning environment for eye care leaders.
+              Get <span className="text-secondary">Exclusive Access</span> to the premier clinical masterclass on identity and authority. Designed for the leaders of eye care.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
@@ -54,7 +66,6 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Quick Stats Banner */}
             <div className="pt-12 flex flex-wrap gap-8 opacity-60">
               <div className="flex items-center gap-3">
                 <Users className="h-5 w-5 text-secondary" />
@@ -73,7 +84,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Custom Advertisement Banner - Compact Rectangular Style */}
+      {/* Featured Advertisement Banner */}
       <section className="relative z-20 mt-8 md:-mt-16 mx-4 md:mx-12 overflow-hidden rounded-[2.5rem]">
         <div className="bg-gradient-to-r from-primary to-blue-900 shadow-2xl overflow-hidden border border-white/10">
           <div className="flex flex-col md:flex-row items-center justify-between p-8 md:p-12 gap-8">
@@ -88,24 +99,23 @@ export default function Home() {
                 Beyond the Phoropter: <br /> Redefining the Modern Optometrist
               </h2>
               <p className="text-blue-100/60 text-sm md:text-base max-w-2xl font-medium">
-                Our career-defining module specifically curated for optometrists ready to lead the future of clinical eye care.
+                Our career-defining module specifically curated for eye care leaders ready to reclaim their professional identity.
               </p>
             </div>
             
             <div className="flex-shrink-0 w-full md:w-auto">
-              <Link href="/courses/course-1">
+              <Link href="/courses/beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist">
                 <Button className="w-full md:w-auto bg-white text-primary hover:bg-blue-50 h-16 px-10 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl transition-all hover:scale-105">
                   Secure Your Spot <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
             </div>
           </div>
-          
-          <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-16 pointer-events-none pointer-events-none group-hover:bg-secondary/10 transition-colors"></div>
+          <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-16 pointer-events-none"></div>
         </div>
       </section>
 
-      {/* Featured Launch Course */}
+      {/* Active Modules Section */}
       <section className="py-20 md:py-32 px-4 md:px-8 bg-slate-50/50 w-full">
         <div className="container mx-auto space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-primary/5 pb-12">
@@ -115,16 +125,15 @@ export default function Home() {
                 <h2 className="text-3xl md:text-5xl font-black text-primary uppercase tracking-tighter">Active Modules</h2>
               </div>
               <p className="text-muted-foreground text-lg md:text-xl font-medium">
-                High-impact learning for the modern clinic. Explore our specialized modules designed for clinical leadership.
+                High-impact clinical learning. Explore specialized modules designed for professional visibility and authority.
               </p>
             </div>
           </div>
-
           <CourseDirectory />
         </div>
       </section>
 
-      {/* Our Vision Section - High Impact Aesthetic */}
+      {/* Strategic Vision Section */}
       <section id="vision" className="py-20 md:py-32 bg-white relative overflow-hidden w-full">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/10 to-transparent"></div>
         <div className="container mx-auto px-4 md:px-8">
@@ -151,7 +160,7 @@ export default function Home() {
                   Learning that <br /> <span className="text-secondary italic">Develops Authority</span>
                 </h2>
                 <p className="text-lg md:text-xl text-muted-foreground leading-relaxed font-medium">
-                  Focuslinks Academy bridges the critical gap between advanced clinical training and the professional recognition you deserve as a modern optometrist.
+                  Focuslinks Academy bridges the gap between clinical training and the professional recognition you deserve as a modern healthcare leader.
                 </p>
               </div>
 
@@ -161,14 +170,14 @@ export default function Home() {
                     <Target className="h-7 w-7" />
                   </div>
                   <h4 className="font-black text-xl text-primary uppercase tracking-tighter italic">Targeted Growth</h4>
-                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Specifically curated modules to enhance your clinical diagnostics and professional positioning.</p>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Specifically curated modules to enhance clinical diagnostics and professional positioning.</p>
                 </div>
                 <div className="space-y-4">
                   <div className="h-14 w-14 rounded-2xl bg-secondary/5 flex items-center justify-center text-secondary shadow-inner">
                     <TrendingUp className="h-7 w-7" />
                   </div>
                   <h4 className="font-black text-xl text-primary uppercase tracking-tighter italic">Career Advancement</h4>
-                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Transforming evidence-based learning into career milestones and recognized authority.</p>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Transforming evidence-based learning into recognized clinical authority.</p>
                 </div>
               </div>
 
@@ -192,17 +201,15 @@ export default function Home() {
       <section className="bg-primary text-white py-24 md:py-32 px-4 md:px-8 overflow-hidden relative w-full">
         <div className="absolute -right-20 -bottom-20 bg-secondary/20 h-96 w-96 rounded-full blur-[100px]"></div>
         <div className="absolute -left-20 -top-20 bg-secondary/20 h-96 w-96 rounded-full blur-[100px]"></div>
-        
         <div className="container mx-auto text-center space-y-10 relative z-10">
           <div className="space-y-4">
             <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter leading-none">
               Invest in your <br /> <span className="text-secondary italic">Career Development</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our exclusive class and lead the way in clinical excellence and professional authority with exclusive access.
+              Enroll in our exclusive intake and lead the future of clinical excellence with Focuslinks Academy.
             </p>
           </div>
-          
           <div className="flex justify-center gap-6">
             <Link href="/courses">
               <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 md:h-20 px-12 rounded-2xl text-lg md:text-2xl shadow-2xl shadow-secondary/40 transition-all hover:scale-105 font-black uppercase tracking-widest">

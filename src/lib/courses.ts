@@ -40,7 +40,7 @@ export const instructors: Instructor[] = [
 
 export const courses: Course[] = [
   {
-    id: 'course-1',
+    id: 'beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist',
     title: 'Beyond the Phoropter: Redefining the Role of the Modern Optometrist',
     shortDescription: 'Professional Identity & Visibility for Optometrists. A masterclass on clinical authority and positioning.',
     longDescription: '“Beyond the Phoropter” is a professional development webinar designed specifically for optometrists and optometry students who feel their role is misunderstood, undervalued, or poorly represented in public perception.\n\nDespite years of rigorous training in ocular health, optics, and clinical diagnosis, many optometrists find their expertise reduced to a simplistic stereotype: “the person who prescribes glasses.”\n\nThis webinar explores the deeper reason behind that perception and provides practical strategies to help optometrists reclaim their professional identity, communicate their expertise clearly, and build stronger credibility in both clinical and public environments.\n\nThrough four focused modules, participants will learn how professional visibility, communication, and positioning shape how the profession is perceived — and how to actively influence that perception.',

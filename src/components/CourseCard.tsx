@@ -15,7 +15,6 @@ export function CourseCard({ course }: { course: Course }) {
   return (
     <Card className="group relative overflow-hidden transition-all duration-500 hover:shadow-[0_40px_80px_-20px_rgba(39,110,202,0.2)] border-primary/10 rounded-[2rem] bg-white w-full">
       <div className="flex flex-row min-h-[200px] md:min-h-[320px]">
-        {/* Left Side: Larger Image + Primary Action */}
         <div className="w-[45%] sm:w-[40%] lg:w-[35%] flex flex-col p-3 md:p-8 gap-3 md:gap-6 border-r border-slate-100 bg-slate-50/50">
           <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-black shadow-inner">
             <Image
@@ -46,7 +45,6 @@ export function CourseCard({ course }: { course: Course }) {
           </div>
         </div>
 
-        {/* Right Side: Title and Strategic Info */}
         <div className="flex-1 p-4 md:p-10 flex flex-col justify-between overflow-hidden">
           <div className="space-y-3 md:space-y-6">
             <div className="flex flex-wrap items-center gap-2 md:gap-4">
@@ -58,7 +56,6 @@ export function CourseCard({ course }: { course: Course }) {
               </div>
             </div>
 
-            {/* Title with increased visibility */}
             <h3 className="text-sm md:text-3xl lg:text-4xl font-black text-primary leading-tight uppercase tracking-tighter group-hover:text-primary/90 transition-colors">
               {course.title}
             </h3>
@@ -84,8 +81,6 @@ export function CourseCard({ course }: { course: Course }) {
           </div>
         </div>
       </div>
-      
-      {/* Decorative accent */}
       <div className="absolute top-0 right-0 w-32 h-full bg-secondary/5 skew-x-12 transform translate-x-16 pointer-events-none group-hover:bg-secondary/10 transition-colors"></div>
     </Card>
   );

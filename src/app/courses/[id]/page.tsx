@@ -82,6 +82,28 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     notFound();
   }
 
+  // JSON-LD Schema for SEO
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": course.title,
+    "description": course.shortDescription,
+    "provider": {
+      "@type": "Organization",
+      "name": "Focuslinks Academy",
+      "sameAs": "https://focuslinks.in"
+    },
+    "courseCode": course.id,
+    "educationalLevel": course.level,
+    "abstract": course.shortDescription,
+    "hasCourseInstance": {
+      "@type": "CourseInstance",
+      "courseMode": "Online",
+      "duration": "PT1H",
+      "courseWorkload": "PT1H"
+    }
+  };
+
   async function handleReservation(e: React.FormEvent) {
     e.preventDefault();
     setIsSubmitting(true);
@@ -186,6 +208,11 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      
       <section className="bg-primary pt-12 pb-24 px-4 md:px-8 border-b border-primary/10">
         <div className="container mx-auto">
           <div className="flex items-center gap-2 text-sm text-blue-100/60 mb-8">
