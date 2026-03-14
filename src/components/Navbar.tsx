@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User, ChevronDown } from 'lucide-react';
+import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User, ChevronDown, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
 import { toast } from '@/hooks/use-toast';
+import { formatDistanceToNow } from 'date-fns';
 import {
   Sheet,
   SheetContent,
@@ -66,9 +67,9 @@ export function Navbar() {
     }
   };
 
-  const joinDate = userData?.timestamp 
-    ? new Date(userData.timestamp).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-    : 'Unknown';
+  const membershipDuration = userData?.timestamp 
+    ? formatDistanceToNow(new Date(userData.timestamp), { addSuffix: false })
+    : null;
 
   const userInitials = userData?.name
     ? userData.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2)
@@ -135,11 +136,19 @@ export function Navbar() {
                       </div>
                       ID: {academyId}
                     </div>
+                    {membershipDuration && (
+                      <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
+                        <div className="h-6 w-6 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                          <Clock className="h-3.5 w-3.5" />
+                        </div>
+                        Member for {membershipDuration}
+                      </div>
+                    )}
                     <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
-                      <div className="h-6 w-6 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                      <div className="h-6 w-6 rounded-lg bg-slate-50 flex items-center justify-center text-slate-600">
                         <Calendar className="h-3.5 w-3.5" />
                       </div>
-                      Joined {joinDate}
+                      Joined {new Date(userData.timestamp).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                     </div>
                   </div>
                   <DropdownMenuSeparator className="bg-primary/5" />
@@ -262,7 +271,6 @@ export function Navbar() {
                       )}
                     >
                       {link.label}
-                      <ChevronDown className={cn("h-4 w-4 -rotate-90 opacity-0 group-hover:opacity-40 transition-opacity", (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)) && "opacity-40")} />
                     </Link>
                   ))}
                 </div>
@@ -289,8 +297,8 @@ export function Navbar() {
                         <p className="text-[9px] font-black text-primary uppercase">{academyId}</p>
                       </div>
                       <div className="bg-slate-50 p-3 rounded-2xl text-center">
-                        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Joined</p>
-                        <p className="text-[9px] font-black text-primary uppercase">{new Date(userData.timestamp).getFullYear()}</p>
+                        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Role</p>
+                        <p className="text-[9px] font-black text-primary uppercase">{userData.role}</p>
                       </div>
                     </div>
                     <Button onClick={logout} variant="outline" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest border-red-100 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">
