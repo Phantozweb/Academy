@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User } from 'lucide-react';
+import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -23,6 +23,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -61,6 +70,10 @@ export function Navbar() {
     ? new Date(userData.timestamp).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : 'Unknown';
 
+  const userInitials = userData?.name
+    ? userData.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2)
+    : '??';
+
   return (
     <nav className="w-full border-b bg-white px-4 md:px-8 z-50 sticky top-0">
       <div className="container mx-auto flex h-20 items-center justify-between">
@@ -90,25 +103,57 @@ export function Navbar() {
             </Link>
           ))}
 
-          {isVerified ? (
-            <div className="flex items-center gap-4 pl-4 border-l">
-              <div className="flex flex-col items-end">
-                <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 rounded-lg border border-emerald-100 text-emerald-700">
-                  <ShieldCheck className="h-3 w-3" />
-                  <span className="text-[9px] font-black tracking-widest uppercase">Verified: {academyId}</span>
-                </div>
-                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
-                  Member since {joinDate}
-                </span>
-              </div>
-              <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-destructive">
-                <LogOut className="h-4 w-4" />
-              </Button>
+          {isVerified && userData ? (
+            <div className="flex items-center gap-4 pl-8 border-l">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-12 w-auto flex items-center gap-3 px-3 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-primary/10">
+                    <div className="flex flex-col items-end text-right">
+                      <span className="text-[11px] font-black uppercase tracking-tighter text-primary truncate max-w-[120px]">{userData.name}</span>
+                      <span className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest">Verified Member</span>
+                    </div>
+                    <Avatar className="h-9 w-9 border-2 border-primary/10 shadow-sm">
+                      <AvatarFallback className="bg-primary text-white text-[11px] font-black">
+                        {userInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <ChevronDown className="h-4 w-4 text-muted-foreground/40" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-64 rounded-2xl p-2 mt-2 shadow-2xl border-primary/5" align="end">
+                  <DropdownMenuLabel className="font-normal p-3">
+                    <div className="flex flex-col space-y-2">
+                      <p className="text-sm font-black text-primary uppercase leading-none tracking-tight italic">{userData.name}</p>
+                      <p className="text-[10px] text-muted-foreground font-bold truncate lowercase">{userData.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-primary/5" />
+                  <div className="p-3 space-y-2.5">
+                    <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
+                      <div className="h-6 w-6 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                      </div>
+                      ID: {academyId}
+                    </div>
+                    <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
+                      <div className="h-6 w-6 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                        <Calendar className="h-3.5 w-3.5" />
+                      </div>
+                      Joined {joinDate}
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator className="bg-primary/5" />
+                  <DropdownMenuItem onClick={logout} className="p-3 text-red-600 focus:text-red-700 focus:bg-red-50 rounded-xl cursor-pointer group transition-colors">
+                    <LogOut className="mr-3 h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                    <span className="font-black uppercase tracking-widest text-[10px]">Sign Out of Academy</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           ) : (
             <Dialog open={isVerifyOpen} onOpenChange={setIsVerifyOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white px-6 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-primary/10">
+                <Button className="bg-primary hover:bg-primary/90 text-white px-6 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-primary/10 h-11">
                   Verify Access
                 </Button>
               </DialogTrigger>
@@ -168,46 +213,64 @@ export function Navbar() {
                 <span className="sr-only">Toggle menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[350px] border-l-primary/10">
-              <SheetHeader className="mb-8 border-b pb-6">
+            <SheetContent side="right" className="w-[300px] sm:w-[350px] border-l-primary/10 p-0">
+              <SheetHeader className="p-6 border-b">
                 <SheetTitle className="text-left">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     <div className="bg-primary p-2 rounded-xl text-primary-foreground">
                       <GraduationCap className="h-6 w-6" />
                     </div>
                     <div className="flex flex-col leading-tight">
-                      <span className="font-headline font-bold text-xl text-black">Academy</span>
+                      <span className="font-headline font-bold text-xl text-black uppercase tracking-tighter">Academy</span>
                       <span className="text-[10px] font-medium text-muted-foreground lowercase tracking-tighter">focuslinks.in</span>
                     </div>
                   </div>
                 </SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col space-y-4">
-                {isVerified && userData && (
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-primary/5 space-y-2 mb-4">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">{userData.name}</p>
-                    <p className="text-[9px] font-medium text-muted-foreground truncate">{userData.email}</p>
+              
+              <div className="flex flex-col p-6 space-y-6">
+                {isVerified && userData ? (
+                  <div className="p-5 rounded-3xl bg-slate-50 border border-primary/5 flex items-center gap-4">
+                    <Avatar className="h-12 w-12 border-2 border-white shadow-md">
+                      <AvatarFallback className="bg-primary text-white font-black text-sm">
+                        {userInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-grow">
+                      <p className="text-xs font-black text-primary uppercase tracking-tight truncate italic">{userData.name}</p>
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">Verified Professional</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-5 rounded-3xl bg-primary/5 border border-dashed border-primary/20 text-center space-y-3">
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">Limited Access</p>
+                    <p className="text-[9px] font-medium text-muted-foreground uppercase leading-relaxed">Enter your ID to unlock the full Academy experience.</p>
                   </div>
                 )}
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsOpen(false)}
-                    className={cn(
-                      "text-lg font-bold p-3 rounded-xl transition-all uppercase tracking-wide",
-                      (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href))
-                        ? "bg-primary text-white shadow-lg shadow-primary/20"
-                        : "text-muted-foreground hover:bg-muted"
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-                {!isVerified && (
-                  <div className="space-y-4 pt-4 border-t">
-                    <Button onClick={() => setIsVerifyOpen(true)} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
-                      Verify Access
+
+                <div className="flex flex-col space-y-2">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn(
+                        "text-sm font-black p-4 rounded-2xl transition-all uppercase tracking-widest flex items-center justify-between group",
+                        (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href))
+                          ? "bg-primary text-white shadow-xl shadow-primary/20"
+                          : "text-muted-foreground hover:bg-slate-50"
+                      )}
+                    >
+                      {link.label}
+                      <ChevronDown className={cn("h-4 w-4 -rotate-90 opacity-0 group-hover:opacity-40 transition-opacity", (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)) && "opacity-40")} />
+                    </Link>
+                  ))}
+                </div>
+
+                {!isVerified ? (
+                  <div className="space-y-4 pt-6 border-t">
+                    <Button onClick={() => { setIsOpen(false); setIsVerifyOpen(true); }} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/10">
+                      Verify My Access
                     </Button>
                     <a 
                       href="https://focuslinks.in/membership" 
@@ -218,11 +281,22 @@ export function Navbar() {
                       Get Membership ID
                     </a>
                   </div>
-                )}
-                {isVerified && (
-                  <Button onClick={logout} variant="outline" className="w-full h-14 rounded-xl font-black uppercase tracking-widest border-red-100 text-red-600">
-                    Sign Out <LogOut className="ml-2 h-4 w-4" />
-                  </Button>
+                ) : (
+                  <div className="space-y-4 pt-6 border-t">
+                    <div className="grid grid-cols-2 gap-3 mb-4">
+                      <div className="bg-slate-50 p-3 rounded-2xl text-center">
+                        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">ID</p>
+                        <p className="text-[9px] font-black text-primary uppercase">{academyId}</p>
+                      </div>
+                      <div className="bg-slate-50 p-3 rounded-2xl text-center">
+                        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Joined</p>
+                        <p className="text-[9px] font-black text-primary uppercase">{new Date(userData.timestamp).getFullYear()}</p>
+                      </div>
+                    </div>
+                    <Button onClick={logout} variant="outline" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest border-red-100 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">
+                      Sign Out <LogOut className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
                 )}
               </div>
             </SheetContent>
