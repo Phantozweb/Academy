@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use, useEffect, useCallback, useMemo } from 'react';
+import { useState, use, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { courses } from '@/lib/courses';
@@ -46,11 +46,12 @@ import {
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
+import html2canvas from 'html2canvas';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
-  const { isVerified, userData, academyId } = useAcademyAuth();
+  const { isVerified, userData } = useAcademyAuth();
   
   const [isReserveOpen, setIsReserveOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,6 +60,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [unlockedModules, setUnlockedModules] = useState<number[]>([1]);
   const [isClaiming, setIsClaiming] = useState(false);
   const [hasClaimed, setHasClaimed] = useState(false);
+  const certRef = useRef<HTMLDivElement>(null);
 
   const checkProgress = useCallback(() => {
     if (!course) return;
@@ -82,379 +84,39 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     notFound();
   }
 
-  const generateCertificate = () => {
-    const studentName = userData?.name || 'Verified Professional';
-    const completionDate = new Date().toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
-    });
-    const credentialId = `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`;
-
-    const certHtml = `
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Focuslinks Premium Certificate - ${studentName}</title>
-          <style>
-              @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&family=Cinzel:wght@600;700&display=swap');
-              
-              :root {
-                  --brand-blue: #0050d2;
-                  --brand-black: #121212;
-                  --brand-gold: #D4AF37;
-                  --bg-color: #fcfcfc;
-              }
-
-              body {
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  min-height: 100vh;
-                  background-color: #fff;
-                  margin: 0;
-                  padding: 0;
-                  font-family: 'Montserrat', sans-serif;
-                  -webkit-print-color-adjust: exact !important;
-                  print-color-adjust: exact !important;
-              }
-
-              /* Fixed 16:9 Canvas */
-              .certificate {
-                  width: 1280px;
-                  height: 720px;
-                  background-color: var(--bg-color);
-                  position: relative;
-                  overflow: hidden;
-                  display: flex;
-                  box-sizing: border-box;
-              }
-
-              .graphic-container {
-                  position: absolute;
-                  right: 0;
-                  top: 0;
-                  width: 50%;
-                  height: 100%;
-                  overflow: hidden;
-                  z-index: 1;
-              }
-
-              .circle-1 {
-                  position: absolute;
-                  top: -100px;
-                  right: -150px;
-                  width: 600px;
-                  height: 600px;
-                  border-radius: 50%;
-                  background: linear-gradient(135deg, rgba(0, 80, 210, 0.05), rgba(0, 80, 210, 0));
-                  border: 2px solid rgba(0, 80, 210, 0.1);
-              }
-
-              .circle-2 {
-                  position: absolute;
-                  bottom: -200px;
-                  right: 100px;
-                  width: 700px;
-                  height: 700px;
-                  border-radius: 50%;
-                  border: 4px solid rgba(212, 175, 55, 0.1);
-              }
-
-              .circle-3 {
-                  position: absolute;
-                  top: 50%;
-                  right: -50px;
-                  transform: translateY(-50%);
-                  width: 400px;
-                  height: 400px;
-                  border-radius: 50%;
-                  background: rgba(0, 80, 210, 0.02);
-                  border: 1px dashed rgba(18, 18, 18, 0.1);
-              }
-
-              .color-bar {
-                  position: absolute;
-                  left: 0;
-                  top: 0;
-                  width: 12px;
-                  height: 100%;
-                  background: linear-gradient(to bottom, var(--brand-blue) 0%, var(--brand-blue) 60%, var(--brand-gold) 60%, var(--brand-gold) 100%);
-                  z-index: 10;
-              }
-
-              .content {
-                  padding: 70px 80px 70px 100px;
-                  width: 100%;
-                  height: 100%;
-                  box-sizing: border-box;
-                  position: relative;
-                  z-index: 2;
-                  display: flex;
-                  flex-direction: column;
-              }
-
-              .header {
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: flex-start;
-                  margin-bottom: 50px;
-              }
-
-              .logo {
-                  font-size: 34px;
-                  letter-spacing: -1px;
-                  line-height: 1;
-                  display: flex;
-                  flex-direction: column;
-              }
-
-              .logo-text { display: flex; }
-              .focus { color: var(--brand-blue); font-weight: 800; }
-              .links { color: var(--brand-black); font-weight: 800; }
-              .academy {
-                  color: var(--brand-gold);
-                  font-size: 13px;
-                  font-weight: 700;
-                  letter-spacing: 5px;
-                  text-transform: uppercase;
-                  margin-top: 6px;
-                  margin-left: 2px;
-              }
-
-              .cert-label {
-                  font-size: 16px;
-                  color: var(--brand-blue);
-                  text-transform: uppercase;
-                  letter-spacing: 4px;
-                  font-weight: 700;
-                  margin-bottom: 10px;
-              }
-
-              .title {
-                  font-family: 'Cinzel', serif;
-                  font-size: 56px;
-                  font-weight: 700;
-                  color: var(--brand-black);
-                  line-height: 1;
-                  margin-bottom: 30px;
-              }
-
-              .presented-to {
-                  font-size: 14px;
-                  color: #666;
-                  text-transform: uppercase;
-                  letter-spacing: 2px;
-                  margin-bottom: 15px;
-              }
-
-              .name {
-                  font-size: 48px;
-                  font-weight: 800;
-                  color: var(--brand-blue);
-                  margin-bottom: 25px;
-                  border-bottom: 2px solid rgba(0, 80, 210, 0.2);
-                  padding-bottom: 10px;
-                  display: inline-block;
-                  min-width: 500px;
-              }
-
-              .reason {
-                  font-size: 16px;
-                  color: #444;
-                  font-weight: 400;
-                  margin-bottom: 10px;
-              }
-
-              .course-title {
-                  font-size: 30px;
-                  font-weight: 800;
-                  color: var(--brand-black);
-                  line-height: 1.3;
-                  max-width: 800px;
-                  margin-top: 5px;
-              }
-
-              .course-subtitle {
-                  font-weight: 400;
-                  color: #555;
-              }
-
-              .footer {
-                  margin-top: auto;
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: flex-end;
-                  border-top: 1px solid rgba(0,0,0,0.08);
-                  padding-top: 30px;
-              }
-
-              .credential-grid {
-                  display: flex;
-                  gap: 60px;
-              }
-
-              .cred-item {
-                  display: flex;
-                  flex-direction: column;
-              }
-
-              .cred-label {
-                  font-size: 10px;
-                  color: #888;
-                  text-transform: uppercase;
-                  letter-spacing: 2px;
-                  font-weight: 600;
-                  margin-bottom: 5px;
-              }
-
-              .cred-value {
-                  font-size: 16px;
-                  color: var(--brand-black);
-                  font-weight: 700;
-              }
-
-              .seal {
-                  width: 90px;
-                  height: 90px;
-                  background: var(--brand-black);
-                  border-radius: 8px;
-                  transform: rotate(45deg);
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-                  margin-right: 30px;
-                  margin-bottom: 10px;
-              }
-
-              .seal-inner {
-                  transform: rotate(-45deg);
-                  color: var(--brand-gold);
-                  text-align: center;
-                  line-height: 1.2;
-              }
-
-              .seal-inner .fa { font-size: 28px; font-weight: 800; }
-              .seal-inner .yr { font-size: 10px; letter-spacing: 2px; }
-
-              .learn-more {
-                  position: absolute;
-                  top: 70px;
-                  right: 80px;
-                  font-size: 14px;
-                  color: #666;
-                  font-weight: 500;
-                  background: rgba(0, 80, 210, 0.05);
-                  padding: 10px 20px;
-                  border-radius: 30px;
-                  border: 1px solid rgba(0, 80, 210, 0.1);
-              }
-
-              .learn-more strong { color: var(--brand-blue); font-weight: 700; }
-
-              @media print {
-                  @page {
-                      size: 1280px 720px;
-                      margin: 0;
-                  }
-                  body { margin: 0; padding: 0; }
-                  .certificate {
-                      width: 1280px;
-                      height: 720px;
-                      border: none;
-                      box-shadow: none;
-                  }
-              }
-          </style>
-      </head>
-      <body>
-          <div class="certificate">
-              <div class="color-bar"></div>
-              <div class="graphic-container">
-                  <div class="circle-1"></div>
-                  <div class="circle-2"></div>
-                  <div class="circle-3"></div>
-              </div>
-              <div class="content">
-                  <div class="header">
-                      <div class="logo">
-                          <div class="logo-text">
-                              <span class="focus">Focus</span><span class="links">links</span>
-                          </div>
-                          <div class="academy">Academy</div>
-                      </div>
-                  </div>
-                  <div class="learn-more">
-                      Learn more at <strong>focuslinks.in</strong>
-                  </div>
-                  <div class="cert-label">Official Credential</div>
-                  <div class="title">Certificate of Completion</div>
-                  <div class="presented-to">Awarded To</div>
-                  <div class="name">${studentName}</div>
-                  <div class="reason">For demonstrating expertise and completing the masterclass:</div>
-                  <div class="course-title">
-                      ${course.title.split(': ')[0]}:<br>
-                      <span class="course-subtitle">${course.title.split(': ')[1] || ''}</span>
-                  </div>
-                  <div class="footer">
-                      <div class="credential-grid">
-                          <div class="cred-item">
-                              <span class="cred-label">Date of Completion</span>
-                              <span class="cred-value">${completionDate}</span>
-                          </div>
-                          <div class="cred-item">
-                              <span class="cred-label">Issuing Authority</span>
-                              <span class="cred-value" style="color: var(--brand-blue);">Focuslinks Academy</span>
-                          </div>
-                          <div class="cred-item">
-                              <span class="cred-label">Credential ID</span>
-                              <span class="cred-value">${credentialId}</span>
-                          </div>
-                      </div>
-                      <div class="seal">
-                          <div class="seal-inner">
-                              <div class="fa">FA</div>
-                              <div class="yr">CERT</div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-          <script>
-              window.onload = () => {
-                  setTimeout(() => {
-                      window.print();
-                      // Close window after print dialog is closed (optional)
-                      // window.onfocus = () => window.close();
-                  }, 500);
-              };
-          </script>
-      </body>
-      </html>
-    `;
-
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.write(certHtml);
-      win.document.close();
+  const handleDownloadJpeg = async () => {
+    if (!certRef.current) return;
+    
+    setIsClaiming(true);
+    try {
+      const canvas = await html2canvas(certRef.current, {
+        scale: 3, // High quality scale
+        useCORS: true,
+        backgroundColor: '#fcfcfc',
+        logging: false,
+      });
+      
+      const link = document.createElement('a');
+      link.download = `Focuslinks-Certificate-${userData?.name || 'Professional'}.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.95);
+      link.click();
+      
+      setHasClaimed(true);
+      toast({
+        title: "Certificate Downloaded",
+        description: "Your professional high-quality credential has been saved.",
+      });
+    } catch (error) {
+      console.error('JPEG Generation failed:', error);
+      toast({
+        variant: "destructive",
+        title: "Generation Error",
+        description: "Could not render high-quality image. Please try again.",
+      });
+    } finally {
+      setIsClaiming(false);
     }
   };
-
-  async function handleClaimCertificate() {
-    setIsClaiming(true);
-    setTimeout(() => {
-      setIsClaiming(false);
-      setHasClaimed(true);
-      generateCertificate();
-      toast({
-        title: "Certificate Verified",
-        description: "Your professional certification has been generated for exclusive download.",
-      });
-    }, 2000);
-  }
 
   async function handleReservation(e: React.FormEvent) {
     e.preventDefault();
@@ -546,8 +208,274 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     }
   }
 
+  const studentName = userData?.name || 'Verified Professional';
+  const completionDate = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  });
+  const credentialId = `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`;
+
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
+      {/* Hidden Certificate Template for JPEG Capture */}
+      <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+        <div 
+          ref={certRef} 
+          className="certificate" 
+          style={{ 
+            width: '1280px', 
+            height: '720px', 
+            backgroundColor: '#fcfcfc', 
+            position: 'relative', 
+            overflow: 'hidden', 
+            display: 'flex',
+            fontFamily: "'Montserrat', sans-serif"
+          }}
+        >
+          {/* Certificate Inline Styles for Capture */}
+          <style>{`
+            @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&family=Cinzel:wght@600;700&display=swap');
+            .cert-color-bar {
+              position: absolute;
+              left: 0;
+              top: 0;
+              width: 12px;
+              height: 100%;
+              background: linear-gradient(to bottom, #0050d2 0%, #0050d2 60%, #D4AF37 60%, #D4AF37 100%);
+              z-index: 10;
+            }
+            .cert-graphic-container {
+              position: absolute;
+              right: 0;
+              top: 0;
+              width: 50%;
+              height: 100%;
+              overflow: hidden;
+              z-index: 1;
+            }
+            .cert-circle-1 {
+              position: absolute;
+              top: -100px;
+              right: -150px;
+              width: 600px;
+              height: 600px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, rgba(0, 80, 210, 0.05), rgba(0, 80, 210, 0));
+              border: 2px solid rgba(0, 80, 210, 0.1);
+            }
+            .cert-circle-2 {
+              position: absolute;
+              bottom: -200px;
+              right: 100px;
+              width: 700px;
+              height: 700px;
+              border-radius: 50%;
+              border: 4px solid rgba(212, 175, 55, 0.1);
+            }
+            .cert-circle-3 {
+              position: absolute;
+              top: 50%;
+              right: -50px;
+              transform: translateY(-50%);
+              width: 400px;
+              height: 400px;
+              border-radius: 50%;
+              background: rgba(0, 80, 210, 0.02);
+              border: 1px dashed rgba(18, 18, 18, 0.1);
+            }
+            .cert-content {
+              padding: 70px 80px 70px 100px;
+              width: 100%;
+              height: 100%;
+              box-sizing: border-box;
+              position: relative;
+              z-index: 2;
+              display: flex;
+              flex-direction: column;
+            }
+            .cert-logo {
+              font-size: 34px;
+              letter-spacing: -1px;
+              line-height: 1;
+              display: flex;
+              flex-direction: column;
+            }
+            .cert-logo-text { display: flex; }
+            .cert-focus { color: #0050d2; font-weight: 800; }
+            .cert-links { color: #121212; font-weight: 800; }
+            .cert-academy {
+              color: #D4AF37;
+              font-size: 13px;
+              font-weight: 700;
+              letter-spacing: 5px;
+              text-transform: uppercase;
+              margin-top: 6px;
+              margin-left: 2px;
+            }
+            .cert-label-small {
+              font-size: 16px;
+              color: #0050d2;
+              text-transform: uppercase;
+              letter-spacing: 4px;
+              font-weight: 700;
+              margin-bottom: 10px;
+            }
+            .cert-title {
+              font-family: 'Cinzel', serif;
+              font-size: 56px;
+              font-weight: 700;
+              color: #121212;
+              line-height: 1;
+              margin-bottom: 30px;
+            }
+            .cert-presented {
+              font-size: 14px;
+              color: #666;
+              text-transform: uppercase;
+              letter-spacing: 2px;
+              margin-bottom: 15px;
+            }
+            .cert-name {
+              font-size: 48px;
+              font-weight: 800;
+              color: #0050d2;
+              margin-bottom: 25px;
+              border-bottom: 2px solid rgba(0, 80, 210, 0.2);
+              padding-bottom: 10px;
+              display: inline-block;
+              min-width: 500px;
+            }
+            .cert-reason {
+              font-size: 16px;
+              color: #444;
+              font-weight: 400;
+              margin-bottom: 10px;
+            }
+            .cert-course-title {
+              font-size: 30px;
+              font-weight: 800;
+              color: #121212;
+              line-height: 1.3;
+              max-width: 800px;
+              margin-top: 5px;
+            }
+            .cert-course-subtitle {
+              font-weight: 400;
+              color: #555;
+            }
+            .cert-footer {
+              margin-top: auto;
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-end;
+              border-top: 1px solid rgba(0,0,0,0.08);
+              padding-top: 30px;
+            }
+            .cert-credential-grid {
+              display: flex;
+              gap: 60px;
+            }
+            .cert-cred-item { display: flex; flex-direction: column; }
+            .cert-cred-label {
+              font-size: 10px;
+              color: #888;
+              text-transform: uppercase;
+              letter-spacing: 2px;
+              font-weight: 600;
+              margin-bottom: 5px;
+            }
+            .cert-cred-value {
+              font-size: 16px;
+              color: #121212;
+              font-weight: 700;
+            }
+            .cert-seal {
+              width: 90px;
+              height: 90px;
+              background: #121212;
+              border-radius: 8px;
+              transform: rotate(45deg);
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+              margin-right: 30px;
+              margin-bottom: 10px;
+            }
+            .cert-seal-inner {
+              transform: rotate(-45deg);
+              color: #D4AF37;
+              text-align: center;
+              line-height: 1.2;
+            }
+            .cert-seal-inner .fa { font-size: 28px; font-weight: 800; }
+            .cert-seal-inner .yr { font-size: 10px; letter-spacing: 2px; }
+            .cert-learn-more {
+              position: absolute;
+              top: 70px;
+              right: 80px;
+              font-size: 14px;
+              color: #666;
+              font-weight: 500;
+              background: rgba(0, 80, 210, 0.05);
+              padding: 10px 20px;
+              border-radius: 30px;
+              border: 1px solid rgba(0, 80, 210, 0.1);
+            }
+            .cert-learn-more strong { color: #0050d2; font-weight: 700; }
+          `}</style>
+          <div className="cert-color-bar"></div>
+          <div className="cert-graphic-container">
+            <div className="cert-circle-1"></div>
+            <div className="cert-circle-2"></div>
+            <div className="cert-circle-3"></div>
+          </div>
+          <div className="cert-content">
+            <div className="cert-logo">
+              <div className="cert-logo-text">
+                <span className="cert-focus">Focus</span><span className="cert-links">links</span>
+              </div>
+              <div className="cert-academy">Academy</div>
+            </div>
+            <div className="cert-learn-more">
+              Learn more at <strong>focuslinks.in</strong>
+            </div>
+            <div className="cert-label-small">Official Credential</div>
+            <div className="cert-title">Certificate of Completion</div>
+            <div className="cert-presented">Awarded To</div>
+            <div className="cert-name">{studentName}</div>
+            <div className="cert-reason">For demonstrating expertise and completing the masterclass:</div>
+            <div className="cert-course-title">
+              {course.title.split(': ')[0]}:<br />
+              <span className="cert-course-subtitle">{course.title.split(': ')[1] || ''}</span>
+            </div>
+            <div className="cert-footer">
+              <div className="cert-credential-grid">
+                <div className="cert-cred-item">
+                  <span className="cert-cred-label">Date of Completion</span>
+                  <span className="cert-cred-value">{completionDate}</span>
+                </div>
+                <div className="cert-cred-item">
+                  <span className="cert-cred-label">Issuing Authority</span>
+                  <span className="cert-cred-value" style={{ color: '#0050d2' }}>Focuslinks Academy</span>
+                </div>
+                <div className="cert-cred-item">
+                  <span className="cert-cred-label">Credential ID</span>
+                  <span className="cert-cred-value">{credentialId}</span>
+                </div>
+              </div>
+              <div className="cert-seal">
+                <div className="cert-seal-inner">
+                  <div className="fa">FA</div>
+                  <div className="yr">CERT</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -735,7 +663,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                           {!hasClaimed ? (
                             <div className="flex flex-col gap-4">
                               <Button 
-                                onClick={handleClaimCertificate}
+                                onClick={handleDownloadJpeg}
                                 disabled={!isCourseComplete || isClaiming}
                                 className={cn(
                                   "h-16 px-10 rounded-2xl text-base font-black uppercase tracking-widest transition-all",
@@ -745,14 +673,14 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                 )}
                               >
                                 {isClaiming ? (
-                                  <>Verifying Progress... <Loader2 className="ml-2 h-5 w-5 animate-spin" /></>
+                                  <>Generating High-Res JPEG... <Loader2 className="ml-2 h-5 w-5 animate-spin" /></>
                                 ) : isCourseComplete ? (
                                   <>Claim My Certificate <Award className="ml-2 h-5 w-5" /></>
                                 ) : (
                                   <>Verify Access to Unlock <Lock className="ml-2 h-4 w-4" /></>
                                 )}
                               </Button>
-                              {!isVerified && (
+                              {!userData && (
                                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center md:text-left">
                                   Requirement: Professional Identity Verification Required
                                 </p>
@@ -771,16 +699,16 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                 </div>
                                 <div className="space-y-0.5">
                                   <p className="text-sm font-black text-emerald-900 uppercase tracking-tight">Access Verified</p>
-                                  <p className="text-xs font-medium text-emerald-700">Certificate is ready for your clinical records.</p>
+                                  <p className="text-xs font-medium text-emerald-700">Certificate has been downloaded for your records.</p>
                                 </div>
                               </div>
                               <Button 
                                 size="sm" 
                                 variant="outline" 
-                                onClick={generateCertificate}
+                                onClick={handleDownloadJpeg}
                                 className="border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-black uppercase tracking-widest text-[10px]"
                               >
-                                Download Certificate <Download className="ml-2 h-3 w-3" />
+                                Redownload JPEG <Download className="ml-2 h-3 w-3" />
                               </Button>
                             </div>
                           )}
