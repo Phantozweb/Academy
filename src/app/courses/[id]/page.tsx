@@ -60,7 +60,20 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [unlockedModules, setUnlockedModules] = useState<number[]>([1]);
   const [isClaiming, setIsClaiming] = useState(false);
   const [hasClaimed, setHasClaimed] = useState(false);
+  const [certMeta, setCertMeta] = useState<{ id: string; date: string } | null>(null);
   const certRef = useRef<HTMLDivElement>(null);
+
+  // Initialize certificate meta on mount to avoid hydration mismatch
+  useEffect(() => {
+    setCertMeta({
+      id: `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`,
+      date: new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      })
+    });
+  }, []);
 
   const checkProgress = useCallback(() => {
     if (!course) return;
@@ -209,12 +222,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   }
 
   const studentName = userData?.name || 'Verified Professional';
-  const completionDate = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric'
-  });
-  const credentialId = `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`;
+  const completionDate = certMeta?.date || '...';
+  const credentialId = certMeta?.id || '...';
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
