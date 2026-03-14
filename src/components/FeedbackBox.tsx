@@ -77,21 +77,28 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
 
   return (
     <div className={cn(
-      "bg-white border border-primary/5 shadow-xl transition-all duration-500 ease-in-out overflow-hidden relative",
-      isExpanded ? "p-8 rounded-[2rem] space-y-6" : "p-4 px-6 rounded-[1.2rem] flex items-center justify-between"
+      "bg-white border border-primary/5 shadow-xl transition-all duration-500 ease-in-out overflow-hidden relative w-full",
+      isExpanded ? "p-8 rounded-[2rem] space-y-6" : "p-6 rounded-[1.5rem]"
     )}>
-      <div className={cn("flex items-center gap-6", isExpanded && "flex-col md:flex-row md:items-center justify-between w-full")}>
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <h3 className={cn("font-black text-primary uppercase tracking-tighter italic", isExpanded ? "text-xl" : "text-sm")}>
-              Professional Review
+      <div className={cn(
+        "flex flex-col items-center gap-4 text-center",
+        isExpanded && "md:flex-row md:items-center md:justify-between md:text-left"
+      )}>
+        <div className="space-y-1">
+          <div className="flex items-center justify-center md:justify-start gap-2">
+            <h3 className={cn("font-black text-primary uppercase tracking-tighter italic", isExpanded ? "text-xl" : "text-base")}>
+              Rate this Masterclass
             </h3>
-            {!isVerified && <Lock className="h-3 w-3 text-muted-foreground/40" />}
+            {!isVerified && <Lock className="h-4 w-4 text-muted-foreground/30" />}
           </div>
-          {!isExpanded && <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Contribute your perspective</p>}
+          {!isExpanded && (
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">
+              {isVerified ? "Contribute your professional perspective" : "Verify ID to provide feedback"}
+            </p>
+          )}
         </div>
         
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
@@ -99,17 +106,16 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
               onMouseLeave={() => setHover(0)}
               onClick={() => handleStarClick(star)}
               className={cn(
-                "p-0.5 transition-all focus:outline-none",
-                !isVerified ? "cursor-not-allowed opacity-40" : "hover:scale-125 active:scale-95"
+                "p-1 transition-all focus:outline-none",
+                !isVerified ? "cursor-not-allowed opacity-40" : "hover:scale-110 active:scale-95"
               )}
             >
               <Star 
                 className={cn(
-                  "transition-colors",
-                  isExpanded ? "h-8 w-8" : "h-6 w-6",
+                  "h-10 w-10 md:h-12 md:w-12 transition-colors",
                   (hover || rating) >= star 
                     ? "fill-secondary text-secondary" 
-                    : "text-slate-200 fill-slate-50"
+                    : "text-slate-100 fill-slate-50"
                 )} 
               />
             </button>
@@ -127,7 +133,7 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
               placeholder="Share your clinical assessment or strategic feedback on this module..."
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="min-h-[120px] rounded-xl border-2 border-slate-50 bg-slate-50 focus:bg-white transition-all font-medium text-xs p-4 resize-none shadow-inner"
+              className="min-h-[140px] rounded-xl border-2 border-slate-50 bg-slate-50 focus:bg-white transition-all font-medium text-xs md:text-sm p-4 resize-none shadow-inner"
             />
           </div>
           
@@ -135,7 +141,7 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
             <Button 
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="w-full h-12 bg-primary text-white hover:bg-primary/90 font-black uppercase tracking-widest rounded-xl shadow-lg transition-all"
+              className="w-full h-14 bg-primary text-white hover:bg-primary/90 font-black uppercase tracking-widest rounded-xl shadow-lg transition-all"
             >
               {isSubmitting ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Transmitting...</>
@@ -145,7 +151,7 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
             </Button>
             <button 
               onClick={() => { setRating(0); setComment(''); }}
-              className="text-[9px] text-center text-muted-foreground hover:text-primary uppercase font-black tracking-widest transition-colors py-2"
+              className="text-[10px] text-center text-muted-foreground hover:text-primary uppercase font-black tracking-widest transition-colors py-2"
             >
               Discard and Collapse
             </button>
@@ -154,9 +160,15 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
       )}
 
       {isExpanded && (
-        <div className="pt-4 border-t border-slate-50 flex items-center justify-center gap-2">
-           <div className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" />
-           <p className="text-[8px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
+        <div className="pt-4 border-t border-slate-50 flex flex-col md:flex-row items-center justify-center gap-3">
+           <div className="flex items-center gap-2">
+             <div className="h-2 w-2 rounded-full bg-secondary animate-pulse" />
+             <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
+               Authenticated Session
+             </p>
+           </div>
+           <span className="hidden md:inline text-slate-200">|</span>
+           <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
              Linked to Verified ID: {userData?.membershipId}
            </p>
         </div>
