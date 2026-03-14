@@ -78,6 +78,8 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [totalDuration, setTotalDuration] = useState(0);
   const [isSlideLoaded, setIsSlideLoaded] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -177,14 +179,22 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
 
     const handleEnded = () => handleNext();
     const handleTimeUpdate = () => {
-      if (audio.duration) setProgress((audio.currentTime / audio.duration) * 100);
+      if (audio.duration) {
+        setProgress((audio.currentTime / audio.duration) * 100);
+        setCurrentTime(audio.currentTime);
+      }
+    };
+    const handleLoadedMetadata = () => {
+      setTotalDuration(audio.duration);
     };
 
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
     return () => {
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
     };
   }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio]);
 
@@ -273,6 +283,13 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     }
   };
 
+  const formatTime = (time: number) => {
+    if (isNaN(time)) return "00:00";
+    const mins = Math.floor(time / 60);
+    const secs = Math.floor(time % 60);
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
   return (
     <div 
       ref={playerRef} 
@@ -301,9 +318,9 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-6 space-y-6">
           {!showLogin ? (
             <div className="flex flex-col items-center justify-center space-y-6 animate-in fade-in zoom-in duration-700 max-w-lg w-full text-center">
-              <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
+              <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
                 EXCLUSIVE ACCESS
-              </p>
+              </span>
               
               <div 
                 className="h-24 w-24 md:h-28 md:w-28 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
@@ -432,8 +449,12 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
               </div>
               
               <div className="flex items-center gap-4">
-                <div className="text-white text-[10px] font-black bg-white/10 px-5 py-2 rounded-xl uppercase tracking-[0.2em] italic border border-white/5">
-                  EXCLUSIVE ACCESS PHASE <span className="text-secondary">{currentSlide}</span> / {SLIDE_COUNT}
+                <div className="text-white text-[10px] font-black bg-white/10 px-5 py-2 rounded-xl uppercase tracking-[0.2em] italic border border-white/5 flex items-center gap-3">
+                  <span className="text-secondary">{formatTime(currentTime)}</span>
+                  <span className="opacity-40">/</span>
+                  <span>{formatTime(totalDuration)}</span>
+                  <span className="ml-2 opacity-40">|</span>
+                  <span className="ml-1">SLIDE {currentSlide} / {SLIDE_COUNT}</span>
                 </div>
               </div>
             </div>
