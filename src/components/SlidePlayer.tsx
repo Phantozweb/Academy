@@ -71,7 +71,11 @@ const getAudioConfig = (index: number) => {
   return null;
 };
 
-export function SlidePlayer() {
+interface SlidePlayerProps {
+  courseId?: string;
+}
+
+export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [progress, setProgress] = useState(0);
@@ -98,12 +102,21 @@ export function SlidePlayer() {
         audioRef.current.pause();
         audioRef.current.src = "";
       }
-      // Cleanup Blob URLs
       cacheRef.current.forEach(url => URL.revokeObjectURL(url));
     };
   }, []);
 
   const currentModule = MODULES.find(m => currentSlide >= m.start && currentSlide <= m.end) || MODULES[0];
+
+  const updateProgress = useCallback((moduleId: number) => {
+    const key = `academy-progress-${courseId}`;
+    const progressData = JSON.parse(localStorage.getItem(key) || '{"unlocked": [1]}');
+    if (!progressData.unlocked.includes(moduleId)) {
+      progressData.unlocked.push(moduleId);
+      localStorage.setItem(key, JSON.stringify(progressData));
+      window.dispatchEvent(new Event('academy-progress-update'));
+    }
+  }, [courseId]);
 
   // Fast Audio Loading with Pre-fetching
   const loadAudio = useCallback(async (slideIndex: number, isPreload = false) => {
@@ -141,9 +154,7 @@ export function SlidePlayer() {
 
     const nextSlide = currentSlide + 1;
     if (nextSlide <= SLIDE_COUNT) {
-      // Background preload audio
       loadAudio(nextSlide, true);
-      // Background preload next image
       const img = new window.Image();
       img.src = `${SLIDE_BASE_URL}/${nextSlide}.png`;
     }
@@ -193,6 +204,8 @@ export function SlidePlayer() {
     if (currentSlide === currentModule.end && currentSlide < SLIDE_COUNT) {
       setIsPlaying(false);
       setShowModuleBreak(true);
+      // Unlock next module in progress
+      updateProgress(currentModule.id + 1);
       return;
     }
 
@@ -254,7 +267,6 @@ export function SlidePlayer() {
 
   return (
     <div ref={playerRef} className={cn("relative aspect-video w-full bg-slate-950 rounded-[2.5rem] overflow-hidden shadow-2xl group border-4 border-white", isFullscreen && "rounded-none border-0")}>
-      {/* Background Slide Display */}
       <div className="relative h-full w-full flex items-center justify-center bg-black">
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && isUnlocked && !showModuleBreak && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/50 backdrop-blur-sm">
@@ -271,7 +283,6 @@ export function SlidePlayer() {
         />
       </div>
 
-      {/* Lock Screen UI */}
       {!isUnlocked && (
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-[50] flex items-center justify-center">
           {!showLogin ? (
@@ -297,7 +308,6 @@ export function SlidePlayer() {
         </div>
       )}
 
-      {/* Module Completion Overlay */}
       {showModuleBreak && isUnlocked && (
         <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[45] flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center space-y-4">
@@ -330,7 +340,6 @@ export function SlidePlayer() {
         </div>
       )}
 
-      {/* Interactive Controls Overlay */}
       {isUnlocked && !showModuleBreak && (
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 md:p-8">
           <div className="flex justify-between items-start">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use, useEffect } from 'react';
+import { useState, use, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { courses } from '@/lib/courses';
@@ -39,7 +39,8 @@ import {
   BellRing,
   Send,
   Check,
-  ShieldCheck
+  ShieldCheck,
+  Lock
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 
@@ -50,6 +51,20 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isReserved, setIsReserved] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '' });
+  const [unlockedModules, setUnlockedModules] = useState<number[]>([1]);
+
+  const checkProgress = useCallback(() => {
+    if (!course) return;
+    const key = `academy-progress-${course.id}`;
+    const progressData = JSON.parse(localStorage.getItem(key) || '{"unlocked": [1]}');
+    setUnlockedModules(progressData.unlocked);
+  }, [course]);
+
+  useEffect(() => {
+    checkProgress();
+    window.addEventListener('academy-progress-update', checkProgress);
+    return () => window.removeEventListener('academy-progress-update', checkProgress);
+  }, [checkProgress]);
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
@@ -218,7 +233,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 space-y-8 w-full min-w-0">
             <div className="w-full shadow-2xl rounded-[2.5rem] overflow-hidden bg-black border-4 border-white">
-              <SlidePlayer />
+              <SlidePlayer courseId={course.id} />
             </div>
 
             <Tabs defaultValue="overview" className="w-full">
@@ -264,33 +279,42 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               </TabsContent>
 
               <TabsContent value="curriculum" className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                {course.curriculum.map((item, i) => (
-                  <div key={i} className={`p-6 md:p-8 rounded-[2rem] border transition-all ${item.isLocked ? 'bg-muted/40 border-dashed opacity-60' : 'bg-white border-primary/10 shadow-lg'}`}>
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                      <div className="flex items-start gap-5">
-                        <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center font-black text-lg", item.isLocked ? 'bg-muted text-muted-foreground' : 'bg-primary text-white')}>
-                          {i + 1}
-                        </div>
-                        <div className="space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-[0.2em] text-secondary">{item.duration}</span>
-                          <h3 className="font-black text-lg uppercase tracking-tighter text-primary">{item.title}</h3>
-                          <p className="text-sm text-muted-foreground">{item.description}</p>
+                {course.curriculum.map((item, i) => {
+                  const isUnlocked = unlockedModules.includes(i + 1);
+                  return (
+                    <div key={i} className={cn(
+                      "p-6 md:p-8 rounded-[2rem] border transition-all",
+                      !isUnlocked ? 'bg-muted/40 border-dashed opacity-60' : 'bg-white border-primary/10 shadow-lg'
+                    )}>
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex items-start gap-5">
+                          <div className={cn(
+                            "h-14 w-14 rounded-2xl flex items-center justify-center font-black text-lg",
+                            !isUnlocked ? 'bg-muted text-muted-foreground' : 'bg-primary text-white'
+                          )}>
+                            {!isUnlocked ? <Lock className="h-6 w-6" /> : (i + 1)}
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-secondary">{item.duration}</span>
+                            <h3 className="font-black text-lg uppercase tracking-tighter text-primary">{item.title}</h3>
+                            <p className="text-sm text-muted-foreground">{item.description}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </TabsContent>
 
               <TabsContent value="outcomes" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="md:col-span-2 bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8">
+                <div className="flex flex-col gap-8">
+                  <div className="bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8 w-full">
                     <div className="space-y-2">
                       <Badge className="bg-secondary text-secondary-foreground font-black text-[10px] tracking-widest uppercase">Verified Outcomes</Badge>
                       <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter text-white">Learning <span className="text-secondary italic">Outcomes</span></h2>
                       <p className="text-blue-100/60 text-xs font-bold uppercase tracking-wider">By the end of this webinar, participants will be able to:</p>
                     </div>
-                    <div className="grid grid-cols-1 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {course.objectives.map((obj, i) => {
                         const [title, description] = obj.split(': ');
                         return (
@@ -308,20 +332,20 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                     </div>
                   </div>
                   
-                  <div className="bg-white p-8 rounded-[2.5rem] border border-primary/10 shadow-xl space-y-6 flex flex-col justify-between">
-                    <div className="space-y-4">
-                      <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary">
-                        <Award className="h-8 w-8" />
+                  <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-primary/10 shadow-xl space-y-8 w-full">
+                    <div className="flex flex-col md:flex-row items-center gap-8">
+                      <div className="h-24 w-24 md:h-32 md:w-32 rounded-[2rem] bg-primary/5 flex items-center justify-center text-primary shrink-0">
+                        <Award className="h-12 w-12 md:h-16 md:w-16" />
                       </div>
-                      <h3 className="font-black text-xl text-primary uppercase tracking-tighter">Professional Certification</h3>
-                      <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                        Upon successful completion of all modules, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong> documenting your mastery of professional positioning.
-                      </p>
+                      <div className="space-y-4 text-center md:text-left">
+                        <h3 className="font-black text-2xl md:text-3xl text-primary uppercase tracking-tighter">Professional Certification</h3>
+                        <p className="text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-3xl">
+                          Upon successful completion of all modules, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong> documenting your mastery of professional positioning. This recognition serves as a strategic asset for your clinical career and global professional reputation.
+                        </p>
+                      </div>
                     </div>
-                    <div className="pt-6 border-t border-slate-100">
-                      <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-secondary">
-                        <ShieldCheck className="h-4 w-4" /> Global Recognition
-                      </div>
+                    <div className="pt-8 border-t border-slate-100 flex items-center justify-center md:justify-start gap-3 text-[10px] md:text-xs font-black uppercase tracking-[0.3em] text-secondary">
+                      <ShieldCheck className="h-5 w-5" /> Global Recognition Verified
                     </div>
                   </div>
                 </div>
