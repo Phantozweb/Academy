@@ -63,13 +63,13 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
 
   if (isSubmitted) {
     return (
-      <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-[1.5rem] text-center space-y-3 animate-in fade-in zoom-in duration-500 shadow-sm">
-        <div className="h-10 w-10 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-          <CheckCircle2 className="h-5 w-5" />
+      <div className="bg-emerald-50 border border-emerald-100 p-8 rounded-[2rem] text-center space-y-4 animate-in fade-in zoom-in duration-500 shadow-sm w-full">
+        <div className="h-12 w-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+          <CheckCircle2 className="h-6 w-6" />
         </div>
-        <div className="space-y-0.5">
-          <h3 className="font-black text-emerald-900 uppercase text-xs tracking-tight italic">Feedback Received</h3>
-          <p className="text-[10px] text-emerald-700 font-medium uppercase tracking-widest">Thank you for contributing to clinical excellence.</p>
+        <div className="space-y-1">
+          <h3 className="font-black text-emerald-900 uppercase text-sm tracking-tight italic">Feedback Received</h3>
+          <p className="text-[11px] text-emerald-700 font-medium uppercase tracking-widest">Thank you for contributing to clinical excellence.</p>
         </div>
       </div>
     );
@@ -78,27 +78,25 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
   return (
     <div className={cn(
       "bg-white border border-primary/5 shadow-xl transition-all duration-500 ease-in-out overflow-hidden relative w-full",
-      isExpanded ? "p-8 rounded-[2rem] space-y-6" : "p-6 rounded-[1.5rem]"
+      isExpanded ? "p-10 rounded-[2.5rem] space-y-8" : "p-8 rounded-[2rem]"
     )}>
       <div className={cn(
-        "flex flex-col items-center gap-4 text-center",
-        isExpanded && "md:flex-row md:items-center md:justify-between md:text-left"
+        "flex flex-col items-center gap-6 text-center w-full",
+        isExpanded && "items-center"
       )}>
-        <div className="space-y-1">
-          <div className="flex items-center justify-center md:justify-start gap-2">
-            <h3 className={cn("font-black text-primary uppercase tracking-tighter italic", isExpanded ? "text-xl" : "text-base")}>
+        <div className="space-y-2">
+          <div className="flex items-center justify-center gap-2">
+            <h3 className={cn("font-black text-primary uppercase tracking-tighter italic", isExpanded ? "text-2xl" : "text-xl")}>
               Rate this Masterclass
             </h3>
-            {!isVerified && <Lock className="h-4 w-4 text-muted-foreground/30" />}
+            {!isVerified && <Lock className="h-5 w-5 text-muted-foreground/30" />}
           </div>
-          {!isExpanded && (
-            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">
-              {isVerified ? "Contribute your professional perspective" : "Verify ID to provide feedback"}
-            </p>
-          )}
+          <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em]">
+            {isVerified ? "Contribute your professional perspective" : "Verify ID to provide feedback"}
+          </p>
         </div>
         
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-3">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
@@ -112,7 +110,7 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
             >
               <Star 
                 className={cn(
-                  "h-10 w-10 md:h-12 md:w-12 transition-colors",
+                  "h-12 w-12 md:h-16 md:w-16 transition-colors",
                   (hover || rating) >= star 
                     ? "fill-secondary text-secondary" 
                     : "text-slate-100 fill-slate-50"
@@ -124,53 +122,51 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
       </div>
 
       {isExpanded && (
-        <div className="space-y-4 animate-in slide-in-from-top-4 fade-in duration-500">
-          <div className="space-y-2">
-            <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+        <div className="space-y-6 animate-in slide-in-from-top-4 fade-in duration-500 w-full max-w-2xl mx-auto">
+          <div className="space-y-3">
+            <label className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">
               Professional Commentary (Encrypted Transmission)
             </label>
             <Textarea 
               placeholder="Share your clinical assessment or strategic feedback on this module..."
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="min-h-[140px] rounded-xl border-2 border-slate-50 bg-slate-50 focus:bg-white transition-all font-medium text-xs md:text-sm p-4 resize-none shadow-inner"
+              className="min-h-[160px] rounded-2xl border-2 border-slate-50 bg-slate-50 focus:bg-white transition-all font-medium text-sm md:text-base p-6 resize-none shadow-inner"
             />
           </div>
           
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <Button 
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="w-full h-14 bg-primary text-white hover:bg-primary/90 font-black uppercase tracking-widest rounded-xl shadow-lg transition-all"
+              className="w-full h-16 bg-primary text-white hover:bg-primary/90 font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all"
             >
               {isSubmitting ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Transmitting...</>
+                <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Transmitting...</>
               ) : (
-                <>Submit Secure Review <Send className="ml-2 h-4 w-4" /></>
+                <>Submit Secure Review <Send className="ml-2 h-5 w-5" /></>
               )}
             </Button>
             <button 
               onClick={() => { setRating(0); setComment(''); }}
-              className="text-[10px] text-center text-muted-foreground hover:text-primary uppercase font-black tracking-widest transition-colors py-2"
+              className="text-[11px] text-center text-muted-foreground hover:text-primary uppercase font-black tracking-widest transition-colors py-2"
             >
               Discard and Collapse
             </button>
           </div>
-        </div>
-      )}
 
-      {isExpanded && (
-        <div className="pt-4 border-t border-slate-50 flex flex-col md:flex-row items-center justify-center gap-3">
-           <div className="flex items-center gap-2">
-             <div className="h-2 w-2 rounded-full bg-secondary animate-pulse" />
-             <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
-               Authenticated Session
+          <div className="pt-6 border-t border-slate-50 flex flex-col md:flex-row items-center justify-center gap-4">
+             <div className="flex items-center gap-2">
+               <div className="h-2 w-2 rounded-full bg-secondary animate-pulse" />
+               <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
+                 Authenticated Session
+               </p>
+             </div>
+             <span className="hidden md:inline text-slate-200">|</span>
+             <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
+               Linked to Verified ID: {userData?.membershipId}
              </p>
-           </div>
-           <span className="hidden md:inline text-slate-200">|</span>
-           <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest italic opacity-60">
-             Linked to Verified ID: {userData?.membershipId}
-           </p>
+          </div>
         </div>
       )}
     </div>
