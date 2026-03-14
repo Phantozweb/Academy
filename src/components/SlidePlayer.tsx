@@ -269,9 +269,9 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       setIsUnlocked(true);
       setIsPlaying(true);
       setShowLogin(false);
-      toast({ title: "Exclusive Access Verified", description: "Strategic Masterclass unlocked." });
+      toast({ title: "Strategic Access Verified", description: "Exclusive Masterclass unlocked." });
     } else {
-      toast({ variant: "destructive", title: "Invalid Intake ID" });
+      toast({ variant: "destructive", title: "Invalid Verification ID" });
     }
   };
 
@@ -339,7 +339,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                   <Key className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Founding Intake</h3>
+                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Strategic Access</h3>
                   <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Exclusive Access</p>
                 </div>
               </div>
@@ -352,10 +352,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                   className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
                 />
                 <Button type="submit" className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]">
-                  Join Founding Class
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => setShowLogin(false)} className="w-full text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                  Back to Dashboard
+                  Enter the Course
                 </Button>
               </form>
             </div>
