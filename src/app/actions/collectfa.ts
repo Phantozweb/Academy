@@ -50,8 +50,8 @@ export async function trackAcademyEvent(data: TrackingData, user: any) {
       color = 0x10b981; 
       break;
     case 'FEEDBACK':
-      embedTitle = '📝 Professional Feedback';
-      color = 0xffa500; // Orange
+      embedTitle = '📝 Professional Review Submitted';
+      color = 0xffa500; // Orange for reviews
       break;
   }
 
@@ -60,15 +60,20 @@ export async function trackAcademyEvent(data: TrackingData, user: any) {
     { name: 'ID', value: `\`${userId}\``, inline: true },
   ];
 
+  if (userEmail !== 'N/A') fields.push({ name: 'Email', value: `\`${userEmail}\``, inline: true });
   if (data.path) fields.push({ name: 'Location', value: `\`${data.path}\``, inline: false });
-  if (data.courseId) fields.push({ name: 'Masterclass', value: data.courseId, inline: true });
+  if (data.courseId) fields.push({ name: 'Masterclass', value: data.courseId, inline: false });
   
   if (data.type === 'FEEDBACK' && data.metadata) {
-    if (data.metadata.rating) fields.push({ name: 'Rating', value: `${data.metadata.rating} / 5 Stars`, inline: true });
-    if (data.metadata.comment) fields.push({ name: 'Commentary', value: data.metadata.comment, inline: false });
+    const stars = '⭐'.repeat(data.metadata.rating);
+    fields.push({ name: 'Clinical Rating', value: `${stars} (${data.metadata.rating} / 5)`, inline: true });
+    if (data.metadata.comment) {
+      fields.push({ name: 'Professional Commentary', value: `> ${data.metadata.comment}`, inline: false });
+    }
   } else {
-    if (data.slideIndex) fields.push({ name: 'Slide', value: `${data.slideIndex}`, inline: true });
-    if (data.duration) fields.push({ name: 'Duration', value: `${(data.duration / 1000).toFixed(1)}s`, inline: true });
+    if (data.slideIndex) fields.push({ name: 'Current Slide', value: `${data.slideIndex}`, inline: true });
+    if (data.duration) fields.push({ name: 'Visit Duration', value: `${(data.duration / 1000).toFixed(1)}s`, inline: true });
+    if (data.moduleId) fields.push({ name: 'Module Unlocked', value: `M${data.moduleId}`, inline: true });
   }
 
   const embed = {
@@ -76,7 +81,7 @@ export async function trackAcademyEvent(data: TrackingData, user: any) {
     color: color,
     fields: fields,
     timestamp: new Date().toISOString(),
-    footer: { text: `Academy Intelligence Engine | ${userEmail}` }
+    footer: { text: `Academy Intelligence Engine | ${userId}` }
   };
 
   try {
