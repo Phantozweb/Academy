@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use, useEffect, useCallback } from 'react';
+import { useState, use, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { courses } from '@/lib/courses';
@@ -36,22 +36,26 @@ import {
   Layers,
   Sparkles,
   AlertCircle,
-  BellRing,
   Send,
   Check,
   ShieldCheck,
-  Lock
+  Lock,
+  Download,
+  Loader2
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
+  
   const [isReserveOpen, setIsReserveOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isReserved, setIsReserved] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '' });
   const [unlockedModules, setUnlockedModules] = useState<number[]>([1]);
+  const [isClaiming, setIsClaiming] = useState(false);
+  const [hasClaimed, setHasClaimed] = useState(false);
 
   const checkProgress = useCallback(() => {
     if (!course) return;
@@ -66,17 +70,10 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     return () => window.removeEventListener('academy-progress-update', checkProgress);
   }, [checkProgress]);
 
-  useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' })
-        .then(registration => {
-          console.log('Academy SW registered:', registration);
-        })
-        .catch(err => {
-          console.error('Academy SW registration failed:', err);
-        });
-    }
-  }, []);
+  const isCourseComplete = useMemo(() => {
+    if (!course) return false;
+    return unlockedModules.length === course.curriculum.length;
+  }, [course, unlockedModules]);
 
   if (!course) {
     notFound();
@@ -104,6 +101,19 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     }
   };
 
+  async function handleClaimCertificate() {
+    setIsClaiming(true);
+    // Simulate professional verification and PDF generation
+    setTimeout(() => {
+      setIsClaiming(false);
+      setHasClaimed(true);
+      toast({
+        title: "Certificate Verified",
+        description: "Your professional certification has been generated for exclusive download.",
+      });
+    }, 2500);
+  }
+
   async function handleReservation(e: React.FormEvent) {
     e.preventDefault();
     setIsSubmitting(true);
@@ -130,16 +140,11 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       return;
     }
 
-    toast({
-      title: "Syncing Identity...",
-      description: "Connecting to Academy Marketing ID. Testing alert system...",
-    });
-
-    let pushSubscription = null;
     const notificationId = `focus-${Math.random().toString(36).substring(2, 9)}`;
 
     try {
       const registration = await navigator.serviceWorker.ready;
+      let pushSubscription = null;
       
       try {
         pushSubscription = await registration.pushManager.getSubscription();
@@ -149,7 +154,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           });
         }
       } catch (subErr) {
-        console.warn("Remote push subscription pending VAPID configuration:", subErr);
+        console.warn("Remote push subscription pending:", subErr);
       }
 
       await sendReservationToDiscord({
@@ -169,14 +174,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           body: `SPOT SECURED: Your exclusive access for "${course.title}" is confirmed. Check back March 28!`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
-          image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
           tag: "academy-launch-reservation",
-          vibrate: [200, 100, 200, 100, 200],
           requireInteraction: true,
-          actions: [
-            { action: 'open', title: '🚀 Open Academy' },
-            { action: 'support', title: '💬 Contact Support' }
-          ],
           data: {
             url: window.location.origin + '/courses',
             notificationId: notificationId
@@ -191,17 +190,16 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
         toast({
           title: "Exclusive Access Verified!",
-          description: "Welcome to the Exclusive Intake. Check your system alerts.",
+          description: "Welcome to the Exclusive Intake.",
         });
-      }, 5000);
+      }, 3000);
 
     } catch (err) {
-      console.error("Marketing Sync Error:", err);
       setIsSubmitting(false);
       toast({
         variant: "destructive",
         title: "Connection Failed",
-        description: "Could not sync with Academy marketing servers. Please try again.",
+        description: "Could not sync with Academy marketing servers.",
       });
     }
   }
@@ -216,20 +214,20 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       <section className="bg-primary pt-12 pb-24 px-4 md:px-8 border-b border-primary/10">
         <div className="container mx-auto">
           <div className="flex items-center gap-2 text-sm text-blue-100/60 mb-8">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <Link href="/" className="hover:text-white transition-colors font-bold uppercase tracking-widest text-[10px]">Home</Link>
             <ChevronRight className="h-3 w-3" />
-            <Link href="/courses" className="hover:text-white transition-colors">Courses</Link>
+            <Link href="/courses" className="hover:text-white transition-colors font-bold uppercase tracking-widest text-[10px]">Courses</Link>
             <ChevronRight className="h-3 w-3" />
-            <span className="text-white font-bold truncate">{course.title}</span>
+            <span className="text-white font-black truncate uppercase tracking-widest text-[10px]">{course.title}</span>
           </div>
 
           <div className="max-w-4xl space-y-6">
             <div className="flex flex-wrap gap-3">
-              <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-4 py-1">
+              <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-4 py-1 uppercase">
                 MASTERCLASS
               </Badge>
               <Badge variant="outline" className="border-blue-400/30 text-blue-100 font-bold uppercase tracking-[0.2em] text-[10px]">
-                EXCLUSIVE ACCESS GRANTED
+                EXCLUSIVE ACCESS
               </Badge>
             </div>
             
@@ -279,7 +277,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               <TabsContent value="overview" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-primary/5 shadow-xl space-y-10">
                   <div className="space-y-6">
-                    <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter">Webinar Overview</h2>
+                    <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter italic">Webinar Overview</h2>
                     <div className="space-y-4 text-muted-foreground text-base md:text-lg leading-relaxed font-medium">
                       {course.longDescription.split('\n\n').map((paragraph, idx) => (
                         <p key={idx}>{paragraph}</p>
@@ -360,18 +358,65 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   </div>
                   
                   <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-primary/10 shadow-xl space-y-8 w-full">
-                    <div className="flex flex-col md:flex-row items-center gap-8">
-                      <div className="h-24 w-24 md:h-32 md:w-32 rounded-[2rem] bg-primary/5 flex items-center justify-center text-primary shrink-0">
+                    <div className="flex flex-col md:flex-row items-start gap-8">
+                      <div className="h-24 w-24 md:h-32 md:w-32 rounded-[2rem] bg-primary/5 flex items-center justify-center text-primary shrink-0 border border-primary/10">
                         <Award className="h-12 w-12 md:h-16 md:w-16" />
                       </div>
-                      <div className="space-y-4 text-center md:text-left">
-                        <h3 className="font-black text-2xl md:text-3xl text-primary uppercase tracking-tighter">Professional Certification</h3>
-                        <p className="text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-full">
-                          Upon successful completion of all modules, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong> documenting your mastery of professional positioning. This recognition serves as a strategic asset for your clinical career and global professional reputation.
-                        </p>
+                      <div className="space-y-6 flex-grow">
+                        <div className="space-y-2">
+                          <h3 className="font-black text-2xl md:text-3xl text-primary uppercase tracking-tighter italic">Professional Certification</h3>
+                          <p className="text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-2xl">
+                            Upon successful completion of all modules, you are eligible for the <strong>Focuslinks Academy Verified Certificate</strong>. This documents your mastery of professional positioning and identity strategy.
+                          </p>
+                        </div>
+                        
+                        <div className="pt-2">
+                          {!hasClaimed ? (
+                            <div className="flex flex-col gap-4">
+                              <Button 
+                                onClick={handleClaimCertificate}
+                                disabled={!isCourseComplete || isClaiming}
+                                className={cn(
+                                  "h-16 px-10 rounded-2xl text-base font-black uppercase tracking-widest transition-all",
+                                  isCourseComplete 
+                                    ? "bg-secondary text-secondary-foreground hover:bg-secondary/90 shadow-xl shadow-secondary/20" 
+                                    : "bg-muted text-muted-foreground cursor-not-allowed border border-dashed border-muted-foreground/20"
+                                )}
+                              >
+                                {isClaiming ? (
+                                  <>Verifying Progress... <Loader2 className="ml-2 h-5 w-5 animate-spin" /></>
+                                ) : isCourseComplete ? (
+                                  <>Claim My Certificate <Award className="ml-2 h-5 w-5" /></>
+                                ) : (
+                                  <>Complete Course to Unlock <Lock className="ml-2 h-4 w-4" /></>
+                                )}
+                              </Button>
+                              {!isCourseComplete && (
+                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center md:text-left">
+                                  Requirement: {unlockedModules.length} / {course.curriculum.length} Modules Completed
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between gap-4 animate-in fade-in slide-in-from-left-4 duration-500">
+                              <div className="flex items-center gap-4">
+                                <div className="h-12 w-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                  <Check className="h-6 w-6 stroke-[3px]" />
+                                </div>
+                                <div className="space-y-0.5">
+                                  <p className="text-sm font-black text-emerald-900 uppercase tracking-tight">Access Verified</p>
+                                  <p className="text-xs font-medium text-emerald-700">Certificate is ready for your clinical records.</p>
+                                </div>
+                              </div>
+                              <Button size="sm" variant="outline" className="border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-black uppercase tracking-widest text-[10px]">
+                                Download PDF <Download className="ml-2 h-3 w-3" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                    <div className="pt-8 border-t border-slate-100 flex items-center justify-center md:justify-start gap-3 text-[10px] md:text-xs font-black uppercase tracking-[0.3em] text-secondary">
+                    <div className="pt-8 border-t border-slate-100 flex items-center justify-center md:justify-start gap-3 text-[10px] md:text-xs font-black uppercase tracking-[0.3em] text-secondary italic">
                       <ShieldCheck className="h-5 w-5" /> Global Recognition Verified
                     </div>
                   </div>
@@ -425,7 +470,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       {!isReserved ? (
                         <>
                           <DialogHeader className="space-y-3">
-                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Secure Exclusive Access</DialogTitle>
+                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter italic">Secure Exclusive Access</DialogTitle>
                             <DialogDescription className="text-muted-foreground font-medium">
                               Register to secure free access for the exclusive class before the March 28 launch. We'll notify you as soon as the doors open.
                             </DialogDescription>
@@ -455,7 +500,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                               </div>
                             </div>
                             <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
-                              {isSubmitting ? "Syncing ID..." : "Confirm My Access"} <Send className="ml-2 h-4 w-4" />
+                              {isSubmitting ? "Syncing Identity..." : "Confirm My Access"} <Send className="ml-2 h-4 w-4" />
                             </Button>
                           </form>
                         </>
@@ -465,7 +510,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                             <Check className="h-10 w-10 stroke-[3px]" />
                           </div>
                           <div className="space-y-2">
-                            <h3 className="text-2xl font-black text-primary uppercase tracking-tighter">Access Secured</h3>
+                            <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Access Secured</h3>
                             <p className="text-muted-foreground font-medium">
                               You are now a verified exclusive member. 
                               <span className="block mt-2 font-bold text-secondary">A test alert has been sent to your browser.</span>

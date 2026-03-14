@@ -11,7 +11,7 @@ export function Footer() {
               <GraduationCap className="h-6 w-6" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-headline font-black text-xl text-black tracking-tighter">Academy</span>
+              <span className="font-headline font-black text-xl text-black tracking-tighter uppercase">Academy</span>
               <span className="text-[10px] font-bold text-muted-foreground lowercase tracking-widest border-t border-muted/20">focuslinks.in</span>
             </div>
           </div>
