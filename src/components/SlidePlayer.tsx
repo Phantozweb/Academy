@@ -419,62 +419,62 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       </div>
 
       {!isUnlocked && (
-        <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-6 text-center">
+        <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-4 text-center overflow-y-auto">
           {!showLogin ? (
-            <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
+            <div className="flex flex-col items-center justify-center space-y-4 md:space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
                 ACADEMY ACCESS
               </span>
               
               <div 
-                className="h-24 w-24 md:h-28 md:w-28 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
+                className="h-20 w-20 md:h-28 md:w-28 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
                 onClick={() => setShowLogin(true)}
               >
-                <Play className="h-10 w-10 md:h-12 md:w-12 fill-current translate-x-1" />
+                <Play className="h-8 w-8 md:h-12 md:w-12 fill-current translate-x-1" />
               </div>
               
-              <p className="text-blue-100/60 text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em] leading-relaxed">
+              <p className="text-blue-100/60 text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em] leading-relaxed px-4">
                 Reclaim your identity. <span className="text-secondary">Build your authority.</span>
               </p>
             </div>
           ) : (
-            <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl w-full max-sm:max-w-xs sm:max-w-sm mx-4 space-y-8 animate-in slide-in-from-bottom-10 duration-500">
-              <div className="text-center space-y-4">
-                <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
-                  <ShieldCheck className="h-7 w-7" />
+            <div className="bg-white p-4 md:p-12 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl w-full max-w-[280px] sm:max-w-sm mx-auto space-y-3 md:space-y-8 animate-in slide-in-from-bottom-10 duration-500">
+              <div className="text-center space-y-2 md:space-y-4">
+                <div className="h-10 w-10 md:h-14 md:w-14 bg-primary rounded-xl md:rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
+                  <ShieldCheck className="h-5 w-5 md:h-7 md:w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic text-center">Identity Verification</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Enter Focuslinks Membership ID</p>
+                  <h3 className="text-lg md:text-2xl font-black text-primary uppercase tracking-tighter italic text-center">Identity Verification</h3>
+                  <p className="text-[8px] md:text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Enter Membership ID</p>
                 </div>
               </div>
-              <form onSubmit={handleUnlock} className="space-y-6">
-                <div className="space-y-4">
+              <form onSubmit={handleUnlock} className="space-y-3 md:space-y-6">
+                <div className="space-y-2 md:space-y-4">
                   <Input 
                     placeholder="IN2025..." 
                     autoFocus
                     disabled={isAuthLoading}
                     value={membershipId} 
                     onChange={(e) => setMembershipId(e.target.value)} 
-                    className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
+                    className="h-10 md:h-14 rounded-xl md:rounded-2xl border-2 border-primary/10 text-center font-black text-sm md:text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
                   />
                   <Button 
                     type="submit" 
                     disabled={isAuthLoading}
-                    className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20"
+                    className="w-full h-10 md:h-14 rounded-xl md:rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest text-[10px] md:text-xs shadow-xl shadow-primary/20"
                   >
-                    {isAuthLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying Profile...</> : "Verify & Enter"}
+                    {isAuthLoading ? <><Loader2 className="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" /> Verifying...</> : "Verify & Enter"}
                   </Button>
                 </div>
-                <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                  Don't have a Membership ID?{' '}
+                <p className="text-center text-[8px] md:text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-2">
+                  No ID?{' '}
                   <a 
                     href="https://focuslinks.in/membership" 
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="text-secondary hover:underline inline-flex items-center gap-1"
                   >
-                    Get it free here <ExternalLink className="h-3 w-3" />
+                    Get it free <ExternalLink className="h-2 w-2 md:h-3 md:w-3" />
                   </a>
                 </p>
               </form>
@@ -484,32 +484,32 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       )}
 
       {showModuleBreak && isUnlocked && (
-        <div className="absolute inset-0 bg-slate-900 z-[55] flex items-center justify-center p-6">
-          <div className="max-w-md w-full text-center space-y-6 animate-in zoom-in duration-500">
-            <div className="space-y-3">
-              <div className="h-16 w-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border-2 border-secondary/30">
-                <CheckCircle2 className="h-8 w-8" />
+        <div className="absolute inset-0 bg-slate-900 z-[55] flex items-center justify-center p-4">
+          <div className="max-w-md w-full text-center space-y-4 md:space-y-6 animate-in zoom-in duration-500">
+            <div className="space-y-2 md:space-y-3">
+              <div className="h-12 w-12 md:h-16 md:w-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border-2 border-secondary/30">
+                <CheckCircle2 className="h-6 w-6 md:h-8 md:w-8" />
               </div>
               <div className="space-y-1">
-                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[9px] px-3 py-0.5 rounded-full uppercase">Module Complete</Badge>
-                <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter leading-tight italic">
+                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[8px] md:text-[9px] px-3 py-0.5 rounded-full uppercase">Module Complete</Badge>
+                <h2 className="text-xl md:text-4xl font-black text-white uppercase tracking-tighter leading-tight italic">
                   Strategic Milestone <br /> <span className="text-secondary">Achieved</span>
                 </h2>
               </div>
             </div>
 
-            <div className="p-6 rounded-[2rem] bg-white/5 border border-white/10 text-left space-y-2">
+            <div className="p-4 md:p-6 rounded-[1.5rem] md:rounded-[2rem] bg-white/5 border border-white/10 text-left space-y-1 md:space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Professional Recognition</span>
+                <span className="text-[8px] md:text-[10px] font-black uppercase tracking-widest text-blue-200/60">Professional Recognition</span>
               </div>
-              <h3 className="text-lg md:text-xl font-black text-white uppercase tracking-tight italic truncate">
+              <h3 className="text-base md:text-xl font-black text-white uppercase tracking-tight italic truncate">
                 {userData?.name || 'Verified Member'}
               </h3>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Ready for {MODULES[currentModule.id]?.title || "Course Finalization"}</p>
+              <p className="text-[8px] md:text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Ready for {MODULES[currentModule.id]?.title || "Course Finalization"}</p>
             </div>
 
-            <Button onClick={handleContinue} className="w-full h-16 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-2xl text-base font-black uppercase tracking-widest shadow-2xl transition-all hover:scale-[1.02]">
-              Next Phase <ArrowRight className="ml-2 h-5 w-5" />
+            <Button onClick={handleContinue} className="w-full h-12 md:h-16 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-xl md:rounded-2xl text-xs md:text-base font-black uppercase tracking-widest shadow-2xl transition-all hover:scale-[1.02]">
+              Next Phase <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
             </Button>
           </div>
         </div>
@@ -523,76 +523,76 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
           )}
         >
           <div className="absolute top-0 left-0 w-full p-4 md:p-8 flex justify-between items-start bg-gradient-to-b from-black/80 to-transparent">
-            <div className="flex flex-col gap-2 text-left">
+            <div className="flex flex-col gap-1 md:gap-2 text-left">
               <div className="flex gap-2">
-                <Badge className="bg-primary text-white font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">Module {currentModule.id}</Badge>
-                <span className="text-[8px] md:text-[10px] text-white/40 font-black uppercase flex items-center gap-1">
+                <Badge className="bg-primary text-white font-black tracking-widest text-[7px] md:text-[10px] px-2 md:px-3 py-0.5 rounded-full uppercase">Module {currentModule.id}</Badge>
+                <span className="text-[7px] md:text-[10px] text-white/40 font-black uppercase flex items-center gap-1">
                   <User className="h-2 w-2" /> {userData?.name}
                 </span>
               </div>
-              <h4 className="text-white font-black uppercase text-[10px] md:text-xs tracking-tighter italic drop-shadow-md">
+              <h4 className="text-white font-black uppercase text-[8px] md:text-xs tracking-tighter italic drop-shadow-md truncate max-w-[200px] md:max-w-none">
                 {currentModule.title}
               </h4>
             </div>
             <Button 
               size="icon" 
               variant="ghost" 
-              className="text-white/60 hover:text-white hover:bg-white/10 h-10 w-10 rounded-full pointer-events-auto" 
+              className="text-white/60 hover:text-white hover:bg-white/10 h-8 w-8 md:h-10 md:w-10 rounded-full pointer-events-auto" 
               onClick={(e) => toggleFullscreen(e)}
             >
-              {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+              {isFullscreen ? <Minimize2 className="h-4 w-4 md:h-5 md:w-5" /> : <Maximize2 className="h-4 w-4 md:h-5 md:w-5" />}
             </Button>
           </div>
 
           <div className="absolute inset-0 flex items-center justify-center">
             <Button 
               size="icon" 
-              className="h-20 w-20 md:h-24 md:w-24 rounded-full bg-primary text-white border-4 border-white shadow-2xl pointer-events-auto hover:scale-105 transition-transform"
+              className="h-14 w-14 md:h-24 md:w-24 rounded-full bg-primary text-white border-4 border-white shadow-2xl pointer-events-auto hover:scale-105 transition-transform"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsPlaying(!isPlaying);
               }}
             >
-              {isPlaying ? <Pause className="h-10 w-10 fill-current" /> : <Play className="h-10 w-10 fill-current ml-1" />}
+              {isPlaying ? <Pause className="h-6 w-6 md:h-10 md:w-10 fill-current" /> : <Play className="h-6 w-6 md:h-10 md:w-10 fill-current ml-1" />}
             </Button>
           </div>
           
-          <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 space-y-4 bg-slate-900 pointer-events-auto">
-            <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden">
+          <div className="absolute bottom-0 left-0 w-full p-2 md:p-8 space-y-2 md:space-y-4 bg-slate-900/90 md:bg-slate-900 pointer-events-auto">
+            <div className="relative w-full h-1 md:h-2 bg-white/20 rounded-full overflow-hidden">
               <div 
                 className="absolute top-0 left-0 h-full bg-secondary transition-all duration-300" 
                 style={{ width: `${progress}%` }} 
               />
             </div>
             
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex flex-row items-center justify-between gap-2 md:gap-4">
               <div className="flex items-center gap-2 md:gap-4">
-                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handlePrev} disabled={currentSlide === 1}>
-                  <ChevronLeft className="h-6 w-6" />
+                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-8 w-8 md:h-12 md:w-12 rounded-lg md:rounded-xl" onClick={handlePrev} disabled={currentSlide === 1}>
+                  <ChevronLeft className="h-4 w-4 md:h-6 md:w-6" />
                 </Button>
                 
                 <div className="flex items-center gap-1">
-                  <Button size="icon" variant="ghost" className="text-white/60 hover:text-white h-10 w-10" onClick={handleSkipBack}>
-                    <RotateCcw className="h-5 w-5" />
+                  <Button size="icon" variant="ghost" className="text-white/60 hover:text-white h-8 w-8" onClick={handleSkipBack}>
+                    <RotateCcw className="h-4 w-4" />
                   </Button>
                 </div>
 
-                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT || (!isSlideFinished && !isPlaying)}>
-                  <ChevronRight className="h-6 w-6" />
+                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-8 w-8 md:h-12 md:w-12 rounded-lg md:rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT || (!isSlideFinished && !isPlaying)}>
+                  <ChevronRight className="h-4 w-4 md:h-6 md:w-6" />
                 </Button>
                 
-                <div className="h-10 w-[1px] bg-white/10 mx-2 hidden md:block" />
+                <div className="h-6 md:h-10 w-[1px] bg-white/10 mx-1 md:mx-2 hidden sm:block" />
                 
-                <Button size="icon" variant="ghost" className="text-white/80 hover:text-white h-10 w-10 md:h-12 md:w-12" onClick={() => setIsMuted(!isMuted)}>
-                  {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                <Button size="icon" variant="ghost" className="text-white/80 hover:text-white h-8 w-8 md:h-12 md:w-12 hidden sm:flex" onClick={() => setIsMuted(!isMuted)}>
+                  {isMuted ? <VolumeX className="h-4 w-4 md:h-5 md:w-5" /> : <Volume2 className="h-4 w-4 md:h-5 md:w-5" />}
                 </Button>
               </div>
               
-              <div className="flex items-center gap-4">
-                <div className="text-white text-[10px] font-black bg-white/10 px-5 py-2 rounded-xl uppercase tracking-[0.2em] italic border border-white/5 flex items-center gap-3">
-                  <Clock className="h-3 w-3 text-secondary" />
-                  <span className="text-secondary">Module Duration</span>
-                  <span className="opacity-40">/</span>
+              <div className="flex items-center">
+                <div className="text-white text-[7px] md:text-[10px] font-black bg-white/10 px-3 md:px-5 py-1.5 md:py-2 rounded-lg md:rounded-xl uppercase tracking-[0.1em] md:tracking-[0.2em] italic border border-white/5 flex items-center gap-1.5 md:gap-3">
+                  <Clock className="h-2 w-2 md:h-3 md:w-3 text-secondary" />
+                  <span className="text-secondary hidden xs:inline">Module Duration</span>
+                  <span className="opacity-40 hidden xs:inline">/</span>
                   <span>{currentModule.totalDuration}</span>
                 </div>
               </div>
