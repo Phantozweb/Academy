@@ -43,25 +43,6 @@ import {
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 
-/**
- * Utility to convert VAPID public key for push subscription.
- * Note: You can generate VAPID keys using 'web-push' library.
- */
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding)
-    .replace(/\-/g, '+')
-    .replace(/_/g, '/');
-
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
-
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
@@ -255,11 +236,13 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
               <TabsContent value="overview" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
                 <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-primary/5 shadow-xl space-y-10">
-                  <div className="space-y-4">
-                    <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter">About This Masterclass</h2>
-                    <p className="text-muted-foreground text-base md:text-lg leading-relaxed font-medium">
-                      {course.longDescription}
-                    </p>
+                  <div className="space-y-6">
+                    <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter">Webinar Overview</h2>
+                    <div className="space-y-4 text-muted-foreground text-base md:text-lg leading-relaxed font-medium">
+                      {course.longDescription.split('\n\n').map((paragraph, idx) => (
+                        <p key={idx}>{paragraph}</p>
+                      ))}
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="p-8 rounded-3xl bg-slate-50 border border-primary/5 space-y-4">
@@ -267,14 +250,14 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                         <Target className="h-6 w-6" />
                       </div>
                       <h3 className="font-black text-primary uppercase text-sm tracking-tight">Strategic Objective</h3>
-                      <p className="text-sm text-muted-foreground">Transform clinical expertise into professional authority.</p>
+                      <p className="text-sm text-muted-foreground">Transform clinical expertise into professional authority and clear identity.</p>
                     </div>
                     <div className="p-8 rounded-3xl bg-slate-50 border border-primary/5 space-y-4">
                       <div className="h-12 w-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
                         <BookOpen className="h-6 w-6" />
                       </div>
-                      <h3 className="font-black text-primary uppercase text-sm tracking-tight">Evidence Based</h3>
-                      <p className="text-sm text-muted-foreground">Built on real-world clinical data and identity research.</p>
+                      <h3 className="font-black text-primary uppercase text-sm tracking-tight">Clinical Evidence</h3>
+                      <p className="text-sm text-muted-foreground">Built on real-world clinical data and professional positioning research.</p>
                     </div>
                   </div>
                 </div>
@@ -304,17 +287,24 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   <div className="md:col-span-2 bg-slate-900 text-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl space-y-8">
                     <div className="space-y-2">
                       <Badge className="bg-secondary text-secondary-foreground font-black text-[10px] tracking-widest uppercase">Verified Outcomes</Badge>
-                      <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter text-white">Strategic <span className="text-secondary italic">Milestones</span></h2>
+                      <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter text-white">Learning <span className="text-secondary italic">Outcomes</span></h2>
+                      <p className="text-blue-100/60 text-xs font-bold uppercase tracking-wider">By the end of this webinar, participants will be able to:</p>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {course.objectives.map((obj, i) => (
-                        <div key={i} className="flex flex-col gap-3 p-6 rounded-3xl bg-white/5 border border-white/10 hover:border-secondary/30 transition-colors group">
-                          <div className="h-10 w-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 transition-transform">
-                            <CheckCircle2 className="h-5 w-5" />
+                    <div className="grid grid-cols-1 gap-4">
+                      {course.objectives.map((obj, i) => {
+                        const [title, description] = obj.split(': ');
+                        return (
+                          <div key={i} className="flex flex-col gap-3 p-6 rounded-3xl bg-white/5 border border-white/10 hover:border-secondary/30 transition-colors group">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 transition-transform">
+                                <CheckCircle2 className="h-5 w-5" />
+                              </div>
+                              <span className="text-sm font-black text-secondary uppercase tracking-tight italic">{title}</span>
+                            </div>
+                            {description && <span className="text-xs font-medium text-slate-300 leading-relaxed">{description}</span>}
                           </div>
-                          <span className="text-sm font-bold text-slate-100 leading-tight">{obj}</span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                   
@@ -325,7 +315,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       </div>
                       <h3 className="font-black text-xl text-primary uppercase tracking-tighter">Professional Certification</h3>
                       <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                        Upon successful completion of all modules and the final assessment, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong>.
+                        Upon successful completion of all modules, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong> documenting your mastery of professional positioning.
                       </p>
                     </div>
                     <div className="pt-6 border-t border-slate-100">

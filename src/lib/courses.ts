@@ -43,17 +43,19 @@ export const courses: Course[] = [
     id: 'course-1',
     title: 'Beyond the Phoropter: Redefining the Role of the Modern Optometrist',
     shortDescription: 'Professional Identity & Visibility for Optometrists. A masterclass on clinical authority and positioning.',
-    longDescription: 'Clinical expertise is only half the battle. This masterclass is designed to bridge the gap between your advanced clinical training and the professional recognition you deserve. Learn to command authority, solve the "invisible profession" problem, and build a career that extends far beyond the exam room.',
+    longDescription: '“Beyond the Phoropter” is a professional development webinar designed specifically for optometrists and optometry students who feel their role is misunderstood, undervalued, or poorly represented in public perception.\n\nDespite years of rigorous training in ocular health, optics, and clinical diagnosis, many optometrists find their expertise reduced to a simplistic stereotype: “the person who prescribes glasses.”\n\nThis webinar explores the deeper reason behind that perception and provides practical strategies to help optometrists reclaim their professional identity, communicate their expertise clearly, and build stronger credibility in both clinical and public environments.\n\nThrough four focused modules, participants will learn how professional visibility, communication, and positioning shape how the profession is perceived — and how to actively influence that perception.',
     category: 'Clinical Care',
     level: 'Advanced',
     duration: '1 Hour',
     instructor: instructors[0],
     image: 'course-optometry',
     objectives: [
-      'Master the "Wedding Conversation" to clearly articulate your professional value.',
-      'Bridge the gap between clinical training and public professional recognition.',
-      'Implement the Authority Triangle: Knowledge, Communication, and Presence.',
-      'Develop a visibility strategy that positions you as the primary eye expert.'
+      'Understand the “Optometrist Identity Gap”: Recognize why public perception of optometry often fails to reflect the true clinical expertise of the profession.',
+      'Articulate the Real Scope of Optometry: Confidently explain the diagnostic, clinical, and medical responsibilities of optometrists beyond refraction and spectacles.',
+      'Improve Professional Communication: Develop clear and compelling ways to describe their role to patients, colleagues, and the public.',
+      'Build Professional Visibility: Learn strategies to position themselves as healthcare professionals rather than technical service providers.',
+      'Strengthen Professional Confidence: Replace passive professional identity with intentional professional positioning.',
+      'Contribute to the Reputation of the Profession: Understand how individual optometrists collectively shape how the profession is perceived.'
     ],
     curriculum: [
       { 
