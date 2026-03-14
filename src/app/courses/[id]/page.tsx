@@ -144,7 +144,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         
         const title = "Focuslinks Academy 🎓";
         const options = {
-          body: `SPOT SECURED: Your exclusive access for "${course.title}" is confirmed. Check back March 28!`,
+          body: `SPOT SECURED: Your exclusive founding access for "${course.title}" is confirmed. Check back March 28!`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
           image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
@@ -168,7 +168,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         }
 
         toast({
-          title: "Access Verified!",
+          title: "Founding Access Verified!",
           description: "Welcome to the Founding Intake. Check your system alerts.",
         });
       }, 5000);
@@ -202,7 +202,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 MASTERCLASS
               </Badge>
               <Badge variant="outline" className="border-blue-400/30 text-blue-100 font-bold uppercase tracking-[0.2em] text-[10px]">
-                Exclusive Access
+                FOUNDING ACCESS GRANTED
               </Badge>
             </div>
             
@@ -222,7 +222,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 <BarChart className="h-4 w-4 text-secondary" /> {course.level} Level
               </div>
               <div className="flex items-center gap-2 text-white/70 text-xs font-black uppercase tracking-widest">
-                <Award className="h-4 w-4 text-secondary" /> Certification
+                <Award className="h-4 w-4 text-secondary" /> Professional Certification
               </div>
             </div>
           </div>

@@ -19,7 +19,8 @@ import {
   CheckCircle2,
   ArrowRight,
   Volume2,
-  VolumeX
+  VolumeX,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -275,7 +276,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       setIsUnlocked(true);
       setIsPlaying(true);
       setShowLogin(false);
-      toast({ title: "Access Granted", description: "Exclusive Masterclass unlocked." });
+      toast({ title: "Founding Access Granted", description: "Exclusive Masterclass unlocked." });
     } else {
       toast({ variant: "destructive", title: "Invalid ID" });
     }
@@ -316,45 +317,53 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         />
       </div>
 
-      {/* Lock / Login Overlay */}
+      {/* Lock / Login Overlay - SOLID UI, NO GLASS */}
       {!isUnlocked && (
-        <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-4">
           {!showLogin ? (
-            <div className="text-center space-y-6 animate-in fade-in zoom-in duration-500">
-              <div className="h-20 w-20 md:h-32 md:w-32 bg-primary rounded-full flex items-center justify-center mx-auto shadow-[0_0_80px_rgba(39,110,202,0.4)] border-4 border-white/10 group-hover:scale-105 transition-transform cursor-pointer" onClick={() => setShowLogin(true)}>
-                <Play className="h-8 w-8 md:h-14 md:w-14 fill-white text-white translate-x-1" />
+            <div className="text-center space-y-8 animate-in fade-in zoom-in duration-500">
+              <div 
+                className="h-24 w-24 md:h-32 md:w-32 bg-primary text-white rounded-full flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(39,110,202,0.6)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
+                onClick={() => setShowLogin(true)}
+              >
+                <Play className="h-10 w-10 md:h-14 md:w-14 fill-current translate-x-1" />
               </div>
-              <div className="space-y-2">
-                <Badge variant="outline" className="text-secondary border-secondary/30 uppercase tracking-[0.2em] text-[10px] font-black">Exclusive Access</Badge>
-                <h2 className="text-xl md:text-3xl font-black text-white uppercase tracking-tighter leading-tight italic">
-                  Founding Class <br /> <span className="text-secondary">Webinar Portal</span>
+              <div className="space-y-4">
+                <Badge className="bg-secondary text-secondary-foreground uppercase tracking-[0.2em] text-[10px] md:text-xs font-black px-4 py-1">
+                  FOUNDING ACCESS
+                </Badge>
+                <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter leading-tight italic">
+                  Academy <span className="text-secondary">Exclusive Masterclass</span>
                 </h2>
+                <p className="text-blue-100/60 text-xs md:text-sm font-bold uppercase tracking-widest max-w-md mx-auto">
+                  Secure your founding class credentials to begin the professional identity webinar.
+                </p>
               </div>
             </div>
           ) : (
             <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl w-full max-w-sm mx-4 space-y-8 animate-in slide-in-from-bottom-10 duration-500">
               <div className="text-center space-y-4">
-                <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto shadow-inner">
+                <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
                   <Key className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Identity Verified</h3>
-                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Enter Academy Access ID</p>
+                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Identity Verification</h3>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Enter Your Founding Access ID</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-4">
                 <Input 
-                  placeholder="Academy ID" 
+                  placeholder="Access ID" 
                   autoFocus
                   value={membershipId} 
                   onChange={(e) => setMembershipId(e.target.value)} 
-                  className="h-14 rounded-2xl border-primary/10 text-center font-black text-lg bg-slate-50 focus:bg-white transition-colors" 
+                  className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
                 />
                 <Button type="submit" className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]">
-                  Access Masterclass
+                  Verify Founding Access
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setShowLogin(false)} className="w-full text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                  Back to Dashboard
+                  Back to Portal
                 </Button>
               </form>
             </div>
@@ -364,14 +373,14 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
 
       {/* Module Complete Break */}
       {showModuleBreak && isUnlocked && (
-        <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-[55] flex items-center justify-center p-6">
+        <div className="absolute inset-0 bg-slate-900/98 z-[55] flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center space-y-6 animate-in zoom-in duration-500">
             <div className="space-y-3">
               <div className="h-16 w-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto text-secondary border-2 border-secondary/30">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
               <div className="space-y-1">
-                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[9px] px-3 py-0.5 rounded-full uppercase">Level Complete</Badge>
+                <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[9px] px-3 py-0.5 rounded-full uppercase">Module Complete</Badge>
                 <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter leading-tight italic">
                   Strategic Milestone <br /> <span className="text-secondary">Achieved</span>
                 </h2>
@@ -394,7 +403,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         </div>
       )}
 
-      {/* Interactive Controls Overlay */}
+      {/* Interactive Controls Overlay - SOLID ELEMENTS */}
       {isUnlocked && !showModuleBreak && (
         <div 
           className={cn(
@@ -402,12 +411,12 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
           )}
         >
-          {/* Subtle Top Info Bar */}
-          <div className="absolute top-0 left-0 w-full p-4 md:p-8 flex justify-between items-start bg-gradient-to-b from-black/60 to-transparent">
+          {/* Top Info Bar */}
+          <div className="absolute top-0 left-0 w-full p-4 md:p-8 flex justify-between items-start bg-gradient-to-b from-black/80 to-transparent">
             <div className="flex flex-col gap-2">
               <div className="flex gap-2">
                 <Badge className="bg-primary text-white font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">Module {currentModule.id}</Badge>
-                <Badge variant="outline" className="border-white/20 text-white/60 font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full">FOUNDING CLASS ACCESS</Badge>
+                <Badge className="bg-white/10 text-secondary border border-secondary/30 font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">FOUNDING ACCESS</Badge>
               </div>
               <h4 className="text-white font-black uppercase text-[10px] md:text-xs tracking-tighter italic drop-shadow-md">
                 {currentModule.title}
@@ -418,35 +427,33 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             </Button>
           </div>
 
-          {/* Central Play/Pause Toggle Feedback */}
+          {/* Central Play/Pause Toggle Feedback - SOLID */}
           <div className="absolute inset-0 flex items-center justify-center">
             <Button 
               size="icon" 
-              variant="ghost" 
-              className="h-24 w-24 rounded-full bg-white/5 hover:bg-white/10 border-2 border-white/20 text-white backdrop-blur-sm pointer-events-auto"
+              className="h-24 w-24 rounded-full bg-primary text-white border-4 border-white shadow-2xl pointer-events-auto hover:scale-105 transition-transform"
               onClick={() => setIsPlaying(!isPlaying)}
             >
               {isPlaying ? <Pause className="h-10 w-10 fill-current" /> : <Play className="h-10 w-10 fill-current ml-1" />}
             </Button>
           </div>
           
-          {/* Main Control Strip */}
-          <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 space-y-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-auto">
+          {/* Control Strip - SOLID DARK */}
+          <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 space-y-4 bg-slate-900 pointer-events-auto">
             {/* Progress Scrubber */}
-            <div className="relative w-full h-1.5 md:h-2 bg-white/20 rounded-full overflow-hidden cursor-pointer group/progress">
+            <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden cursor-pointer">
               <div 
                 className="absolute top-0 left-0 h-full bg-secondary transition-all duration-300" 
                 style={{ width: `${progress}%` }} 
               />
-              <div className="absolute top-0 left-0 w-full h-full hover:bg-white/10 transition-colors" />
             </div>
             
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 md:gap-4">
-                <Button size="icon" variant="ghost" className="text-white/80 hover:text-white bg-white/5 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handlePrev} disabled={currentSlide === 1}>
+                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handlePrev} disabled={currentSlide === 1}>
                   <ChevronLeft className="h-6 w-6" />
                 </Button>
-                <Button size="icon" variant="ghost" className="text-white/80 hover:text-white bg-white/5 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT}>
+                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT}>
                   <ChevronRight className="h-6 w-6" />
                 </Button>
                 
