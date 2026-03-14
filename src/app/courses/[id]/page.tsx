@@ -43,7 +43,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const certRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Prevent hydration mismatch by setting dynamic values on mount
+    // Prevent hydration mismatch by generating dynamic values after mount
     setCertMeta({
       id: `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`,
       date: new Date().toLocaleDateString('en-US', {
@@ -439,7 +439,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
       <section className="container mx-auto px-4 md:px-8 -mt-12 pb-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 space-y-8 w-full min-w-0">
+          <div className="lg:col-span-12 space-y-8 w-full min-w-0">
             <div className="w-full shadow-2xl rounded-[2.5rem] overflow-hidden bg-black border-4 border-white">
               <SlidePlayer courseId={course.id} />
             </div>
@@ -574,16 +574,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                   <>Complete All Modules to Unlock <Lock className="ml-2 h-4 w-4" /></>
                                 )}
                               </Button>
-                              {!userData && (
-                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center md:text-left">
-                                  Requirement: Professional Identity Verification Required
-                                </p>
-                              )}
-                              {isVerified && !isCourseComplete && (
-                                <p className="text-[10px] font-black text-secondary uppercase tracking-widest text-center md:text-left flex items-center gap-1">
-                                  <BadgeCheck className="h-3 w-3" /> Status: Progress Recorded
-                                </p>
-                              )}
                             </div>
                           ) : (
                             <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between gap-4 animate-in fade-in slide-in-from-left-4 duration-500">
@@ -616,10 +606,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 </div>
               </TabsContent>
             </Tabs>
-          </div>
-
-          <div className="lg:col-span-4 space-y-6 w-full">
-            {/* Sidebar content removed as requested */}
           </div>
         </div>
       </section>
