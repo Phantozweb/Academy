@@ -6,7 +6,6 @@ import { notFound } from 'next/navigation';
 import { courses } from '@/lib/courses';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { SlidePlayer } from '@/components/SlidePlayer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
@@ -16,7 +15,6 @@ import {
   BarChart, 
   ChevronRight, 
   CheckCircle2, 
-  FileText,
   Award,
   Target,
   BookOpen,
@@ -27,10 +25,8 @@ import {
   Download,
   Loader2,
   BadgeCheck,
-  Lock,
-  AlertCircle
+  Lock
 } from 'lucide-react';
-import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
 import html2canvas from 'html2canvas';
 
@@ -39,10 +35,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const course = courses.find(c => c.id === id);
   const { isVerified, userData } = useAcademyAuth();
   
-  const [isReserveOpen, setIsReserveOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isReserved, setIsReserved] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '' });
   const [unlockedModules, setUnlockedModules] = useState<number[]>([1]);
   const [isCourseComplete, setIsCourseComplete] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
@@ -51,6 +43,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const certRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Prevent hydration mismatch by setting dynamic values on mount
     setCertMeta({
       id: `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`,
       date: new Date().toLocaleDateString('en-US', {
@@ -626,43 +619,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           </div>
 
           <div className="lg:col-span-4 space-y-6 w-full">
-            <div className="sticky top-24 space-y-6">
-              <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
-                <CardHeader className="bg-primary text-white p-10 text-center space-y-4">
-                  <div className="text-5xl font-black text-secondary uppercase italic">Free</div>
-                  <div className="pt-6 border-t border-white/10">
-                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Academic Access</p>
-                    <div className="text-white text-xs font-black uppercase tracking-widest py-2 bg-white/5 rounded-xl border border-white/10">
-                      Standard Availability
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-10 space-y-8">
-                  <div className="bg-slate-50 border border-slate-100 p-4 rounded-2xl flex items-start gap-3">
-                    <AlertCircle className="h-5 w-5 text-primary/40 shrink-0" />
-                    <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight">
-                      This Academy module is currently available for professional review. 
-                      <span className="block mt-1 font-black underline italic">Full clinical access enabled.</span>
-                    </p>
-                  </div>
-
-                  <div className="space-y-5">
-                    {[
-                      { icon: <Award className="h-4 w-4" />, label: "Certification", val: "Professional" },
-                      { icon: <FileText className="h-4 w-4" />, label: "Resource Kit", val: "Included" },
-                      { icon: <ShieldCheck className="h-4 w-4" />, label: "Validation", val: "Verified" }
-                    ].map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground flex items-center gap-3 font-bold">
-                          <span className="text-secondary">{item.icon}</span> {item.label}
-                        </span>
-                        <span className="font-black text-primary uppercase text-[10px] tracking-widest">{item.val}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            {/* Sidebar content removed as requested */}
           </div>
         </div>
       </section>
