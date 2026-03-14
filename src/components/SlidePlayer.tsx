@@ -269,7 +269,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       setIsUnlocked(true);
       setIsPlaying(true);
       setShowLogin(false);
-      toast({ title: "Strategic Access Verified", description: "Exclusive Masterclass unlocked." });
+      toast({ title: "Course Access Verified", description: "Exclusive Masterclass unlocked." });
     } else {
       toast({ variant: "destructive", title: "Invalid Verification ID" });
     }
@@ -312,22 +312,22 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       {!isUnlocked && (
         <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-6 space-y-6">
           {!showLogin ? (
-            <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full text-center">
-              <div>
-                <p className="text-[10px] md:text-sm font-black uppercase tracking-[0.4em] text-secondary">
+            <div className="flex flex-col items-center justify-center space-y-10 animate-in fade-in zoom-in duration-700 max-w-lg w-full text-center">
+              <div className="space-y-1">
+                <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
                   EXCLUSIVE ACCESS
                 </p>
               </div>
               
               <div 
-                className="h-24 w-24 md:h-32 md:w-32 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
+                className="h-24 w-24 md:h-28 md:w-28 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
                 onClick={() => setShowLogin(true)}
               >
-                <Play className="h-10 w-10 md:h-14 md:w-14 fill-current translate-x-1" />
+                <Play className="h-10 w-10 md:h-12 md:w-12 fill-current translate-x-1" />
               </div>
               
-              <div>
-                <p className="text-blue-100/60 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] leading-relaxed max-w-[280px]">
+              <div className="max-w-xs mx-auto">
+                <p className="text-blue-100/60 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">
                   Reclaim your identity. <span className="text-secondary">Build your authority.</span>
                 </p>
               </div>
@@ -339,8 +339,8 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                   <Key className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Strategic Access</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Exclusive Access</p>
+                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Course Access</h3>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Exclusive Entry</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-4">
@@ -377,7 +377,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
 
             <div className="p-6 rounded-[2rem] bg-white/5 border border-white/10 text-left space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Phase {currentModule.id + 1} Strategy</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Next Phase Strategy</span>
               </div>
               <h3 className="text-lg md:text-xl font-black text-white uppercase tracking-tight italic truncate">
                 {MODULES[currentModule.id]?.title || "Course Certification"}
@@ -416,7 +416,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
           <div className="absolute inset-0 flex items-center justify-center">
             <Button 
               size="icon" 
-              className="h-24 w-24 rounded-full bg-primary text-white border-4 border-white shadow-2xl pointer-events-auto hover:scale-105 transition-transform"
+              className="h-20 w-20 md:h-24 md:w-24 rounded-full bg-primary text-white border-4 border-white shadow-2xl pointer-events-auto hover:scale-105 transition-transform"
               onClick={() => setIsPlaying(!isPlaying)}
             >
               {isPlaying ? <Pause className="h-10 w-10 fill-current" /> : <Play className="h-10 w-10 fill-current ml-1" />}
