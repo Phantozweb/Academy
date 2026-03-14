@@ -1,7 +1,7 @@
 import { CourseDirectory } from '@/components/CourseDirectory';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Users, Award, ShieldCheck, GraduationCap, Sparkles, Target, TrendingUp } from 'lucide-react';
+import { ArrowRight, Award, ShieldCheck, GraduationCap, Sparkles, Target, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Home() {
@@ -67,10 +67,6 @@ export default function Home() {
             </div>
 
             <div className="pt-12 flex flex-wrap gap-8 opacity-60">
-              <div className="flex items-center gap-3">
-                <Users className="h-5 w-5 text-secondary" />
-                <span className="text-xs font-black uppercase tracking-widest">450+ Enrolled</span>
-              </div>
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 text-secondary" />
                 <span className="text-xs font-black uppercase tracking-widest">Verified Modules</span>

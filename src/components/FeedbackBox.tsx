@@ -95,7 +95,7 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
           </p>
         </div>
         
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-4">
           {[1, 2, 3, 4, 5].map((star) => {
             const isSelected = rating >= star;
             const isHovered = hover >= star;

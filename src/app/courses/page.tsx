@@ -1,6 +1,5 @@
 import { CourseDirectory } from '@/components/CourseDirectory';
-import { BookOpen, GraduationCap, Laptop, Briefcase, Sparkles, TrendingUp, ShieldCheck, Search } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { BookOpen, GraduationCap, Laptop, Briefcase, Sparkles, TrendingUp, ShieldCheck } from 'lucide-react';
 
 export default function CoursesPage() {
   return (
@@ -52,17 +51,6 @@ export default function CoursesPage() {
             <p className="text-muted-foreground font-medium max-w-xl">
                Join our exclusive class and access evidence-based modules designed specifically for the professional growth of optometrists.
             </p>
-          </div>
-          
-          <div className="bg-secondary/5 px-6 py-3 rounded-full border border-secondary/10 flex items-center gap-3 w-fit">
-             <div className="flex -space-x-2">
-                {[1, 2, 3].map((i) => (
-                   <div key={i} className="h-6 w-6 rounded-full bg-primary/20 border-2 border-white flex items-center justify-center text-[8px] font-black text-primary">
-                      {i}
-                   </div>
-                ))}
-             </div>
-             <span className="text-[10px] font-black uppercase tracking-widest text-primary">450+ Enrolled Optometrists</span>
           </div>
         </div>
 
