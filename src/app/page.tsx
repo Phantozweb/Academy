@@ -50,7 +50,7 @@ export default function Home() {
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              Join an exclusive circle of eye care leaders. Gain immediate access to the masterclass that transforms <span className="text-secondary">professional visibility</span> into recognized clinical authority.
+              Join an exclusive circle of eye care leaders. Gain immediate access to the masterclass that transforms <span className="text-secondary">professional visibility</span> into recognized clinical authority for modern optometrists.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
@@ -99,7 +99,7 @@ export default function Home() {
                 Beyond the Phoropter: <br /> Redefining the Modern Optometrist
               </h2>
               <p className="text-blue-100/70 text-base md:text-lg max-w-2xl font-medium leading-relaxed">
-                Our career-defining module specifically curated for eye care leaders ready to reclaim their professional identity and establish clinical authority.
+                The premier professional identity masterclass for optometrists. Reclaim your clinical authority and master the long game of professional visibility.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Link href="/courses/beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist">
@@ -133,7 +133,7 @@ export default function Home() {
                 <h2 className="text-3xl md:text-5xl font-black text-primary uppercase tracking-tighter">Active Modules</h2>
               </div>
               <p className="text-muted-foreground text-lg md:text-xl font-medium">
-                High-impact clinical learning. Explore specialized modules designed for professional visibility and authority.
+                High-impact clinical learning. Explore specialized modules designed for the professional visibility and authority of optometrists.
               </p>
             </div>
           </div>
@@ -168,7 +168,7 @@ export default function Home() {
                   Learning that <br /> <span className="text-secondary italic">Develops Authority</span>
                 </h2>
                 <p className="text-lg md:text-xl text-muted-foreground leading-relaxed font-medium">
-                  Focuslinks Academy bridges the gap between clinical training and the professional recognition you deserve as a modern healthcare leader.
+                  Focuslinks Academy bridges the gap between clinical training and the professional recognition optometrists deserve as modern healthcare leaders.
                 </p>
               </div>
 
@@ -178,14 +178,14 @@ export default function Home() {
                     <Target className="h-7 w-7" />
                   </div>
                   <h4 className="font-black text-xl text-primary uppercase tracking-tighter italic">Targeted Growth</h4>
-                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Specifically curated modules to enhance clinical diagnostics and professional positioning.</p>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Specifically curated modules to enhance the clinical diagnostics and professional positioning of optometrists.</p>
                 </div>
                 <div className="space-y-4">
                   <div className="h-14 w-14 rounded-2xl bg-secondary/5 flex items-center justify-center text-secondary shadow-inner">
                     <TrendingUp className="h-7 w-7" />
                   </div>
                   <h4 className="font-black text-xl text-primary uppercase tracking-tighter italic">Career Advancement</h4>
-                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Transforming evidence-based learning into recognized clinical authority.</p>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">Transforming evidence-based learning into recognized clinical authority for the optometry profession.</p>
                 </div>
               </div>
 
@@ -196,7 +196,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-base font-black text-primary uppercase tracking-tighter">Live & Operational</p>
-                    <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Join our Strategic Network of Professionals</p>
+                    <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Join our Strategic Network of Optometrists</p>
                   </div>
                 </div>
               </div>
@@ -215,7 +215,7 @@ export default function Home() {
               Invest in your <br /> <span className="text-secondary italic">Career Development</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our exclusive intake and lead the future of clinical excellence with Focuslinks Academy.
+              Enroll in our exclusive intake and lead the future of clinical excellence for optometrists with Focuslinks Academy.
             </p>
           </div>
           <div className="flex justify-center gap-6">

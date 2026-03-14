@@ -5,11 +5,11 @@ import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Focuslinks Academy | Professional Identity & Visibility Masterclass',
+    default: 'Focuslinks Academy | Professional Identity & Visibility Masterclass for Optometrists',
     template: '%s | Focuslinks Academy'
   },
-  description: 'Advance your clinical career with Focuslinks Academy. Professional masterclasses for optometrists on identity, authority, and professional visibility. Master the Long Game.',
-  keywords: ['optometry masterclass', 'professional identity', 'eye care career', 'clinical authority', 'optometrist visibility', 'Beyond the Phoropter', 'optometry leadership'],
+  description: 'Advance your clinical career with Focuslinks Academy. The premier masterclass for optometrists on identity, authority, and professional visibility. Master the Long Game beyond the phoropter.',
+  keywords: ['optometrist masterclass', 'professional identity for optometrists', 'eye care career', 'clinical authority', 'optometrist visibility', 'Beyond the Phoropter', 'optometry leadership', 'optometrist identity'],
   authors: [{ name: 'Focuslinks Academy' }],
   creator: 'Focuslinks Academy',
   publisher: 'Focuslinks Academy',
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Focuslinks Academy | Master the Long Game',
-    description: 'Advance your clinical career with professional masterclasses on identity and authority.',
+    description: 'Advance your clinical career with professional masterclasses on identity and authority for optometrists.',
     images: ['https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png'],
   },
   robots: {
@@ -60,7 +60,7 @@ export default function RootLayout({
     "name": "Focuslinks Academy",
     "url": "https://focuslinks.in",
     "logo": "https://picsum.photos/seed/focus-logo/256/256",
-    "description": "The premier clinical learning environment for eye care professionals. Empowering excellence through evidence-based education.",
+    "description": "The premier clinical learning environment for optometrists and eye care professionals. Empowering excellence through evidence-based education.",
     "sameAs": [
       "https://twitter.com/focuslinks",
       "https://linkedin.com/company/focuslinks"

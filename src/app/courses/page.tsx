@@ -23,7 +23,7 @@ export default function CoursesPage() {
             </h1>
             
             <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed font-medium">
-              Advance your clinical career with <span className="text-secondary">Exclusive Access</span> to specialized modules designed for eye care leaders.
+              Advance your clinical career with <span className="text-secondary">Exclusive Access</span> to specialized modules designed for optometrists and eye care leaders.
             </p>
             
             <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-4">
@@ -50,7 +50,7 @@ export default function CoursesPage() {
                <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter">Available Modules</h2>
             </div>
             <p className="text-muted-foreground font-medium max-w-xl">
-               Join our exclusive class and access evidence-based modules designed specifically for clinical leadership.
+               Join our exclusive class and access evidence-based modules designed specifically for the professional growth of optometrists.
             </p>
           </div>
           
@@ -62,11 +62,11 @@ export default function CoursesPage() {
                    </div>
                 ))}
              </div>
-             <span className="text-[10px] font-black uppercase tracking-widest text-primary">450+ Enrolled Professionals</span>
+             <span className="text-[10px] font-black uppercase tracking-widest text-primary">450+ Enrolled Optometrists</span>
           </div>
         </div>
 
-        {/* Quick Filter Categories - Repositioned and Full Width Grid */}
+        {/* Quick Filter Categories */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
           <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-primary/5 flex items-center gap-4 group hover:border-primary/20 transition-all cursor-pointer w-full">
             <div className="bg-primary/5 p-4 rounded-2xl text-primary group-hover:scale-110 transition-transform shrink-0">
