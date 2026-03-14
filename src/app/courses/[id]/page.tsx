@@ -427,12 +427,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                 />
                               </div>
                             </div>
-                            <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 flex items-start gap-3">
-                              <BellRing className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                              <p className="text-[10px] font-bold text-primary uppercase leading-relaxed tracking-tight">
-                                This grants us permission to send you a browser alert on launch day.
-                              </p>
-                            </div>
                             <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
                               {isSubmitting ? "Syncing ID..." : "Confirm My Access"} <Send className="ml-2 h-4 w-4" />
                             </Button>
