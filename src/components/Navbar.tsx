@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink } from 'lucide-react';
+import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -36,25 +36,30 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isVerifyOpen, setIsVerifyOpen] = useState(false);
   const [tempId, setTempId] = useState('');
-  const { isVerified, verify, logout, academyId } = useAcademyAuth();
+  const { isVerified, verify, logout, userData, academyId, isLoading } = useAcademyAuth();
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (verify(tempId)) {
+    const success = await verify(tempId);
+    if (success) {
       setIsVerifyOpen(false);
       setTempId('');
       toast({
         title: "Access Verified",
-        description: "Welcome to Focuslinks Academy, Professional.",
+        description: `Welcome back, ${userData?.name || 'Professional'}.`,
       });
     } else {
       toast({
         variant: "destructive",
-        title: "Invalid ID",
-        description: "Please enter a valid Focuslinks ID starting with 'IN'.",
+        title: "Verification Failed",
+        description: "Please enter a valid Focuslinks ID and try again.",
       });
     }
   };
+
+  const joinDate = userData?.timestamp 
+    ? new Date(userData.timestamp).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : 'Unknown';
 
   return (
     <nav className="w-full border-b bg-white px-4 md:px-8 z-50 sticky top-0">
@@ -87,9 +92,14 @@ export function Navbar() {
 
           {isVerified ? (
             <div className="flex items-center gap-4 pl-4 border-l">
-              <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100 text-emerald-700">
-                <ShieldCheck className="h-4 w-4" />
-                <span className="text-[10px] font-black tracking-widest uppercase">Verified: {academyId}</span>
+              <div className="flex flex-col items-end">
+                <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 rounded-lg border border-emerald-100 text-emerald-700">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span className="text-[9px] font-black tracking-widest uppercase">Verified: {academyId}</span>
+                </div>
+                <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                  Member since {joinDate}
+                </span>
               </div>
               <Button variant="ghost" size="icon" onClick={logout} className="text-muted-foreground hover:text-destructive">
                 <LogOut className="h-4 w-4" />
@@ -98,7 +108,7 @@ export function Navbar() {
           ) : (
             <Dialog open={isVerifyOpen} onOpenChange={setIsVerifyOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white px-6 rounded-xl text-xs font-black uppercase tracking-widest">
+                <Button className="bg-primary hover:bg-primary/90 text-white px-6 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-primary/10">
                   Verify Access
                 </Button>
               </DialogTrigger>
@@ -106,7 +116,7 @@ export function Navbar() {
                 <DialogHeader className="space-y-4">
                   <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter italic">Professional Verification</DialogTitle>
                   <DialogDescription className="text-muted-foreground font-medium">
-                    Enter your Focuslinks ID to unlock exclusive masterclass modules and certification.
+                    Enter your Focuslinks ID to sync your professional profile and unlock Academy modules.
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleVerify} className="space-y-6 py-4">
@@ -116,12 +126,21 @@ export function Navbar() {
                       placeholder="IN2025..." 
                       value={tempId}
                       onChange={(e) => setTempId(e.target.value)}
-                      className="h-14 rounded-2xl border-2 border-primary/10 bg-slate-50 font-black text-center"
+                      disabled={isLoading}
+                      className="h-14 rounded-2xl border-2 border-primary/10 bg-slate-50 font-black text-center text-lg focus:border-primary transition-all"
                     />
                   </div>
                   <div className="space-y-4">
-                    <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
-                      Unlock Academy <Key className="ml-2 h-4 w-4" />
+                    <Button 
+                      type="submit" 
+                      disabled={isLoading}
+                      className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20"
+                    >
+                      {isLoading ? (
+                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying Profile...</>
+                      ) : (
+                        <>Unlock Academy <Key className="ml-2 h-4 w-4" /></>
+                      )}
                     </Button>
                     <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                       Don't have a Membership ID?{' '}
@@ -164,6 +183,12 @@ export function Navbar() {
                 </SheetTitle>
               </SheetHeader>
               <div className="flex flex-col space-y-4">
+                {isVerified && userData && (
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-primary/5 space-y-2 mb-4">
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">{userData.name}</p>
+                    <p className="text-[9px] font-medium text-muted-foreground truncate">{userData.email}</p>
+                  </div>
+                )}
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
@@ -193,6 +218,11 @@ export function Navbar() {
                       Get Membership ID
                     </a>
                   </div>
+                )}
+                {isVerified && (
+                  <Button onClick={logout} variant="outline" className="w-full h-14 rounded-xl font-black uppercase tracking-widest border-red-100 text-red-600">
+                    Sign Out <LogOut className="ml-2 h-4 w-4" />
+                  </Button>
                 )}
               </div>
             </SheetContent>

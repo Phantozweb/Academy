@@ -20,7 +20,9 @@ import {
   VolumeX,
   RotateCcw,
   RotateCw,
-  ExternalLink
+  ExternalLink,
+  User,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -92,7 +94,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const [showModuleBreak, setShowModuleBreak] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   
-  const { isVerified, verify } = useAcademyAuth();
+  const { isVerified, verify, isLoading: isAuthLoading, userData } = useAcademyAuth();
   const isUnlocked = isVerified;
 
   const playerRef = useRef<HTMLDivElement>(null);
@@ -286,17 +288,18 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     setProgress(0);
   };
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (verify(membershipId)) {
+    const success = await verify(membershipId);
+    if (success) {
       if (audioRef.current) {
         audioRef.current.load();
       }
       setIsPlaying(true);
       setShowLogin(false);
-      toast({ title: "Course Access Verified", description: "Exclusive Masterclass unlocked." });
+      toast({ title: "Access Verified", description: `Exclusive Masterclass unlocked.` });
     } else {
-      toast({ variant: "destructive", title: "Invalid Verification ID" });
+      toast({ variant: "destructive", title: "Invalid Membership ID", description: "Profile could not be verified." });
     }
   };
 
@@ -364,11 +367,11 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
             <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl w-full max-sm:max-w-xs sm:max-w-sm mx-4 space-y-8 animate-in slide-in-from-bottom-10 duration-500">
               <div className="text-center space-y-4">
                 <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
-                  <Key className="h-7 w-7" />
+                  <ShieldCheck className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic text-center">Course Access</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Verify Exclusive Entry</p>
+                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic text-center">Identity Verification</h3>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Enter Focuslinks Membership ID</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-6">
@@ -376,12 +379,17 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                   <Input 
                     placeholder="IN2025..." 
                     autoFocus
+                    disabled={isAuthLoading}
                     value={membershipId} 
                     onChange={(e) => setMembershipId(e.target.value)} 
                     className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
                   />
-                  <Button type="submit" className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]">
-                    Enter the Course
+                  <Button 
+                    type="submit" 
+                    disabled={isAuthLoading}
+                    className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]"
+                  >
+                    {isAuthLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying Profile...</> : "Verify & Enter"}
                   </Button>
                 </div>
                 <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
@@ -418,11 +426,12 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
 
             <div className="p-6 rounded-[2rem] bg-white/5 border border-white/10 text-left space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Next Phase Strategy</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60">Professional Recognition</span>
               </div>
               <h3 className="text-lg md:text-xl font-black text-white uppercase tracking-tight italic truncate">
-                {MODULES[currentModule.id]?.title || "Course Certification"}
+                {userData?.name || 'Verified Member'}
               </h3>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">Ready for {MODULES[currentModule.id]?.title || "Course Finalization"}</p>
             </div>
 
             <Button onClick={handleContinue} className="w-full h-16 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-2xl text-base font-black uppercase tracking-widest shadow-2xl transition-all hover:scale-[1.02]">
@@ -443,6 +452,9 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
             <div className="flex flex-col gap-2 text-left">
               <div className="flex gap-2">
                 <Badge className="bg-primary text-white font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">Module {currentModule.id}</Badge>
+                <span className="text-[8px] md:text-[10px] text-white/40 font-black uppercase flex items-center gap-1">
+                  <User className="h-2 w-2" /> {userData?.name}
+                </span>
               </div>
               <h4 className="text-white font-black uppercase text-[10px] md:text-xs tracking-tighter italic drop-shadow-md">
                 {currentModule.title}
