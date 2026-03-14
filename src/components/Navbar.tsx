@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Search, Menu } from 'lucide-react';
+import { GraduationCap, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -55,22 +55,11 @@ export function Navbar() {
           ))}
         </div>
 
-        {/* Right side Actions */}
-        <div className="flex items-center gap-2 md:gap-4">
-          <Button variant="ghost" size="icon" className="hidden sm:flex text-muted-foreground hover:text-primary transition-colors">
-            <Search className="h-5 w-5" />
-          </Button>
-          
-          <div className="hidden md:flex items-center gap-3">
-            <Button variant="outline" size="sm" className="border-primary/20 text-primary hover:bg-primary hover:text-white rounded-full px-6 font-bold transition-all">
-              Student Login
-            </Button>
-          </div>
-
-          {/* Mobile Menu Trigger */}
+        {/* Mobile Menu Trigger */}
+        <div className="md:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden text-primary">
+              <Button variant="ghost" size="icon" className="text-primary">
                 <Menu className="h-7 w-7" />
                 <span className="sr-only">Toggle menu</span>
               </Button>
@@ -105,11 +94,6 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                <div className="pt-8 mt-4 border-t space-y-4">
-                  <Button variant="outline" className="w-full justify-center border-primary text-primary rounded-full h-12 font-bold uppercase tracking-wider">
-                    Student Login
-                  </Button>
-                </div>
               </div>
             </SheetContent>
           </Sheet>
