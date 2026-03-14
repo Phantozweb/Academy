@@ -102,6 +102,15 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
 
+  // Handle native fullscreen changes
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
   // Load saved progress on mount
   useEffect(() => {
     const savedSlide = localStorage.getItem(`academy-slide-progress-${courseId}`);
@@ -113,7 +122,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   // Save progress whenever slide changes
   useEffect(() => {
     localStorage.setItem(`academy-slide-progress-${courseId}`, currentSlide.toString());
-    // Trigger progress update for navbar/portal components
     window.dispatchEvent(new Event('academy-progress-update'));
   }, [currentSlide, courseId]);
 
@@ -202,20 +210,17 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     const handleEnded = () => {
       setIsSlideFinished(true);
       
-      // Auto-completion handling
       if (currentSlide === SLIDE_COUNT) {
         localStorage.setItem(`academy-completed-${courseId}`, "true");
         window.dispatchEvent(new Event('academy-progress-update'));
         toast({ title: "Masterclass Complete", description: "You have finished all clinical modules." });
         setIsPlaying(false);
       } else {
-        // AUTOPLAY: If it's the end of a module, show the break. Otherwise, advance automatically.
         if (currentSlide === currentModule.end) {
           setIsPlaying(false);
           setShowModuleBreak(true);
           updateProgress(currentModule.id + 1);
         } else {
-          // Automatic advance to next slide
           setCurrentSlide(prev => prev + 1);
           setProgress(0);
           setIsSlideLoaded(false);
@@ -331,11 +336,16 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
 
   const toggleFullscreen = () => {
     if (!playerRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-      setIsFullscreen(false);
+    if (!document.fullscreenElement) {
+      playerRef.current.requestFullscreen().catch((err) => {
+        toast({
+          variant: "destructive",
+          title: "Fullscreen Error",
+          description: "Your browser could not enable fullscreen mode.",
+        });
+      });
     } else {
-      playerRef.current.requestFullscreen().then(() => setIsFullscreen(true));
+      document.exitFullscreen();
     }
   };
 
@@ -406,7 +416,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                   <Button 
                     type="submit" 
                     disabled={isAuthLoading}
-                    className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]"
+                    className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20"
                   >
                     {isAuthLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying Profile...</> : "Verify & Enter"}
                   </Button>
@@ -479,7 +489,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                 {currentModule.title}
               </h4>
             </div>
-            <Button size="icon" variant="ghost" className="text-white/60 hover:text-white hover:bg-white/10 h-10 w-10 rounded-full" onClick={toggleFullscreen}>
+            <Button size="icon" variant="ghost" className="text-white/60 hover:text-white hover:bg-white/10 h-10 w-10 rounded-full pointer-events-auto" onClick={toggleFullscreen}>
               <Maximize2 className="h-5 w-5" />
             </Button>
           </div>
