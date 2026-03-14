@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User, ChevronDown, Clock } from 'lucide-react';
+import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink, Loader2, Calendar, User, ChevronDown, Clock, BadgeCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
@@ -83,7 +84,7 @@ export function Navbar() {
             <GraduationCap className="h-7 w-7" />
           </div>
           <div className="flex flex-col leading-tight">
-            <span className="font-headline font-extrabold text-2xl text-black tracking-tighter">Academy</span>
+            <span className="font-headline font-extrabold text-2xl text-black tracking-tighter uppercase italic">Academy</span>
             <span className="text-[11px] font-semibold text-muted-foreground lowercase tracking-widest border-t border-muted/20">focuslinks.in</span>
           </div>
         </Link>
@@ -121,41 +122,64 @@ export function Navbar() {
                     <ChevronDown className="h-4 w-4 text-muted-foreground/40" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-64 rounded-2xl p-2 mt-2 shadow-2xl border-primary/5" align="end">
-                  <DropdownMenuLabel className="font-normal p-3">
-                    <div className="flex flex-col space-y-2">
-                      <p className="text-sm font-black text-primary uppercase leading-none tracking-tight italic">{userData.name}</p>
-                      <p className="text-[10px] text-muted-foreground font-bold truncate lowercase">{userData.email}</p>
+                <DropdownMenuContent className="w-72 rounded-[2rem] p-3 mt-2 shadow-2xl border-primary/5 bg-white" align="end">
+                  <DropdownMenuLabel className="font-normal p-4">
+                    <div className="flex flex-col space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="space-y-1">
+                          <p className="text-sm font-black text-primary uppercase leading-tight tracking-tighter italic">{userData.name}</p>
+                          <p className="text-[10px] text-muted-foreground font-bold truncate lowercase">{userData.email}</p>
+                        </div>
+                        <Badge variant="outline" className="h-5 px-2 border-emerald-200 bg-emerald-50 text-emerald-700 text-[8px] font-black uppercase tracking-widest">
+                          Active
+                        </Badge>
+                      </div>
+                      <div className="pt-2 flex items-center gap-2">
+                         <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-emerald-500 w-[90%]"></div>
+                         </div>
+                         <span className="text-[8px] font-black text-muted-foreground/60 uppercase">Verified</span>
+                      </div>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-primary/5" />
-                  <div className="p-3 space-y-2.5">
-                    <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
-                      <div className="h-6 w-6 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                      </div>
-                      ID: {academyId}
-                    </div>
-                    {membershipDuration && (
-                      <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
-                        <div className="h-6 w-6 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                          <Clock className="h-3.5 w-3.5" />
+                  <DropdownMenuSeparator className="bg-primary/5 mx-2" />
+                  <div className="p-3 space-y-3">
+                    <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                          <ShieldCheck className="h-4 w-4" />
                         </div>
-                        Member for {membershipDuration}
+                        <div className="flex flex-col">
+                          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Membership ID</span>
+                          <span className="text-[10px] font-black text-primary uppercase tracking-tight">{academyId}</span>
+                        </div>
                       </div>
-                    )}
-                    <div className="flex items-center gap-3 text-[9px] font-black text-muted-foreground/80 uppercase tracking-widest">
-                      <div className="h-6 w-6 rounded-lg bg-slate-50 flex items-center justify-center text-slate-600">
-                        <Calendar className="h-3.5 w-3.5" />
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 rounded-2xl bg-blue-50/50 border border-blue-100">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
+                          <Clock className="h-4 w-4" />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Academy Tenure</span>
+                          <span className="text-[10px] font-black text-blue-700 uppercase tracking-tight">Member for {membershipDuration}</span>
+                        </div>
                       </div>
-                      Joined {new Date(userData.timestamp).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    </div>
+
+                    <div className="flex items-center gap-3 px-3 py-1">
+                      <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Verified Professional Profile</span>
                     </div>
                   </div>
-                  <DropdownMenuSeparator className="bg-primary/5" />
-                  <DropdownMenuItem onClick={logout} className="p-3 text-red-600 focus:text-red-700 focus:bg-red-50 rounded-xl cursor-pointer group transition-colors">
-                    <LogOut className="mr-3 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                    <span className="font-black uppercase tracking-widest text-[10px]">Sign Out of Academy</span>
-                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-primary/5 mx-2" />
+                  <div className="p-2">
+                    <DropdownMenuItem onClick={logout} className="p-3 text-red-600 focus:text-red-700 focus:bg-red-50 rounded-2xl cursor-pointer group transition-colors">
+                      <LogOut className="mr-3 h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                      <span className="font-black uppercase tracking-widest text-[10px]">Sign Out of Portal</span>
+                    </DropdownMenuItem>
+                  </div>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -230,7 +254,7 @@ export function Navbar() {
                       <GraduationCap className="h-6 w-6" />
                     </div>
                     <div className="flex flex-col leading-tight">
-                      <span className="font-headline font-bold text-xl text-black uppercase tracking-tighter">Academy</span>
+                      <span className="font-headline font-bold text-xl text-black uppercase tracking-tighter italic">Academy</span>
                       <span className="text-[10px] font-medium text-muted-foreground lowercase tracking-tighter">focuslinks.in</span>
                     </div>
                   </div>
@@ -297,8 +321,8 @@ export function Navbar() {
                         <p className="text-[9px] font-black text-primary uppercase">{academyId}</p>
                       </div>
                       <div className="bg-slate-50 p-3 rounded-2xl text-center">
-                        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Role</p>
-                        <p className="text-[9px] font-black text-primary uppercase">{userData.role}</p>
+                        <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Tenure</p>
+                        <p className="text-[9px] font-black text-primary uppercase">{membershipDuration}</p>
                       </div>
                     </div>
                     <Button onClick={logout} variant="outline" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest border-red-100 text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">
