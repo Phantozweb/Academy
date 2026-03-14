@@ -104,7 +104,7 @@ export default function Home() {
               <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Link href="/courses/beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist">
                   <Button className="w-full sm:w-auto bg-white text-primary hover:bg-blue-50 h-16 px-10 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl transition-all hover:scale-105">
-                    Secure Your Spot <ArrowRight className="ml-2 h-5 w-5" />
+                    Watch Now <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
               </div>

@@ -6,7 +6,7 @@ import { Course } from '@/lib/courses';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Clock, ArrowRight, Calendar, Award, ShieldCheck } from 'lucide-react';
+import { Clock, ArrowRight, Calendar, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function CourseCard({ course }: { course: Course }) {
@@ -24,14 +24,6 @@ export function CourseCard({ course }: { course: Course }) {
           data-ai-hint={image?.imageHint}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        
-        {course.isNew && (
-          <div className="absolute top-6 left-6 z-10">
-            <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-4 py-1.5 border-none shadow-xl rounded-full">
-              NEW MODULE
-            </Badge>
-          </div>
-        )}
       </div>
 
       {/* Bottom Section: Content Body */}
@@ -55,31 +47,14 @@ export function CourseCard({ course }: { course: Course }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 mt-auto border-t border-slate-50">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary/5 flex items-center justify-center text-primary border border-primary/10">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <span className="text-[10px] font-black text-primary uppercase tracking-tight">Verified Expert Content</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-secondary/5 flex items-center justify-center text-secondary border border-secondary/10">
-                <Award className="h-5 w-5" />
-              </div>
-              <span className="text-[10px] font-black text-primary uppercase tracking-tight">Exclusive Access</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 justify-center">
-            <Link href={`/courses/${course.id}`} className="w-full">
-              <Button className="w-full bg-primary hover:bg-primary/90 text-white h-16 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-[1.02]">
-                Access Masterclass <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <div className="flex items-center justify-center gap-2 text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest">
-              <Calendar className="h-3.5 w-3.5" /> Next Intake: March 28
-            </div>
+        <div className="flex flex-col gap-3 justify-center pt-8 mt-auto border-t border-slate-50">
+          <Link href={`/courses/${course.id}`} className="w-full">
+            <Button className="w-full bg-primary hover:bg-primary/90 text-white h-16 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-[1.02]">
+              Watch Now <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </Link>
+          <div className="flex items-center justify-center gap-2 text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest">
+            <Calendar className="h-3.5 w-3.5" /> Next Intake: March 28
           </div>
         </div>
       </div>
