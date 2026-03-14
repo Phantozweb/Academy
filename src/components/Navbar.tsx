@@ -1,9 +1,8 @@
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Menu, ShieldCheck, LogOut, Key } from 'lucide-react';
+import { GraduationCap, Menu, ShieldCheck, LogOut, Key, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -52,7 +51,7 @@ export function Navbar() {
       toast({
         variant: "destructive",
         title: "Invalid ID",
-        description: "Please enter a valid Focuslinks ID (min 4 characters).",
+        description: "Please enter a valid Focuslinks ID starting with 'IN'.",
       });
     }
   };
@@ -114,15 +113,28 @@ export function Navbar() {
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Focuslinks ID</Label>
                     <Input 
-                      placeholder="Enter ID (e.g. FOCUS-2024)" 
+                      placeholder="IN2025..." 
                       value={tempId}
                       onChange={(e) => setTempId(e.target.value)}
                       className="h-14 rounded-2xl border-2 border-primary/10 bg-slate-50 font-black text-center"
                     />
                   </div>
-                  <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
-                    Unlock Academy <Key className="ml-2 h-4 w-4" />
-                  </Button>
+                  <div className="space-y-4">
+                    <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
+                      Unlock Academy <Key className="ml-2 h-4 w-4" />
+                    </Button>
+                    <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                      Don't have a Membership ID?{' '}
+                      <a 
+                        href="https://focuslinks.in/membership" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-secondary hover:underline inline-flex items-center gap-1"
+                      >
+                        Get it free here <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </p>
+                  </div>
                 </form>
               </DialogContent>
             </Dialog>
@@ -168,9 +180,19 @@ export function Navbar() {
                   </Link>
                 ))}
                 {!isVerified && (
-                  <Button onClick={() => setIsVerifyOpen(true)} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
-                    Verify Access
-                  </Button>
+                  <div className="space-y-4 pt-4 border-t">
+                    <Button onClick={() => setIsVerifyOpen(true)} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
+                      Verify Access
+                    </Button>
+                    <a 
+                      href="https://focuslinks.in/membership" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="block text-center text-[10px] font-black text-secondary uppercase tracking-[0.2em] hover:underline"
+                    >
+                      Get Membership ID
+                    </a>
+                  </div>
                 )}
               </div>
             </SheetContent>

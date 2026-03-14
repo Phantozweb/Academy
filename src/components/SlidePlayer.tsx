@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -20,7 +19,8 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
-  RotateCw
+  RotateCw,
+  ExternalLink
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -371,17 +371,30 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                   <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Verify Exclusive Entry</p>
                 </div>
               </div>
-              <form onSubmit={handleUnlock} className="space-y-4">
-                <Input 
-                  placeholder="Verification ID" 
-                  autoFocus
-                  value={membershipId} 
-                  onChange={(e) => setMembershipId(e.target.value)} 
-                  className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
-                />
-                <Button type="submit" className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]">
-                  Enter the Course
-                </Button>
+              <form onSubmit={handleUnlock} className="space-y-6">
+                <div className="space-y-4">
+                  <Input 
+                    placeholder="IN2025..." 
+                    autoFocus
+                    value={membershipId} 
+                    onChange={(e) => setMembershipId(e.target.value)} 
+                    className="h-14 rounded-2xl border-2 border-primary/10 text-center font-black text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
+                  />
+                  <Button type="submit" className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest shadow-xl transition-all hover:scale-[1.02]">
+                    Enter the Course
+                  </Button>
+                </div>
+                <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  Don't have a Membership ID?{' '}
+                  <a 
+                    href="https://focuslinks.in/membership" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-secondary hover:underline inline-flex items-center gap-1"
+                  >
+                    Get it free here <ExternalLink className="h-3 w-3" />
+                  </a>
+                </p>
               </form>
             </div>
           )}

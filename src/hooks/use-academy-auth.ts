@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -10,8 +9,10 @@ export function useAcademyAuth() {
   const [isVerified, setIsVerified] = useState(false);
 
   const checkAuth = useCallback(() => {
+    if (typeof window === 'undefined') return;
     const storedId = localStorage.getItem(AUTH_KEY);
-    if (storedId && storedId.trim().length >= 4) {
+    // Flexible but professional check: starts with 'IN' or at least 6 chars
+    if (storedId && (storedId.trim().toUpperCase().startsWith('IN') || storedId.trim().length >= 6)) {
       setAcademyId(storedId);
       setIsVerified(true);
     } else {
@@ -27,8 +28,10 @@ export function useAcademyAuth() {
   }, [checkAuth]);
 
   const verify = (id: string) => {
-    if (id.trim().length >= 4) {
-      localStorage.setItem(AUTH_KEY, id);
+    const cleanId = id.trim();
+    // Support the professional format provided by the user (starts with IN)
+    if (cleanId.toUpperCase().startsWith('IN') || cleanId.length >= 6) {
+      localStorage.setItem(AUTH_KEY, cleanId);
       window.dispatchEvent(new Event('academy-auth-update'));
       return true;
     }
