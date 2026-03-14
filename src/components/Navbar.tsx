@@ -130,15 +130,16 @@ export function Navbar() {
                           <p className="text-sm font-black text-primary uppercase leading-tight tracking-tighter italic">{userData.name}</p>
                           <p className="text-[10px] text-muted-foreground font-bold truncate lowercase">{userData.email}</p>
                         </div>
-                        <Badge variant="outline" className="h-5 px-2 border-emerald-200 bg-emerald-50 text-emerald-700 text-[8px] font-black uppercase tracking-widest">
-                          Active
-                        </Badge>
+                        <div className="flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full border border-emerald-100 shadow-sm">
+                          <BadgeCheck className="h-3 w-3" />
+                          <span className="text-[8px] font-black uppercase tracking-widest">Verified</span>
+                        </div>
                       </div>
                       <div className="pt-2 flex items-center gap-2">
                          <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-emerald-500 w-[90%]"></div>
+                            <div className="h-full bg-emerald-500 w-[100%]"></div>
                          </div>
-                         <span className="text-[8px] font-black text-muted-foreground/60 uppercase">Verified</span>
+                         <span className="text-[8px] font-black text-muted-foreground/60 uppercase">Auth Verified</span>
                       </div>
                     </div>
                   </DropdownMenuLabel>
@@ -166,11 +167,6 @@ export function Navbar() {
                           <span className="text-[10px] font-black text-blue-700 uppercase tracking-tight">Member for {membershipDuration}</span>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 px-3 py-1">
-                      <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Verified Professional Profile</span>
                     </div>
                   </div>
                   <DropdownMenuSeparator className="bg-primary/5 mx-2" />
