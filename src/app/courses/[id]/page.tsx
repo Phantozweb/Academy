@@ -144,7 +144,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         
         const title = "Focuslinks Academy 🎓";
         const options = {
-          body: `SPOT SECURED: Your exclusive founding access for "${course.title}" is confirmed. Check back March 28!`,
+          body: `SPOT SECURED: Your exclusive access for "${course.title}" is confirmed. Check back March 28!`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
           image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
@@ -169,7 +169,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
         toast({
           title: "Exclusive Access Verified!",
-          description: "Welcome to the Founding Intake. Check your system alerts.",
+          description: "Welcome to the Exclusive Intake. Check your system alerts.",
         });
       }, 5000);
 
@@ -400,7 +400,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                           <DialogHeader className="space-y-3">
                             <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Secure Exclusive Access</DialogTitle>
                             <DialogDescription className="text-muted-foreground font-medium">
-                              Register to secure free access for the founding class before the March 28 launch. We'll notify you as soon as the doors open.
+                              Register to secure free access for the exclusive class before the March 28 launch. We'll notify you as soon as the doors open.
                             </DialogDescription>
                           </DialogHeader>
                           <form onSubmit={handleReservation} className="space-y-6 py-4">
@@ -446,13 +446,10 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                           <div className="space-y-2">
                             <h3 className="text-2xl font-black text-primary uppercase tracking-tighter">Access Secured</h3>
                             <p className="text-muted-foreground font-medium">
-                              You are now a verified founding member. 
+                              You are now a verified exclusive member. 
                               <span className="block mt-2 font-bold text-secondary">A test alert has been sent to your browser.</span>
                             </p>
                           </div>
-                          <Button onClick={() => setIsReserveOpen(false)} className="bg-primary text-white font-black uppercase tracking-widest px-8 rounded-xl h-12">
-                            Return to Dashboard
-                          </Button>
                         </div>
                       )}
                     </DialogContent>

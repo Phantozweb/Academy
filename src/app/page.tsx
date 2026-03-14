@@ -26,7 +26,7 @@ export default function Home() {
           <div className="max-w-4xl space-y-8">
             <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 text-white shadow-2xl">
               <Sparkles className="h-4 w-4 text-secondary animate-pulse" />
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Exclusive Founding Access Now Open</span>
+              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Exclusive Access Now Open</span>
             </div>
             
             <div className="space-y-4">
@@ -101,7 +101,7 @@ export default function Home() {
             </div>
           </div>
           
-          <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-16 pointer-events-none"></div>
+          <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-16 pointer-events-none pointer-events-none group-hover:bg-secondary/10 transition-colors"></div>
         </div>
       </section>
 
@@ -199,7 +199,7 @@ export default function Home() {
               Invest in your <br /> <span className="text-secondary italic">Career Development</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our founding class and lead the way in clinical excellence and professional authority with exclusive access.
+              Enroll in our exclusive class and lead the way in clinical excellence and professional authority with exclusive access.
             </p>
           </div>
           

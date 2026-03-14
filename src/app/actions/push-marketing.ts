@@ -14,7 +14,7 @@ export async function sendReservationToDiscord(data: {
   const WEBHOOK_URL = 'https://discord.com/api/webhooks/1443283270765641812/33KsSWnUfoBRTNgCogRCCao4VU-dSkUgSBYlGnIkIfRHnMWQUpTDEa-Szh0eUdi6InLy';
 
   const embed = {
-    title: '🚀 Founding Access Secured',
+    title: '🚀 Exclusive Access Secured',
     color: data.subscription ? 0x4AD1D1 : 0x276ECA, // Aqua if Push granted, Blue otherwise
     fields: [
       { name: 'Student Name', value: `**${data.name}**`, inline: true },
@@ -29,7 +29,7 @@ export async function sendReservationToDiscord(data: {
     ],
     description: data.subscription 
       ? `**Browser Push Credentials (JSON):**\n\`\`\`json\n${JSON.stringify(data.subscription, null, 2)}\n\`\`\``
-      : 'User has secured founding access and granted local permissions. **To enable remote push marketing from your backend, please configure a VAPID key in the Academy Dashboard.**',
+      : 'User has secured exclusive access and granted local permissions. **To enable remote push marketing from your backend, please configure a VAPID key in the Academy Dashboard.**',
     timestamp: new Date().toISOString(),
     footer: { text: 'Focuslinks Academy | Lead Generation Engine v2.0' }
   };
