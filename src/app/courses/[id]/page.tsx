@@ -7,6 +7,7 @@ import { courses } from '@/lib/courses';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SlidePlayer } from '@/components/SlidePlayer';
+import { FeedbackBox } from '@/components/FeedbackBox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -448,6 +449,11 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
           <div className="lg:col-span-12 space-y-8 w-full min-w-0">
             <div className="w-full shadow-2xl rounded-[2.5rem] overflow-hidden bg-black border-4 border-white">
               <SlidePlayer courseId={course.id} />
+            </div>
+
+            {/* Feedback Section Integrated Below Media Player */}
+            <div className="w-full max-w-4xl mx-auto">
+              <FeedbackBox courseId={course.id} />
             </div>
 
             <Tabs defaultValue="overview" className="w-full">
