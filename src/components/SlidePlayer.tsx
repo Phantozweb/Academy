@@ -316,29 +316,31 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         />
       </div>
 
-      {/* Lock / Login Overlay - SOLID UI */}
+      {/* Clean Lock / Login Overlay */}
       {!isUnlocked && (
         <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-4">
           {!showLogin ? (
-            <div className="text-center space-y-8 animate-in fade-in zoom-in duration-500">
+            <div className="text-center space-y-10 animate-in fade-in zoom-in duration-700 max-w-lg">
               <div 
-                className="h-24 w-24 md:h-32 md:w-32 bg-primary text-white rounded-full flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(39,110,202,0.6)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
+                className="h-28 w-28 md:h-36 md:w-36 bg-primary text-white rounded-full flex items-center justify-center mx-auto shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
                 onClick={() => setShowLogin(true)}
               >
-                <Play className="h-10 w-10 md:h-14 md:w-14 fill-current translate-x-1" />
+                <Play className="h-12 w-12 md:h-16 md:w-16 fill-current translate-x-1" />
               </div>
-              <div className="space-y-4">
-                <Badge className="bg-secondary text-secondary-foreground uppercase tracking-[0.3em] text-[10px] md:text-xs font-black px-5 py-1.5 rounded-full border-none shadow-xl">
-                  FOUNDING ACCESS
-                </Badge>
+              
+              <div className="space-y-6">
                 <div className="space-y-2">
-                  <h2 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter leading-none italic">
-                    Academy <span className="text-secondary">Strategic Masterclass</span>
+                  <Badge className="bg-secondary text-secondary-foreground uppercase tracking-[0.4em] text-[9px] md:text-xs font-black px-6 py-2 rounded-full mb-4 shadow-xl border-none">
+                    FOUNDING ACCESS
+                  </Badge>
+                  <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter leading-none italic">
+                    Academy <span className="text-secondary">Masterclass</span>
                   </h2>
-                  <p className="text-blue-100/60 text-xs md:text-base font-black uppercase tracking-widest max-w-xl mx-auto leading-relaxed">
-                    Reclaim your clinical identity. <span className="text-secondary">Build professional authority.</span> <br className="hidden md:block" /> Master professional visibility. All in one hour.
-                  </p>
                 </div>
+                
+                <p className="text-blue-100/60 text-xs md:text-lg font-black uppercase tracking-[0.2em] leading-relaxed drop-shadow-lg">
+                  Reclaim your identity. <span className="text-secondary">Build your authority.</span>
+                </p>
               </div>
             </div>
           ) : (
@@ -349,7 +351,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Founding Intake</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Your Exclusive Access ID</p>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Your Access ID</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-4">
