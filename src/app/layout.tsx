@@ -2,6 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { TrackingProvider } from '@/components/TrackingProvider';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
   title: {
@@ -79,11 +81,15 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col bg-background overflow-x-hidden max-w-full">
-        <Navbar />
-        <main className="flex-grow overflow-x-hidden w-full max-w-full">
-          {children}
-        </main>
-        <Footer />
+        <Suspense fallback={null}>
+          <TrackingProvider>
+            <Navbar />
+            <main className="flex-grow overflow-x-hidden w-full max-w-full">
+              {children}
+            </main>
+            <Footer />
+          </TrackingProvider>
+        </Suspense>
       </body>
     </html>
   );

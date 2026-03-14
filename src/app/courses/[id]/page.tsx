@@ -10,6 +10,7 @@ import { SlidePlayer } from '@/components/SlidePlayer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { trackAcademyEvent } from '@/app/actions/collectfa';
 import { 
   Clock, 
   BarChart, 
@@ -25,7 +26,8 @@ import {
   Download,
   Loader2,
   BadgeCheck,
-  Lock
+  Lock,
+  Minimize2
 } from 'lucide-react';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
 import html2canvas from 'html2canvas';
@@ -94,6 +96,10 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       link.click();
       
       setHasClaimed(true);
+      
+      // Tracking: Certificate Claimed
+      trackAcademyEvent({ type: 'CERTIFICATE', courseId: course.id }, userData);
+
       toast({
         title: "Certificate Downloaded",
         description: "Your professional high-quality credential has been saved.",

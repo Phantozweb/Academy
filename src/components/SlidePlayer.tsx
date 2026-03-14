@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
+import { trackAcademyEvent } from '@/app/actions/collectfa';
 import { 
   Play, 
   Pause, 
@@ -102,6 +103,20 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
+  const slideStartTime = useRef(Date.now());
+
+  // Tracking: Slide Change
+  useEffect(() => {
+    if (isUnlocked && !showModuleBreak) {
+      trackAcademyEvent({ 
+        type: 'PLAYBACK', 
+        courseId, 
+        slideIndex: currentSlide,
+        path: `/courses/${courseId}` 
+      }, userData);
+      slideStartTime.current = Date.now();
+    }
+  }, [currentSlide, isUnlocked, courseId, userData]);
 
   // Fullscreen event listeners
   useEffect(() => {
@@ -165,8 +180,16 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       progressData.unlocked.push(moduleId);
       localStorage.setItem(key, JSON.stringify(progressData));
       window.dispatchEvent(new Event('academy-progress-update'));
+      
+      // Tracking: Milestone reached
+      trackAcademyEvent({ 
+        type: 'MILESTONE', 
+        courseId, 
+        moduleId: moduleId - 1,
+        path: `/courses/${courseId}`
+      }, userData);
     }
-  }, [courseId]);
+  }, [courseId, userData]);
 
   const loadAudio = useCallback(async (slideIndex: number, isPreload = false) => {
     if (cacheRef.current.has(slideIndex)) {
@@ -232,6 +255,14 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
         window.dispatchEvent(new Event('academy-progress-update'));
         toast({ title: "Masterclass Complete", description: "You have finished all clinical modules." });
         setIsPlaying(false);
+        
+        // Tracking: Masterclass Complete
+        trackAcademyEvent({ 
+          type: 'MILESTONE', 
+          courseId, 
+          moduleId: 4, 
+          path: `/courses/${courseId}`
+        }, userData);
       } else {
         if (currentSlide === currentModule.end) {
           setIsPlaying(false);
@@ -346,6 +377,9 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       setIsPlaying(true);
       setShowLogin(false);
       toast({ title: "Access Verified", description: `Exclusive Masterclass unlocked.` });
+      
+      // Tracking: Manual Verification
+      trackAcademyEvent({ type: 'NAV', metadata: { action: 'manual_verification', membershipId } }, userData);
     } else {
       toast({ variant: "destructive", title: "Invalid Membership ID", description: "Profile could not be verified." });
     }
@@ -386,11 +420,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       }
     } catch (err) {
       console.error('Fullscreen toggle failed:', err);
-      toast({
-        variant: "destructive",
-        title: "Fullscreen Error",
-        description: "Your browser could not enable fullscreen mode.",
-      });
     }
   };
 
@@ -438,45 +467,34 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
               </p>
             </div>
           ) : (
-            <div className="bg-white p-4 md:p-12 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl w-full max-w-[280px] sm:max-w-sm mx-auto space-y-3 md:space-y-8 animate-in slide-in-from-bottom-10 duration-500">
-              <div className="text-center space-y-2 md:space-y-4">
-                <div className="h-10 w-10 md:h-14 md:w-14 bg-primary rounded-xl md:rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
-                  <ShieldCheck className="h-5 w-5 md:h-7 md:w-7" />
+            <div className="bg-white p-4 md:p-8 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl w-full max-w-[280px] sm:max-w-sm mx-auto space-y-3 md:space-y-6 animate-in slide-in-from-bottom-10 duration-500 overflow-hidden">
+              <div className="text-center space-y-2 md:space-y-3">
+                <div className="h-8 w-8 md:h-10 md:w-10 bg-primary rounded-xl md:rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
+                  <ShieldCheck className="h-4 w-4 md:h-5 md:w-5" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-lg md:text-2xl font-black text-primary uppercase tracking-tighter italic text-center">Identity Verification</h3>
-                  <p className="text-[8px] md:text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Enter Membership ID</p>
+                  <h3 className="text-base md:text-xl font-black text-primary uppercase tracking-tighter italic text-center">Identity Verification</h3>
+                  <p className="text-[7px] md:text-[9px] text-muted-foreground font-black uppercase tracking-widest text-center">Enter Membership ID</p>
                 </div>
               </div>
-              <form onSubmit={handleUnlock} className="space-y-3 md:space-y-6">
-                <div className="space-y-2 md:space-y-4">
+              <form onSubmit={handleUnlock} className="space-y-2 md:space-y-4">
+                <div className="space-y-2">
                   <Input 
                     placeholder="IN2025..." 
                     autoFocus
                     disabled={isAuthLoading}
                     value={membershipId} 
                     onChange={(e) => setMembershipId(e.target.value)} 
-                    className="h-10 md:h-14 rounded-xl md:rounded-2xl border-2 border-primary/10 text-center font-black text-sm md:text-lg bg-slate-50 focus:border-primary focus:bg-white transition-all" 
+                    className="h-8 md:h-10 rounded-xl border-2 border-primary/10 text-center font-black text-xs md:text-base bg-slate-50 focus:border-primary transition-all" 
                   />
                   <Button 
                     type="submit" 
                     disabled={isAuthLoading}
-                    className="w-full h-10 md:h-14 rounded-xl md:rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest text-[10px] md:text-xs shadow-xl shadow-primary/20"
+                    className="w-full h-8 md:h-10 rounded-xl bg-primary text-white font-black uppercase tracking-widest text-[8px] md:text-[10px] shadow-lg shadow-primary/20"
                   >
-                    {isAuthLoading ? <><Loader2 className="mr-2 h-3 w-3 md:h-4 md:w-4 animate-spin" /> Verifying...</> : "Verify & Enter"}
+                    {isAuthLoading ? <><Loader2 className="mr-2 h-3 w-3 animate-spin" /> Verifying...</> : "Verify Access"}
                   </Button>
                 </div>
-                <p className="text-center text-[8px] md:text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-2">
-                  No ID?{' '}
-                  <a 
-                    href="https://focuslinks.in/membership" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-secondary hover:underline inline-flex items-center gap-1"
-                  >
-                    Get it free <ExternalLink className="h-2 w-2 md:h-3 md:w-3" />
-                  </a>
-                </p>
               </form>
             </div>
           )}
