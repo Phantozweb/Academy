@@ -1,7 +1,7 @@
 import { CourseDirectory } from '@/components/CourseDirectory';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Star, Users, Award, ShieldCheck, GraduationCap, Sparkles, Target, Eye, TrendingUp } from 'lucide-react';
+import { ArrowRight, Users, Award, ShieldCheck, GraduationCap, Sparkles, Target, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Home() {
@@ -87,28 +87,36 @@ export default function Home() {
       {/* Featured Advertisement Banner */}
       <section className="relative z-20 mt-8 md:-mt-16 mx-4 md:mx-12 overflow-hidden rounded-[2.5rem]">
         <div className="bg-gradient-to-r from-primary to-blue-900 shadow-2xl overflow-hidden border border-white/10">
-          <div className="flex flex-col md:flex-row items-center justify-between p-8 md:p-12 gap-8">
-            <div className="flex-1 space-y-4 text-center md:text-left">
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+          <div className="flex flex-col lg:flex-row items-center justify-between p-8 md:p-16 gap-10">
+            <div className="flex-1 space-y-6 text-center lg:text-left">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                 <Badge className="bg-secondary text-secondary-foreground font-black uppercase tracking-widest text-[10px] px-4 py-1">
                   EXCLUSIVE ACCESS
                 </Badge>
                 <span className="text-blue-200 text-[10px] font-black uppercase tracking-[0.2em]">Master the Long Game</span>
               </div>
-              <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tighter leading-none italic">
+              <h2 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter leading-none italic">
                 Beyond the Phoropter: <br /> Redefining the Modern Optometrist
               </h2>
-              <p className="text-blue-100/60 text-sm md:text-base max-w-2xl font-medium">
-                Our career-defining module specifically curated for eye care leaders ready to reclaim their professional identity.
+              <p className="text-blue-100/70 text-base md:text-lg max-w-2xl font-medium leading-relaxed">
+                Our career-defining module specifically curated for eye care leaders ready to reclaim their professional identity and establish clinical authority.
               </p>
+              <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <Link href="/courses/beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist">
+                  <Button className="w-full sm:w-auto bg-white text-primary hover:bg-blue-50 h-16 px-10 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl transition-all hover:scale-105">
+                    Secure Your Spot <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+              </div>
             </div>
             
-            <div className="flex-shrink-0 w-full md:w-auto">
-              <Link href="/courses/beyond-the-phoropter-redefining-the-role-of-the-modern-optometrist">
-                <Button className="w-full md:w-auto bg-white text-primary hover:bg-blue-50 h-16 px-10 rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl transition-all hover:scale-105">
-                  Secure Your Spot <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
+            {/* Visual highlight on desktop */}
+            <div className="hidden lg:block relative w-[400px] aspect-video rounded-3xl overflow-hidden border-4 border-white/10 shadow-2xl">
+              <img 
+                src="https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png" 
+                alt="Beyond the Phoropter"
+                className="object-cover w-full h-full"
+              />
             </div>
           </div>
           <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 transform translate-x-16 pointer-events-none"></div>
