@@ -41,13 +41,16 @@ import {
   ShieldCheck,
   Lock,
   Download,
-  Loader2
+  Loader2,
+  BadgeCheck
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
+import { useAcademyAuth } from '@/hooks/use-academy-auth';
 
 export default function CoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const course = courses.find(c => c.id === id);
+  const { isVerified, userData, academyId } = useAcademyAuth();
   
   const [isReserveOpen, setIsReserveOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,16 +73,17 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     return () => window.removeEventListener('academy-progress-update', checkProgress);
   }, [checkProgress]);
 
+  // UNLOCKED FOR TEST PURPOSE: If verified, allow claiming. 
+  // Normally: unlockedModules.length === course.curriculum.length;
   const isCourseComplete = useMemo(() => {
     if (!course) return false;
-    return unlockedModules.length === course.curriculum.length;
-  }, [course, unlockedModules]);
+    return isVerified; 
+  }, [course, isVerified]);
 
   if (!course) {
     notFound();
   }
 
-  // JSON-LD Schema for SEO
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -101,17 +105,106 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     }
   };
 
+  const generateCertificate = () => {
+    const studentName = userData?.name || 'Dr. Professional';
+    const completionDate = new Date().toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+    const credentialId = `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`;
+
+    const certHtml = `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Focuslinks Premium Certificate - ${studentName}</title>
+          <style>
+              @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&family=Cinzel:wght@600;700&display=swap');
+              :root { --brand-blue: #0050d2; --brand-black: #121212; --brand-gold: #D4AF37; --bg-color: #fcfcfc; }
+              body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #fff; margin: 0; font-family: 'Montserrat', sans-serif; -webkit-print-color-adjust: exact; }
+              .certificate { width: 1280px; height: 720px; background-color: var(--bg-color); position: relative; overflow: hidden; display: flex; }
+              .graphic-container { position: absolute; right: 0; top: 0; width: 50%; height: 100%; overflow: hidden; z-index: 1; }
+              .circle-1 { position: absolute; top: -100px; right: -150px; width: 600px; height: 600px; border-radius: 50%; background: linear-gradient(135deg, rgba(0, 80, 210, 0.05), rgba(0, 80, 210, 0)); border: 2px solid rgba(0, 80, 210, 0.1); }
+              .circle-2 { position: absolute; bottom: -200px; right: 100px; width: 700px; height: 700px; border-radius: 50%; border: 4px solid rgba(212, 175, 55, 0.1); }
+              .circle-3 { position: absolute; top: 50%; right: -50px; transform: translateY(-50%); width: 400px; height: 400px; border-radius: 50%; background: rgba(0, 80, 210, 0.02); border: 1px dashed rgba(18, 18, 18, 0.1); }
+              .color-bar { position: absolute; left: 0; top: 0; width: 12px; height: 100%; background: linear-gradient(to bottom, var(--brand-blue) 0%, var(--brand-blue) 60%, var(--brand-gold) 60%, var(--brand-gold) 100%); z-index: 10; }
+              .content { padding: 70px 80px 70px 100px; width: 100%; height: 100%; box-sizing: border-box; position: relative; z-index: 2; display: flex; flex-direction: column; }
+              .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50px; }
+              .logo { font-size: 34px; letter-spacing: -1px; line-height: 1; display: flex; flex-direction: column; }
+              .logo-text { display: flex; }
+              .focus { color: var(--brand-blue); font-weight: 800; }
+              .links { color: var(--brand-black); font-weight: 800; }
+              .academy { color: var(--brand-gold); font-size: 13px; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; margin-top: 6px; margin-left: 2px; }
+              .cert-label { font-size: 16px; color: var(--brand-blue); text-transform: uppercase; letter-spacing: 4px; font-weight: 700; margin-bottom: 10px; }
+              .title { font-family: 'Cinzel', serif; font-size: 56px; font-weight: 700; color: var(--brand-black); line-height: 1; margin-bottom: 30px; }
+              .presented-to { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+              .name { font-size: 48px; font-weight: 800; color: var(--brand-blue); margin-bottom: 25px; border-bottom: 2px solid rgba(0, 80, 210, 0.2); padding-bottom: 10px; display: inline-block; min-width: 500px; }
+              .reason { font-size: 16px; color: #444; font-weight: 400; margin-bottom: 10px; }
+              .course-title { font-size: 30px; font-weight: 800; color: var(--brand-black); line-height: 1.3; max-width: 800px; margin-top: 5px; }
+              .course-subtitle { font-weight: 400; color: #555; }
+              .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 30px; }
+              .credential-grid { display: flex; gap: 60px; }
+              .cred-item { display: flex; flex-direction: column; }
+              .cred-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; margin-bottom: 5px; }
+              .cred-value { font-size: 16px; color: var(--brand-black); font-weight: 700; }
+              .seal { width: 90px; height: 90px; background: var(--brand-black); border-radius: 8px; transform: rotate(45deg); display: flex; justify-content: center; align-items: center; box-shadow: 0 15px 30px rgba(0,0,0,0.2); margin-right: 30px; margin-bottom: 10px; }
+              .seal-inner { transform: rotate(-45deg); color: var(--brand-gold); text-align: center; line-height: 1.2; }
+              .seal-inner .fa { font-size: 28px; font-weight: 800; }
+              .seal-inner .yr { font-size: 10px; letter-spacing: 2px; }
+              .learn-more { position: absolute; top: 70px; right: 80px; font-size: 14px; color: #666; font-weight: 500; background: rgba(0, 80, 210, 0.05); padding: 10px 20px; border-radius: 30px; border: 1px solid rgba(0, 80, 210, 0.1); }
+              .learn-more strong { color: var(--brand-blue); font-weight: 700; }
+              @media print { body { padding: 0; margin: 0; } .certificate { box-shadow: none; width: 100%; height: 100vh; } }
+          </style>
+      </head>
+      <body>
+          <div class="certificate">
+              <div class="color-bar"></div>
+              <div class="graphic-container"><div class="circle-1"></div><div class="circle-2"></div><div class="circle-3"></div></div>
+              <div class="content">
+                  <div class="header"><div class="logo"><div class="logo-text"><span class="focus">Focus</span><span class="links">links</span></div><div class="academy">Academy</div></div></div>
+                  <div class="learn-more">Learn more at <strong>focuslinks.in</strong></div>
+                  <div class="cert-label">Official Credential</div>
+                  <div class="title">Certificate of Completion</div>
+                  <div class="presented-to">Awarded To</div>
+                  <div class="name">${studentName}</div>
+                  <div class="reason">For demonstrating expertise and completing the masterclass:</div>
+                  <div class="course-title">${course.title.split(': ')[0]}:<br><span class="course-subtitle">${course.title.split(': ')[1] || ''}</span></div>
+                  <div class="footer">
+                      <div class="credential-grid">
+                          <div class="cred-item"><span class="cred-label">Date of Completion</span><span class="cred-value">${completionDate}</span></div>
+                          <div class="cred-item"><span class="cred-label">Issuing Authority</span><span class="cred-value" style="color: var(--brand-blue);">Focuslinks Academy</span></div>
+                          <div class="cred-item"><span class="cred-label">Credential ID</span><span class="cred-value">${credentialId}</span></div>
+                      </div>
+                      <div class="seal"><div class="seal-inner"><div class="fa">FA</div><div class="yr">CERT</div></div></div>
+                  </div>
+              </div>
+          </div>
+          <script>window.onload = () => { setTimeout(() => { window.print(); }, 500); };</script>
+      </body>
+      </html>
+    `;
+
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.write(certHtml);
+      win.document.close();
+    }
+  };
+
   async function handleClaimCertificate() {
     setIsClaiming(true);
-    // Simulate professional verification and PDF generation
     setTimeout(() => {
       setIsClaiming(false);
       setHasClaimed(true);
+      generateCertificate();
       toast({
         title: "Certificate Verified",
         description: "Your professional certification has been generated for exclusive download.",
       });
-    }, 2500);
+    }, 2000);
   }
 
   async function handleReservation(e: React.FormEvent) {
@@ -388,12 +481,17 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                 ) : isCourseComplete ? (
                                   <>Claim My Certificate <Award className="ml-2 h-5 w-5" /></>
                                 ) : (
-                                  <>Complete Course to Unlock <Lock className="ml-2 h-4 w-4" /></>
+                                  <>Verify Access to Unlock <Lock className="ml-2 h-4 w-4" /></>
                                 )}
                               </Button>
-                              {!isCourseComplete && (
+                              {!isVerified && (
                                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center md:text-left">
-                                  Requirement: {unlockedModules.length} / {course.curriculum.length} Modules Completed
+                                  Requirement: Professional Identity Verification Required
+                                </p>
+                              )}
+                              {isVerified && !isCourseComplete && (
+                                <p className="text-[10px] font-black text-secondary uppercase tracking-widest text-center md:text-left flex items-center gap-1">
+                                  <BadgeCheck className="h-3 w-3" /> Test Mode: Instant Unlock Active
                                 </p>
                               )}
                             </div>
@@ -408,7 +506,12 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                   <p className="text-xs font-medium text-emerald-700">Certificate is ready for your clinical records.</p>
                                 </div>
                               </div>
-                              <Button size="sm" variant="outline" className="border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-black uppercase tracking-widest text-[10px]">
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                onClick={generateCertificate}
+                                className="border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-black uppercase tracking-widest text-[10px]"
+                              >
                                 Download PDF <Download className="ml-2 h-3 w-3" />
                               </Button>
                             </div>
