@@ -90,11 +90,11 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
   const [membershipId, setMembershipId] = useState('');
   const [showModuleBreak, setShowModuleBreak] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [maxTimeReached, setMaxTimeReached] = useState(0);
   
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
+  const maxTimeReachedRef = useRef<number>(0);
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -166,15 +166,12 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     if (!isUnlocked || showModuleBreak) return;
     
     setIsAudioLoading(!cacheRef.current.has(currentSlide));
-    setMaxTimeReached(0); // Reset progress restriction on slide change
+    maxTimeReachedRef.current = 0; 
     
     loadAudio(currentSlide).then(() => {
       setIsAudioLoading(false);
       if (isPlaying && audioRef.current) {
-        audioRef.current.play().catch((e) => {
-          console.warn("Autoplay blocked or failed:", e);
-          setIsPlaying(false);
-        });
+        audioRef.current.play().catch(() => setIsPlaying(false));
       }
     });
 
@@ -186,9 +183,8 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       if (audio.duration) {
         setProgress((audio.currentTime / audio.duration) * 100);
         setCurrentTime(audio.currentTime);
-        // Track the furthest point reached in the current slide to prevent skipping ahead
-        if (audio.currentTime > maxTimeReached) {
-          setMaxTimeReached(audio.currentTime);
+        if (audio.currentTime > maxTimeReachedRef.current) {
+          maxTimeReachedRef.current = audio.currentTime;
         }
       }
     };
@@ -204,17 +200,17 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
     };
-  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio, maxTimeReached]);
+  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio]);
 
   useEffect(() => {
-    if (audioRef.current && isUnlocked && !showModuleBreak && !isAudioLoading) {
+    if (audioRef.current && isUnlocked && !showModuleBreak) {
       if (isPlaying) {
         audioRef.current.play().catch(() => setIsPlaying(false));
       } else {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying, isUnlocked, showModuleBreak, isAudioLoading]);
+  }, [isPlaying, isUnlocked, showModuleBreak]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -266,9 +262,8 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
 
   const handleSkipForward = () => {
     if (audioRef.current) {
-      // Restriction: Cannot skip beyond what has already been heard
-      const targetTime = Math.min(maxTimeReached, audioRef.current.currentTime + 10);
-      if (targetTime <= audioRef.current.currentTime && audioRef.current.currentTime + 10 > maxTimeReached) {
+      const targetTime = Math.min(maxTimeReachedRef.current, audioRef.current.currentTime + 10);
+      if (targetTime <= audioRef.current.currentTime && audioRef.current.currentTime + 10 > maxTimeReachedRef.current) {
         toast({
           variant: "destructive",
           title: "Strategic Restriction",
@@ -344,9 +339,9 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       </div>
 
       {!isUnlocked && (
-        <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-6 space-y-6">
+        <div className="absolute inset-0 bg-slate-950 z-[60] flex flex-col items-center justify-center p-6 text-center">
           {!showLogin ? (
-            <div className="flex flex-col items-center justify-center space-y-6 animate-in fade-in zoom-in duration-700 max-w-lg w-full text-center">
+            <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
                 EXCLUSIVE ACCESS
               </span>
@@ -358,7 +353,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                 <Play className="h-10 w-10 md:h-12 md:w-12 fill-current translate-x-1" />
               </div>
               
-              <p className="text-blue-100/60 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">
+              <p className="text-blue-100/60 text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em] leading-relaxed">
                 Reclaim your identity. <span className="text-secondary">Build your authority.</span>
               </p>
             </div>
@@ -369,8 +364,8 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
                   <Key className="h-7 w-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Course Access</h3>
-                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Verify Exclusive Entry</p>
+                  <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic text-center">Course Access</h3>
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">Verify Exclusive Entry</p>
                 </div>
               </div>
               <form onSubmit={handleUnlock} className="space-y-4">
@@ -453,7 +448,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
           </div>
           
           <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 space-y-4 bg-slate-900 pointer-events-auto">
-            <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden cursor-pointer">
+            <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden">
               <div 
                 className="absolute top-0 left-0 h-full bg-secondary transition-all duration-300" 
                 style={{ width: `${progress}%` }} 
