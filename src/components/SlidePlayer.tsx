@@ -112,6 +112,8 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   // Save progress whenever slide changes
   useEffect(() => {
     localStorage.setItem(`academy-slide-progress-${courseId}`, currentSlide.toString());
+    // Trigger progress update for navbar/portal components
+    window.dispatchEvent(new Event('academy-progress-update'));
   }, [currentSlide, courseId]);
 
   useEffect(() => {
@@ -198,10 +200,26 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
 
     const handleEnded = () => {
       setIsSlideFinished(true);
+      
+      // Auto-completion handling
       if (currentSlide === SLIDE_COUNT) {
         localStorage.setItem(`academy-completed-${courseId}`, "true");
         window.dispatchEvent(new Event('academy-progress-update'));
         toast({ title: "Masterclass Complete", description: "You have finished all clinical modules." });
+        setIsPlaying(false);
+      } else {
+        // AUTOPLAY: If it's the end of a module, show the break. Otherwise, advance automatically.
+        if (currentSlide === currentModule.end) {
+          setIsPlaying(false);
+          setShowModuleBreak(true);
+          updateProgress(currentModule.id + 1);
+        } else {
+          // Automatic advance to next slide
+          setCurrentSlide(prev => prev + 1);
+          setProgress(0);
+          setIsSlideLoaded(false);
+          // Audio will load and play via the currentSlide effect
+        }
       }
     };
 
@@ -223,7 +241,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
     };
-  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio, courseId]);
+  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio, courseId, currentModule.end, currentModule.id, updateProgress]);
 
   useEffect(() => {
     if (audioRef.current && isUnlocked && !showModuleBreak) {
@@ -503,7 +521,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                   </Button>
                 </div>
 
-                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT || !isSlideFinished}>
+                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT || (!isSlideFinished && !isPlaying)}>
                   <ChevronRight className="h-6 w-6" />
                 </Button>
                 
