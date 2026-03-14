@@ -10,25 +10,15 @@ import {
   Key, 
   ExternalLink, 
   Loader2, 
-  Calendar, 
-  User, 
   ChevronDown, 
-  Clock, 
-  BadgeCheck,
-  BookOpen,
-  CheckCircle2,
-  TrendingUp,
-  ArrowRight
+  BadgeCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
 import { toast } from '@/hooks/use-toast';
 import { formatDistanceToNow } from 'date-fns';
-import { courses } from '@/lib/courses';
 import {
   Sheet,
   SheetContent,
@@ -65,7 +55,6 @@ export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isVerifyOpen, setIsVerifyOpen] = useState(false);
-  const [isProgressOpen, setIsProgressOpen] = useState(false);
   const [tempId, setTempId] = useState('');
   const { isVerified, verify, logout, userData, academyId, isLoading } = useAcademyAuth();
 
@@ -95,18 +84,6 @@ export function Navbar() {
   const userInitials = userData?.name
     ? userData.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2)
     : '??';
-
-  const getCourseProgress = (courseId: string, totalSlides: number) => {
-    if (typeof window === 'undefined') return 0;
-    const savedSlide = localStorage.getItem(`academy-slide-progress-${courseId}`);
-    const isCompleted = localStorage.getItem(`academy-completed-${courseId}`) === "true";
-    
-    if (isCompleted) return 100;
-    if (!savedSlide) return 0;
-    
-    const currentSlide = parseInt(savedSlide, 10);
-    return Math.round((currentSlide / totalSlides) * 100);
-  };
 
   return (
     <nav className="w-full border-b bg-white px-4 md:px-8 z-50 sticky top-0">
@@ -176,18 +153,7 @@ export function Navbar() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-primary/5 mx-2" />
-                  <div className="p-3 space-y-3">
-                    <Button 
-                      onClick={() => setIsProgressOpen(true)}
-                      className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-primary/5 text-primary flex items-center justify-between px-4 transition-all"
-                    >
-                      <div className="flex items-center gap-3">
-                        <TrendingUp className="h-4 w-4" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">My Progress</span>
-                      </div>
-                      <ChevronDown className="h-3 w-3 -rotate-90 opacity-40" />
-                    </Button>
-
+                  <div className="p-3">
                     <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
                       <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
@@ -265,86 +231,6 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Progress Dialog */}
-        <Dialog open={isProgressOpen} onOpenChange={setIsProgressOpen}>
-          <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] p-0 overflow-hidden">
-            <div className="bg-primary p-8 text-white relative">
-              <div className="absolute top-0 right-0 w-32 h-full bg-white/5 skew-x-12 translate-x-10"></div>
-              <DialogHeader className="relative z-10 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/20">
-                    <TrendingUp className="h-6 w-6 text-secondary" />
-                  </div>
-                  <div className="flex flex-col text-left">
-                    <DialogTitle className="text-2xl font-black uppercase tracking-tighter italic">My Learning Portal</DialogTitle>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-200">Clinical Advancement Tracking</p>
-                  </div>
-                </div>
-              </DialogHeader>
-            </div>
-            
-            <div className="p-8 space-y-6 bg-white">
-              <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                {courses.map((course) => {
-                  const progress = getCourseProgress(course.id, course.totalSlides);
-                  const isCompleted = progress === 100;
-                  
-                  return (
-                    <div key={course.id} className="p-6 rounded-[2rem] border border-primary/5 bg-slate-50/50 space-y-4 group transition-all hover:border-primary/20">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="space-y-1 min-w-0">
-                          <h4 className="text-sm font-black text-primary uppercase tracking-tight leading-tight italic truncate">
-                            {course.title}
-                          </h4>
-                          <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                            {course.category} Module
-                          </p>
-                        </div>
-                        {isCompleted ? (
-                          <div className="h-10 w-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm animate-in zoom-in">
-                            <CheckCircle2 className="h-5 w-5" />
-                          </div>
-                        ) : (
-                          <div className="text-right">
-                            <span className="text-xs font-black text-primary italic">{progress}%</span>
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                          <div 
-                            className={cn(
-                              "h-full transition-all duration-1000 ease-out",
-                              isCompleted ? "bg-emerald-500" : "bg-primary"
-                            )}
-                            style={{ width: `${progress}%` }}
-                          ></div>
-                        </div>
-                        <div className="flex items-center justify-between text-[8px] font-black uppercase tracking-widest text-muted-foreground/60">
-                          <span>Progress Status</span>
-                          <span>{isCompleted ? 'Module Certified' : `${progress}% Complete`}</span>
-                        </div>
-                      </div>
-
-                      <Link href={`/courses/${course.id}`} onClick={() => setIsProgressOpen(false)}>
-                        <Button variant="ghost" className="w-full h-10 rounded-xl mt-2 text-[9px] font-black uppercase tracking-widest text-primary hover:bg-white border border-transparent hover:border-primary/10 group-hover:bg-white">
-                          {isCompleted ? "Review Masterclass" : "Resume Learning"} <ArrowRight className="ml-2 h-3 w-3" />
-                        </Button>
-                      </Link>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-3">
-                <ShieldCheck className="h-4 w-4 text-secondary" />
-                <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Verified Academic Records</p>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
         <div className="md:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
@@ -404,15 +290,6 @@ export function Navbar() {
                       {link.label}
                     </Link>
                   ))}
-                  {isVerified && (
-                    <Button 
-                      onClick={() => { setIsOpen(false); setIsProgressOpen(true); }}
-                      variant="ghost"
-                      className="text-sm font-black p-4 h-auto rounded-2xl transition-all uppercase tracking-widest flex items-center justify-start gap-4 text-muted-foreground hover:bg-slate-50"
-                    >
-                      <TrendingUp className="h-4 w-4" /> My Progress
-                    </Button>
-                  )}
                 </div>
 
                 {!isVerified ? (
