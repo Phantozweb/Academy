@@ -16,7 +16,9 @@ import {
   CheckCircle2,
   ArrowRight,
   Volume2,
-  VolumeX
+  VolumeX,
+  RotateCcw,
+  RotateCw
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -88,6 +90,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
   const [membershipId, setMembershipId] = useState('');
   const [showModuleBreak, setShowModuleBreak] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [maxTimeReached, setMaxTimeReached] = useState(0);
   
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -163,6 +166,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     if (!isUnlocked || showModuleBreak) return;
     
     setIsAudioLoading(!cacheRef.current.has(currentSlide));
+    setMaxTimeReached(0); // Reset progress restriction on slide change
     
     loadAudio(currentSlide).then(() => {
       setIsAudioLoading(false);
@@ -182,6 +186,10 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       if (audio.duration) {
         setProgress((audio.currentTime / audio.duration) * 100);
         setCurrentTime(audio.currentTime);
+        // Track the furthest point reached in the current slide to prevent skipping ahead
+        if (audio.currentTime > maxTimeReached) {
+          setMaxTimeReached(audio.currentTime);
+        }
       }
     };
     const handleLoadedMetadata = () => {
@@ -196,7 +204,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
     };
-  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio]);
+  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio, maxTimeReached]);
 
   useEffect(() => {
     if (audioRef.current && isUnlocked && !showModuleBreak && !isAudioLoading) {
@@ -247,6 +255,27 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
+    }
+  };
+
+  const handleSkipBack = () => {
+    if (audioRef.current) {
+      audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 10);
+    }
+  };
+
+  const handleSkipForward = () => {
+    if (audioRef.current) {
+      // Restriction: Cannot skip beyond what has already been heard
+      const targetTime = Math.min(maxTimeReached, audioRef.current.currentTime + 10);
+      if (targetTime <= audioRef.current.currentTime && audioRef.current.currentTime + 10 > maxTimeReached) {
+        toast({
+          variant: "destructive",
+          title: "Strategic Restriction",
+          description: "Forward skipping is restricted to heard content only.",
+        });
+      }
+      audioRef.current.currentTime = targetTime;
     }
   };
 
@@ -403,7 +432,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             <div className="flex flex-col gap-2 text-left">
               <div className="flex gap-2">
                 <Badge className="bg-primary text-white font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">Module {currentModule.id}</Badge>
-                <Badge className="bg-white/10 text-secondary border border-secondary/30 font-black tracking-widest text-[8px] md:text-[10px] px-3 py-0.5 rounded-full uppercase">EXCLUSIVE ACCESS</Badge>
               </div>
               <h4 className="text-white font-black uppercase text-[10px] md:text-xs tracking-tighter italic drop-shadow-md">
                 {currentModule.title}
@@ -432,11 +460,21 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
               />
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2 md:gap-4">
                 <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handlePrev} disabled={currentSlide === 1}>
                   <ChevronLeft className="h-6 w-6" />
                 </Button>
+                
+                <div className="flex items-center gap-1">
+                  <Button size="icon" variant="ghost" className="text-white/60 hover:text-white h-10 w-10" onClick={handleSkipBack}>
+                    <RotateCcw className="h-5 w-5" />
+                  </Button>
+                  <Button size="icon" variant="ghost" className="text-white/60 hover:text-white h-10 w-10" onClick={handleSkipForward}>
+                    <RotateCw className="h-5 w-5" />
+                  </Button>
+                </div>
+
                 <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT}>
                   <ChevronRight className="h-6 w-6" />
                 </Button>
