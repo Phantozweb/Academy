@@ -647,7 +647,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                               </div>
                               <span className="text-sm font-black text-secondary uppercase tracking-tight italic">{title}</span>
                             </div>
-                            {description && <span className="text-xs font-medium text-slate-300 leading-relaxed">{description}</span>}
+                            {description && <span className="text-xs font-medium text-slate-300 length-relaxed">{description}</span>}
                           </div>
                         );
                       })}
@@ -738,8 +738,10 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 <CardHeader className="bg-primary text-white p-10 text-center space-y-4">
                   <div className="text-5xl font-black text-secondary uppercase italic">Free</div>
                   <div className="pt-6 border-t border-white/10">
-                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Launch Countdown</p>
-                    <CountdownTimer />
+                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Academic Access</p>
+                    <div className="text-white text-xs font-black uppercase tracking-widest py-2 bg-white/5 rounded-xl border border-white/10">
+                      Standard Availability
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="p-10 space-y-8">
@@ -754,8 +756,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   <div className="space-y-5">
                     {[
                       { icon: <Award className="h-4 w-4" />, label: "Certification", val: "Professional" },
-                      { icon: <Calendar className="h-4 w-4" />, label: "Starts On", val: "March 28, 2026" },
-                      { icon: <FileText className="h-4 w-4" />, label: "Resource Kit", val: "Included" }
+                      { icon: <FileText className="h-4 w-4" />, label: "Resource Kit", val: "Included" },
+                      { icon: <ShieldCheck className="h-4 w-4" />, label: "Validation", val: "Verified" }
                     ].map((item, idx) => (
                       <div key={idx} className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground flex items-center gap-3 font-bold">

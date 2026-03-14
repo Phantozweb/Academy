@@ -21,7 +21,8 @@ import {
   RotateCcw,
   ExternalLink,
   User,
-  ShieldCheck
+  ShieldCheck,
+  Clock
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -32,10 +33,10 @@ const M1_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslin
 const COMMON_AUDIO_BASE_URL = 'https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/m2';
 
 const MODULES = [
-  { id: 1, start: 1, end: 11, title: "The Identity Crisis Behind the Phoropter" },
-  { id: 2, start: 12, end: 21, title: "The Invisible Profession Problem" },
-  { id: 3, start: 22, end: 31, title: "Building Professional Authority" },
-  { id: 4, start: 32, end: 41, title: "Visibility Strategy for Optometrists" }
+  { id: 1, start: 1, end: 11, title: "The Identity Crisis Behind the Phoropter", totalDuration: "15:00" },
+  { id: 2, start: 12, end: 21, title: "The Invisible Profession Problem", totalDuration: "15:00" },
+  { id: 3, start: 22, end: 31, title: "Building Professional Authority", totalDuration: "15:00" },
+  { id: 4, start: 32, end: 41, title: "Visibility Strategy for Optometrists", totalDuration: "15:00" }
 ];
 
 const getAudioConfig = (index: number) => {
@@ -218,7 +219,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
           setCurrentSlide(prev => prev + 1);
           setProgress(0);
           setIsSlideLoaded(false);
-          // Audio will load and play via the currentSlide effect
         }
       }
     };
@@ -339,13 +339,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     }
   };
 
-  const formatTime = (time: number) => {
-    if (isNaN(time)) return "00:00";
-    const mins = Math.floor(time / 60);
-    const secs = Math.floor(time % 60);
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
   return (
     <div 
       ref={playerRef} 
@@ -375,7 +368,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
           {!showLogin ? (
             <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
-                EXCLUSIVE ACCESS
+                ACADEMY ACCESS
               </span>
               
               <div 
@@ -534,9 +527,10 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
               
               <div className="flex items-center gap-4">
                 <div className="text-white text-[10px] font-black bg-white/10 px-5 py-2 rounded-xl uppercase tracking-[0.2em] italic border border-white/5 flex items-center gap-3">
-                  <span className="text-secondary">{formatTime(currentTime)}</span>
+                  <Clock className="h-3 w-3 text-secondary" />
+                  <span className="text-secondary">Module Duration</span>
                   <span className="opacity-40">/</span>
-                  <span>{formatTime(totalDuration)}</span>
+                  <span>{currentModule.totalDuration}</span>
                 </div>
               </div>
             </div>

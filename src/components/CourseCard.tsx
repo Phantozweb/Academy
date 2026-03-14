@@ -6,7 +6,7 @@ import { Course } from '@/lib/courses';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Clock, ArrowRight, Calendar, Award } from 'lucide-react';
+import { Clock, ArrowRight, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function CourseCard({ course }: { course: Course }) {
@@ -54,7 +54,7 @@ export function CourseCard({ course }: { course: Course }) {
             </Button>
           </Link>
           <div className="flex items-center justify-center gap-2 text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest">
-            <Calendar className="h-3.5 w-3.5" /> Next Intake: March 28
+            <Award className="h-3.5 w-3.5" /> Professional Academy Content
           </div>
         </div>
       </div>
