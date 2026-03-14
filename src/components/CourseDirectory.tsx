@@ -19,12 +19,12 @@ export function CourseDirectory() {
 
   return (
     <div className="space-y-10 w-full max-w-full">
-      <div className="bg-white p-6 md:p-8 rounded-[2rem] shadow-xl border border-primary/5 w-full flex justify-center">
+      <div className="bg-white p-4 md:p-6 rounded-[2rem] shadow-xl border border-primary/5 w-full flex justify-center">
         <div className="relative w-full max-w-2xl">
           <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-primary/40" />
           <Input
             placeholder="Search masterclasses by title or clinical topic..."
-            className="pl-14 h-16 bg-slate-50 border-primary/5 rounded-2xl font-bold placeholder:text-muted-foreground/50 w-full focus:bg-white transition-all text-base shadow-inner"
+            className="pl-14 h-14 bg-slate-50 border-primary/5 rounded-2xl font-bold placeholder:text-muted-foreground/50 w-full focus:bg-white transition-all text-base shadow-inner"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -32,7 +32,7 @@ export function CourseDirectory() {
       </div>
 
       {filteredCourses.length > 0 ? (
-        <div className="flex flex-col gap-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
           {filteredCourses.map(course => (
             <CourseCard key={course.id} course={course} />
           ))}

@@ -8,18 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { SlidePlayer } from '@/components/SlidePlayer';
-import { CountdownTimer } from '@/components/CountdownTimer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { 
@@ -29,20 +18,17 @@ import {
   CheckCircle2, 
   FileText,
   Award,
-  Calendar,
   Target,
   BookOpen,
   Info,
   Layers,
-  Sparkles,
-  AlertCircle,
-  Send,
-  Check,
   ShieldCheck,
-  Lock,
+  Check,
   Download,
   Loader2,
-  BadgeCheck
+  BadgeCheck,
+  Lock,
+  AlertCircle
 } from 'lucide-react';
 import { sendReservationToDiscord } from '@/app/actions/push-marketing';
 import { useAcademyAuth } from '@/hooks/use-academy-auth';
@@ -64,7 +50,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [certMeta, setCertMeta] = useState<{ id: string; date: string } | null>(null);
   const certRef = useRef<HTMLDivElement>(null);
 
-  // Initialize certificate meta on mount to avoid hydration mismatch
   useEffect(() => {
     setCertMeta({
       id: `FL-${new Date().getFullYear()}-OPT-${Math.floor(100 + Math.random() * 900)}`,
@@ -82,7 +67,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     const progressData = JSON.parse(localStorage.getItem(key) || '{"unlocked": [1]}');
     setUnlockedModules(progressData.unlocked);
 
-    // Check if course is actually completed
     const completionFlag = localStorage.getItem(`academy-completed-${course.id}`);
     if (completionFlag === "true") {
       setIsCourseComplete(true);
@@ -105,7 +89,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     setIsClaiming(true);
     try {
       const canvas = await html2canvas(certRef.current, {
-        scale: 3, // High quality scale
+        scale: 3,
         useCORS: true,
         backgroundColor: '#fcfcfc',
         logging: false,
@@ -133,96 +117,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     }
   };
 
-  async function handleReservation(e: React.FormEvent) {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    if (!("Notification" in window)) {
-      toast({
-        variant: "destructive",
-        title: "Unsupported Browser",
-        description: "Your browser doesn't support the Academy notification system.",
-      });
-      setIsSubmitting(false);
-      return;
-    }
-
-    const permission = await Notification.requestPermission();
-    
-    if (permission !== "granted") {
-      toast({
-        variant: "destructive",
-        title: "Permission Required",
-        description: "Please enable notifications to secure your professional profile.",
-      });
-      setIsSubmitting(false);
-      return;
-    }
-
-    const notificationId = `focus-${Math.random().toString(36).substring(2, 9)}`;
-
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      let pushSubscription = null;
-      
-      try {
-        pushSubscription = await registration.pushManager.getSubscription();
-        if (!pushSubscription) {
-          pushSubscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-          });
-        }
-      } catch (subErr) {
-        console.warn("Remote push subscription pending:", subErr);
-      }
-
-      await sendReservationToDiscord({
-        name: formData.name,
-        email: formData.email,
-        courseTitle: course.title,
-        subscription: pushSubscription ? pushSubscription.toJSON() : null,
-        notificationId: notificationId
-      });
-
-      setTimeout(async () => {
-        setIsSubmitting(false);
-        setIsReserved(true);
-        
-        const title = "Focuslinks Academy 🎓";
-        const options = {
-          body: `PROFILE SYNCED: Your professional status for "${course.title}" is confirmed.`,
-          icon: "https://picsum.photos/seed/focus-logo/256/256",
-          badge: "https://picsum.photos/seed/focus-badge/128/128",
-          tag: "academy-launch-reservation",
-          requireInteraction: true,
-          data: {
-            url: window.location.origin + '/courses',
-            notificationId: notificationId
-          }
-        };
-
-        if (registration && 'showNotification' in registration) {
-          await registration.showNotification(title, options);
-        } else {
-          new Notification(title, options);
-        }
-
-        toast({
-          title: "Profile Verified!",
-          description: "Welcome to the Academy learning path.",
-        });
-      }, 3000);
-
-    } catch (err) {
-      setIsSubmitting(false);
-      toast({
-        variant: "destructive",
-        title: "Connection Failed",
-        description: "Could not sync with Academy servers.",
-      });
-    }
-  }
-
   const studentName = userData?.name || 'Verified Professional';
   const completionDate = certMeta?.date || '...';
   const credentialId = certMeta?.id || '...';
@@ -244,7 +138,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             fontFamily: "'Montserrat', sans-serif"
           }}
         >
-          {/* Certificate Inline Styles for Capture */}
           <style>{`
             @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&family=Cinzel:wght@600;700&display=swap');
             .cert-color-bar {
@@ -767,10 +660,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       </div>
                     ))}
                   </div>
-                  
-                  <p className="text-[9px] font-black uppercase tracking-widest text-center text-muted-foreground/40">
-                    Verified Optometrist Education <br /> Secured by Focuslinks Academy
-                  </p>
                 </CardContent>
               </Card>
             </div>
