@@ -43,14 +43,14 @@ export default function Home() {
             
             <div className="space-y-4">
               <h1 className="text-5xl md:text-8xl font-black leading-[0.9] uppercase tracking-tighter">
-                Redefining the <br />
-                <span className="text-secondary italic">Modern</span> <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">Optometrist</span>
+                Master the <br />
+                <span className="text-secondary italic">Long Game</span> <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">Elevate Your Authority</span>
               </h1>
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              Get <span className="text-secondary">Exclusive Access</span> to the premier clinical masterclass on identity and authority. Designed for the leaders of eye care.
+              Join an exclusive circle of eye care leaders. Gain immediate access to the masterclass that transforms <span className="text-secondary">professional visibility</span> into recognized clinical authority.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
