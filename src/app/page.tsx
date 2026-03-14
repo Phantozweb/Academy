@@ -38,7 +38,7 @@ export default function Home() {
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              Master the art of clinical authority and professional visibility. The premier learning environment for eye care leaders.
+              Get <span className="text-secondary">Exclusive Access</span> to the masterclass on clinical authority and professional visibility. The premier learning environment for eye care leaders.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
@@ -80,7 +80,7 @@ export default function Home() {
             <div className="flex-1 space-y-4 text-center md:text-left">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
                 <Badge className="bg-secondary text-secondary-foreground font-black uppercase tracking-widest text-[10px] px-4 py-1">
-                  NEW RELEASE
+                  EXCLUSIVE ACCESS
                 </Badge>
                 <span className="text-blue-200 text-[10px] font-black uppercase tracking-[0.2em]">Master the Long Game</span>
               </div>
@@ -199,7 +199,7 @@ export default function Home() {
               Invest in your <br /> <span className="text-secondary italic">Career Development</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our founding curriculum and lead the way in clinical excellence and professional authority.
+              Enroll in our founding class and lead the way in clinical excellence and professional authority with exclusive access.
             </p>
           </div>
           

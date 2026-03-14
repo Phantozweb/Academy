@@ -23,7 +23,7 @@ export default function CoursesPage() {
             </h1>
             
             <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed font-medium">
-              Advance your clinical career with specialized modules designed exclusively for the modern optometrist community.
+              Advance your clinical career with <span className="text-secondary">Exclusive Access</span> to specialized modules designed for eye care leaders.
             </p>
             
             <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-4">

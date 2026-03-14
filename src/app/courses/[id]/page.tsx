@@ -144,7 +144,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         
         const title = "Focuslinks Academy 🎓";
         const options = {
-          body: `SPOT SECURED: Your founding access for "${course.title}" is confirmed. Check back March 28!`,
+          body: `SPOT SECURED: Your exclusive access for "${course.title}" is confirmed. Check back March 28!`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
           image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
@@ -168,7 +168,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         }
 
         toast({
-          title: "Reservation Verified!",
+          title: "Access Verified!",
           description: "Welcome to the Founding Intake. Check your system alerts.",
         });
       }, 5000);
@@ -202,7 +202,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                 MASTERCLASS
               </Badge>
               <Badge variant="outline" className="border-blue-400/30 text-blue-100 font-bold uppercase tracking-[0.2em] text-[10px]">
-                Professional Series
+                Exclusive Access
               </Badge>
             </div>
             
@@ -398,9 +398,9 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       {!isReserved ? (
                         <>
                           <DialogHeader className="space-y-3">
-                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Secure Founding Access</DialogTitle>
+                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Secure Exclusive Access</DialogTitle>
                             <DialogDescription className="text-muted-foreground font-medium">
-                              Register to secure free access before the March 28 launch. We'll notify you via your browser as soon as the doors open.
+                              Register to secure free access for the founding class before the March 28 launch. We'll notify you as soon as the doors open.
                             </DialogDescription>
                           </DialogHeader>
                           <form onSubmit={handleReservation} className="space-y-6 py-4">
