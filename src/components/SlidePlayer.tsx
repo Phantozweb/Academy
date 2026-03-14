@@ -19,7 +19,6 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
-  RotateCw,
   ExternalLink,
   User,
   ShieldCheck
@@ -93,6 +92,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const [membershipId, setMembershipId] = useState('');
   const [showModuleBreak, setShowModuleBreak] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [isSlideFinished, setIsSlideFinished] = useState(false);
   
   const { isVerified, verify, isLoading: isAuthLoading, userData } = useAcademyAuth();
   const isUnlocked = isVerified;
@@ -100,7 +100,19 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
-  const maxTimeReachedRef = useRef<number>(0);
+
+  // Load saved progress on mount
+  useEffect(() => {
+    const savedSlide = localStorage.getItem(`academy-slide-progress-${courseId}`);
+    if (savedSlide) {
+      setCurrentSlide(parseInt(savedSlide, 10));
+    }
+  }, [courseId]);
+
+  // Save progress whenever slide changes
+  useEffect(() => {
+    localStorage.setItem(`academy-slide-progress-${courseId}`, currentSlide.toString());
+  }, [currentSlide, courseId]);
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -172,7 +184,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     if (!isUnlocked || showModuleBreak) return;
     
     setIsAudioLoading(!cacheRef.current.has(currentSlide));
-    maxTimeReachedRef.current = 0; 
+    setIsSlideFinished(false);
     
     loadAudio(currentSlide).then(() => {
       setIsAudioLoading(false);
@@ -184,14 +196,19 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const handleEnded = () => handleNext();
+    const handleEnded = () => {
+      setIsSlideFinished(true);
+      if (currentSlide === SLIDE_COUNT) {
+        localStorage.setItem(`academy-completed-${courseId}`, "true");
+        window.dispatchEvent(new Event('academy-progress-update'));
+        toast({ title: "Masterclass Complete", description: "You have finished all clinical modules." });
+      }
+    };
+
     const handleTimeUpdate = () => {
       if (audio.duration) {
         setProgress((audio.currentTime / audio.duration) * 100);
         setCurrentTime(audio.currentTime);
-        if (audio.currentTime > maxTimeReachedRef.current) {
-          maxTimeReachedRef.current = audio.currentTime;
-        }
       }
     };
     const handleLoadedMetadata = () => {
@@ -206,7 +223,7 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
     };
-  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio]);
+  }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio, courseId]);
 
   useEffect(() => {
     if (audioRef.current && isUnlocked && !showModuleBreak) {
@@ -225,6 +242,15 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   }, [isMuted]);
 
   const handleNext = () => {
+    if (!isSlideFinished && currentSlide < SLIDE_COUNT) {
+      toast({
+        variant: "destructive",
+        title: "Clinical Protocol",
+        description: "Please complete the current module before proceeding.",
+      });
+      return;
+    }
+
     if (currentSlide === currentModule.end && currentSlide < SLIDE_COUNT) {
       setIsPlaying(false);
       setShowModuleBreak(true);
@@ -240,10 +266,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
-    } else {
-      setIsPlaying(false);
-      setProgress(100);
-      toast({ title: "Masterclass Complete", description: "All modules finished!" });
     }
   };
 
@@ -263,20 +285,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const handleSkipBack = () => {
     if (audioRef.current) {
       audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 10);
-    }
-  };
-
-  const handleSkipForward = () => {
-    if (audioRef.current) {
-      const targetTime = Math.min(maxTimeReachedRef.current, audioRef.current.currentTime + 10);
-      if (targetTime <= audioRef.current.currentTime && audioRef.current.currentTime + 10 > maxTimeReachedRef.current) {
-        toast({
-          variant: "destructive",
-          title: "Strategic Restriction",
-          description: "Forward skipping is restricted to heard content only.",
-        });
-      }
-      audioRef.current.currentTime = targetTime;
     }
   };
 
@@ -493,12 +501,9 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                   <Button size="icon" variant="ghost" className="text-white/60 hover:text-white h-10 w-10" onClick={handleSkipBack}>
                     <RotateCcw className="h-5 w-5" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="text-white/60 hover:text-white h-10 w-10" onClick={handleSkipForward}>
-                    <RotateCw className="h-5 w-5" />
-                  </Button>
                 </div>
 
-                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT}>
+                <Button size="icon" variant="ghost" className="text-white bg-white/5 hover:bg-white/10 h-10 w-10 md:h-12 md:w-12 rounded-xl" onClick={handleNext} disabled={currentSlide === SLIDE_COUNT || !isSlideFinished}>
                   <ChevronRight className="h-6 w-6" />
                 </Button>
                 

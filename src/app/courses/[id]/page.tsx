@@ -58,6 +58,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
   const [isReserved, setIsReserved] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '' });
   const [unlockedModules, setUnlockedModules] = useState<number[]>([1]);
+  const [isCourseComplete, setIsCourseComplete] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
   const [hasClaimed, setHasClaimed] = useState(false);
   const [certMeta, setCertMeta] = useState<{ id: string; date: string } | null>(null);
@@ -80,6 +81,12 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     const key = `academy-progress-${course.id}`;
     const progressData = JSON.parse(localStorage.getItem(key) || '{"unlocked": [1]}');
     setUnlockedModules(progressData.unlocked);
+
+    // Check if course is actually completed
+    const completionFlag = localStorage.getItem(`academy-completed-${course.id}`);
+    if (completionFlag === "true") {
+      setIsCourseComplete(true);
+    }
   }, [course]);
 
   useEffect(() => {
@@ -87,11 +94,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
     window.addEventListener('academy-progress-update', checkProgress);
     return () => window.removeEventListener('academy-progress-update', checkProgress);
   }, [checkProgress]);
-
-  const isCourseComplete = useMemo(() => {
-    if (!course) return false;
-    return isVerified; 
-  }, [course, isVerified]);
 
   if (!course) {
     notFound();
@@ -686,7 +688,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                 ) : isCourseComplete ? (
                                   <>Claim My Certificate <Award className="ml-2 h-5 w-5" /></>
                                 ) : (
-                                  <>Verify Access to Unlock <Lock className="ml-2 h-4 w-4" /></>
+                                  <>Complete All Modules to Unlock <Lock className="ml-2 h-4 w-4" /></>
                                 )}
                               </Button>
                               {!userData && (
@@ -696,7 +698,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                               )}
                               {isVerified && !isCourseComplete && (
                                 <p className="text-[10px] font-black text-secondary uppercase tracking-widest text-center md:text-left flex items-center gap-1">
-                                  <BadgeCheck className="h-3 w-3" /> Test Mode: Instant Unlock Active
+                                  <BadgeCheck className="h-3 w-3" /> Status: Progress Recorded
                                 </p>
                               )}
                             </div>
@@ -707,7 +709,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                                   <Check className="h-6 w-6 stroke-[3px]" />
                                 </div>
                                 <div className="space-y-0.5">
-                                  <p className="text-sm font-black text-emerald-900 uppercase tracking-tight">Access Verified</p>
+                                  <p className="text-sm font-black text-emerald-900 uppercase tracking-tight">Course Completed</p>
                                   <p className="text-xs font-medium text-emerald-700">Certificate has been downloaded for your records.</p>
                                 </div>
                               </div>
