@@ -81,8 +81,7 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
       isExpanded ? "p-10 rounded-[2.5rem] space-y-8" : "p-8 rounded-[2rem]"
     )}>
       <div className={cn(
-        "flex flex-col items-center gap-6 text-center w-full",
-        isExpanded && "items-center"
+        "flex flex-col items-center gap-6 text-center w-full"
       )}>
         <div className="space-y-2">
           <div className="flex items-center justify-center gap-2">
@@ -97,27 +96,34 @@ export function FeedbackBox({ courseId }: { courseId: string }) {
         </div>
         
         <div className="flex items-center justify-center gap-3">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <button
-              key={star}
-              onMouseEnter={() => setHover(star)}
-              onMouseLeave={() => setHover(0)}
-              onClick={() => handleStarClick(star)}
-              className={cn(
-                "p-1 transition-all focus:outline-none",
-                !isVerified ? "cursor-not-allowed opacity-40" : "hover:scale-110 active:scale-95"
-              )}
-            >
-              <Star 
+          {[1, 2, 3, 4, 5].map((star) => {
+            const isSelected = rating >= star;
+            const isHovered = hover >= star;
+            
+            return (
+              <button
+                key={star}
+                onMouseEnter={() => setHover(star)}
+                onMouseLeave={() => setHover(0)}
+                onClick={() => handleStarClick(star)}
                 className={cn(
-                  "h-12 w-12 md:h-16 md:w-16 transition-colors",
-                  (hover || rating) >= star 
-                    ? "fill-secondary text-secondary" 
-                    : "text-slate-100 fill-slate-50"
-                )} 
-              />
-            </button>
-          ))}
+                  "p-1 transition-all focus:outline-none",
+                  !isVerified ? "cursor-not-allowed opacity-40" : "hover:scale-110 active:scale-95"
+                )}
+              >
+                <Star 
+                  className={cn(
+                    "h-12 w-12 md:h-16 md:w-16 transition-all duration-300",
+                    isSelected 
+                      ? "fill-[#D4AF37] text-[#D4AF37]" // Gold when selected
+                      : isHovered 
+                        ? "fill-primary text-primary scale-110" // Blue fill on hover
+                        : "text-primary fill-primary/5" // Blue outline standout default
+                  )} 
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
 
