@@ -38,7 +38,7 @@ export default function Home() {
           <div className="max-w-4xl space-y-8">
             <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 text-white shadow-2xl">
               <Sparkles className="h-4 w-4 text-secondary animate-pulse" />
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Exclusive Academy Access</span>
+              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Verified Academy Access</span>
             </div>
             
             <div className="space-y-4">
@@ -50,7 +50,7 @@ export default function Home() {
             </div>
 
             <p className="text-lg md:text-2xl text-blue-100/70 leading-relaxed max-w-2xl font-medium">
-              The premier clinical portal for <span className="text-secondary italic">optometrists</span>. Explore specialized modules on identity, authority, and professional visibility. Join an exclusive circle of leaders mastering the future of eye care.
+              The premier clinical portal for <span className="text-secondary italic">optometrists</span>. Explore specialized modules on identity, authority, and professional visibility. Join a circle of leaders mastering the future of eye care.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-5 pt-6">
@@ -215,7 +215,7 @@ export default function Home() {
               Invest in your <br /> <span className="text-secondary italic">Clinical Future</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our exclusive intake and lead the future of professional excellence with Focuslinks Academy.
+              Enroll in the professional learning portal and lead the future of excellence with Focuslinks Academy.
             </p>
           </div>
           <div className="flex justify-center gap-6">

@@ -153,7 +153,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       toast({
         variant: "destructive",
         title: "Permission Required",
-        description: "Please enable notifications to secure your exclusive access.",
+        description: "Please enable notifications to secure your professional profile.",
       });
       setIsSubmitting(false);
       return;
@@ -190,7 +190,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         
         const title = "Focuslinks Academy 🎓";
         const options = {
-          body: `SPOT SECURED: Your exclusive access for "${course.title}" is confirmed. Check back March 28!`,
+          body: `PROFILE SYNCED: Your professional status for "${course.title}" is confirmed.`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
           tag: "academy-launch-reservation",
@@ -208,8 +208,8 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         }
 
         toast({
-          title: "Exclusive Access Verified!",
-          description: "Welcome to the Exclusive Intake.",
+          title: "Profile Verified!",
+          description: "Welcome to the Academy learning path.",
         });
       }, 3000);
 
@@ -218,7 +218,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       toast({
         variant: "destructive",
         title: "Connection Failed",
-        description: "Could not sync with Academy marketing servers.",
+        description: "Could not sync with Academy servers.",
       });
     }
   }
@@ -526,9 +526,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
               <Badge className="bg-secondary text-secondary-foreground font-black tracking-widest text-[10px] px-4 py-1 uppercase">
                 MASTERCLASS
               </Badge>
-              <Badge variant="outline" className="border-blue-400/30 text-blue-100 font-bold uppercase tracking-[0.2em] text-[10px]">
-                EXCLUSIVE ACCESS
-              </Badge>
             </div>
             
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] uppercase tracking-tighter">
@@ -739,7 +736,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             <div className="sticky top-24 space-y-6">
               <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
                 <CardHeader className="bg-primary text-white p-10 text-center space-y-4">
-                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Exclusive Access Offer</div>
                   <div className="text-5xl font-black text-secondary uppercase italic">Free</div>
                   <div className="pt-6 border-t border-white/10">
                     <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Launch Countdown</p>
@@ -747,11 +743,11 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   </div>
                 </CardHeader>
                 <CardContent className="p-10 space-y-8">
-                  <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-start gap-3">
-                    <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
-                    <p className="text-[10px] font-bold text-amber-900 leading-relaxed uppercase tracking-tight">
-                      Limited Time: Free access ends soon. Course moves to paid section after March 28 launch. 
-                      <span className="block mt-1 font-black underline italic">First come, first served.</span>
+                  <div className="bg-slate-50 border border-slate-100 p-4 rounded-2xl flex items-start gap-3">
+                    <AlertCircle className="h-5 w-5 text-primary/40 shrink-0" />
+                    <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight">
+                      This Academy module is currently available for professional review. 
+                      <span className="block mt-1 font-black underline italic">Full clinical access enabled.</span>
                     </p>
                   </div>
 
@@ -769,67 +765,6 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       </div>
                     ))}
                   </div>
-                  
-                  <Dialog open={isReserveOpen} onOpenChange={setIsReserveOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl font-black uppercase tracking-widest transition-transform hover:scale-[1.02]">
-                        Secure Exclusive Access
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px] rounded-[2rem]">
-                      {!isReserved ? (
-                        <>
-                          <DialogHeader className="space-y-3">
-                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter italic">Secure Exclusive Access</DialogTitle>
-                            <DialogDescription className="text-muted-foreground font-medium">
-                              Register to secure free access for the exclusive class before the March 28 launch. We'll notify you as soon as the doors open.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <form onSubmit={handleReservation} className="space-y-6 py-4">
-                            <div className="space-y-4">
-                              <div className="space-y-2">
-                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Full Name</Label>
-                                <Input 
-                                  placeholder="Dr. Jane Doe" 
-                                  required 
-                                  className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold"
-                                  value={formData.name}
-                                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Professional Email</Label>
-                                <Input 
-                                  type="email" 
-                                  placeholder="jane@clinic.com" 
-                                  required 
-                                  className="h-12 rounded-xl border-primary/10 bg-slate-50 font-bold"
-                                  value={formData.email}
-                                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                                />
-                              </div>
-                            </div>
-                            <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
-                              {isSubmitting ? "Syncing Identity..." : "Confirm My Access"} <Send className="ml-2 h-4 w-4" />
-                            </Button>
-                          </form>
-                        </>
-                      ) : (
-                        <div className="py-12 text-center space-y-6">
-                          <div className="h-20 w-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-in zoom-in duration-500">
-                            <Check className="h-10 w-10 stroke-[3px]" />
-                          </div>
-                          <div className="space-y-2">
-                            <h3 className="text-2xl font-black text-primary uppercase tracking-tighter italic">Access Secured</h3>
-                            <p className="text-muted-foreground font-medium">
-                              You are now a verified exclusive member. 
-                              <span className="block mt-2 font-bold text-secondary">A test alert has been sent to your browser.</span>
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </DialogContent>
-                  </Dialog>
                   
                   <p className="text-[9px] font-black uppercase tracking-widest text-center text-muted-foreground/40">
                     Verified Optometrist Education <br /> Secured by Focuslinks Academy
