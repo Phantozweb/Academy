@@ -312,29 +312,23 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
       {!isUnlocked && (
         <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-6">
           {!showLogin ? (
-            <div className="flex flex-col items-center justify-center space-y-12 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
-              <div className="text-center space-y-2">
-                <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
-                  Academy Masterclass
-                </p>
-                <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter italic leading-none">
+            <div className="flex flex-col items-center justify-center space-y-8 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
+              <div className="text-center">
+                <p className="text-[10px] md:text-sm font-black uppercase tracking-[0.4em] text-secondary">
                   FOUNDING ACCESS
-                </h2>
+                </p>
               </div>
               
               <div 
-                className="h-28 w-28 md:h-36 md:w-36 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
+                className="h-24 w-24 md:h-32 md:w-32 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
                 onClick={() => setShowLogin(true)}
               >
-                <Play className="h-12 w-12 md:h-16 md:w-16 fill-current translate-x-1" />
+                <Play className="h-10 w-10 md:h-14 md:w-14 fill-current translate-x-1" />
               </div>
               
-              <div className="text-center space-y-1">
-                <p className="text-blue-100/60 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] leading-relaxed">
+              <div className="text-center">
+                <p className="text-blue-100/60 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] leading-relaxed max-w-[280px]">
                   Reclaim your identity. <span className="text-secondary">Build your authority.</span>
-                </p>
-                <p className="text-white/20 text-[8px] font-bold uppercase tracking-widest">
-                  Strategic Webinar Environment
                 </p>
               </div>
             </div>
