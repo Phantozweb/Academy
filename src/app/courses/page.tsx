@@ -50,7 +50,7 @@ export default function CoursesPage() {
                <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter">Available Modules</h2>
             </div>
             <p className="text-muted-foreground font-medium max-w-xl">
-               Join our founding cohort and access evidence-based modules designed specifically for clinical leadership.
+               Join our founding class and access evidence-based modules designed specifically for clinical leadership.
             </p>
           </div>
           

@@ -102,7 +102,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
       toast({
         variant: "destructive",
         title: "Permission Required",
-        description: "Please enable notifications to secure your founding cohort spot.",
+        description: "Please enable notifications to secure your founding access.",
       });
       setIsSubmitting(false);
       return;
@@ -144,7 +144,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
         
         const title = "Focuslinks Academy 🎓";
         const options = {
-          body: `SPOT SECURED: Your founding cohort access for "${course.title}" is confirmed. Check back March 28!`,
+          body: `SPOT SECURED: Your founding access for "${course.title}" is confirmed. Check back March 28!`,
           icon: "https://picsum.photos/seed/focus-logo/256/256",
           badge: "https://picsum.photos/seed/focus-badge/128/128",
           image: "https://raw.githubusercontent.com/Phantozweb/focuslinks-assets/main/webinars/Beyond%20the%20Phoropter%3A%20Redefining%20the%20Role%20of%20the%20Modern%20Optometrist/Slideppt/1.png",
@@ -169,7 +169,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
 
         toast({
           title: "Reservation Verified!",
-          description: "Welcome to the Founding Cohort. Check your system alerts.",
+          description: "Welcome to the Founding Intake. Check your system alerts.",
         });
       }, 5000);
 
@@ -314,7 +314,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter text-white">Learning <span className="text-secondary italic">Outcomes</span></h2>
                       <p className="text-blue-100/60 text-xs font-bold uppercase tracking-wider">By the end of this webinar, participants will be able to:</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                       {course.objectives.map((obj, i) => {
                         const [title, description] = obj.split(': ');
                         return (
@@ -339,7 +339,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                       </div>
                       <div className="space-y-4 text-center md:text-left">
                         <h3 className="font-black text-2xl md:text-3xl text-primary uppercase tracking-tighter">Professional Certification</h3>
-                        <p className="text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-3xl">
+                        <p className="text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-full">
                           Upon successful completion of all modules, you will be awarded a <strong>Focuslinks Academy Verified Certificate</strong> documenting your mastery of professional positioning. This recognition serves as a strategic asset for your clinical career and global professional reputation.
                         </p>
                       </div>
@@ -357,10 +357,10 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
             <div className="sticky top-24 space-y-6">
               <Card className="shadow-2xl border-primary/10 overflow-hidden rounded-[2.5rem] bg-white">
                 <CardHeader className="bg-primary text-white p-10 text-center space-y-4">
-                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Founding Cohort Offer</div>
+                  <div className="text-[10px] font-black text-blue-200 uppercase tracking-[0.3em]">Founding Access Offer</div>
                   <div className="text-5xl font-black text-secondary uppercase italic">Free</div>
                   <div className="pt-6 border-t border-white/10">
-                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Cohort Launch Countdown</p>
+                    <p className="text-[9px] uppercase font-black text-secondary mb-3 tracking-[0.2em]">Launch Countdown</p>
                     <CountdownTimer />
                   </div>
                 </CardHeader>
@@ -391,14 +391,14 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                   <Dialog open={isReserveOpen} onOpenChange={setIsReserveOpen}>
                     <DialogTrigger asChild>
                       <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-16 rounded-2xl text-base shadow-xl font-black uppercase tracking-widest transition-transform hover:scale-[1.02]">
-                        Reserve Your Spot
+                        Secure Founding Access
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-[425px] rounded-[2rem]">
                       {!isReserved ? (
                         <>
                           <DialogHeader className="space-y-3">
-                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Join the Launch Cohort</DialogTitle>
+                            <DialogTitle className="text-2xl font-black text-primary uppercase tracking-tighter">Secure Founding Access</DialogTitle>
                             <DialogDescription className="text-muted-foreground font-medium">
                               Register to secure free access before the March 28 launch. We'll notify you via your browser as soon as the doors open.
                             </DialogDescription>
@@ -434,7 +434,7 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                               </p>
                             </div>
                             <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-xl">
-                              {isSubmitting ? "Syncing ID..." : "Confirm My Reservation"} <Send className="ml-2 h-4 w-4" />
+                              {isSubmitting ? "Syncing ID..." : "Confirm My Access"} <Send className="ml-2 h-4 w-4" />
                             </Button>
                           </form>
                         </>
@@ -444,9 +444,9 @@ export default function CoursePage({ params }: { params: Promise<{ id: string }>
                             <Check className="h-10 w-10 stroke-[3px]" />
                           </div>
                           <div className="space-y-2">
-                            <h3 className="text-2xl font-black text-primary uppercase tracking-tighter">Reservation Secured</h3>
+                            <h3 className="text-2xl font-black text-primary uppercase tracking-tighter">Access Secured</h3>
                             <p className="text-muted-foreground font-medium">
-                              You are now a verified member of the Founding Cohort. 
+                              You are now a verified founding member. 
                               <span className="block mt-2 font-bold text-secondary">A test alert has been sent to your browser.</span>
                             </p>
                           </div>

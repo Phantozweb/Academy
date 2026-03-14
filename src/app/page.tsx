@@ -26,7 +26,7 @@ export default function Home() {
           <div className="max-w-4xl space-y-8">
             <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 text-white shadow-2xl">
               <Sparkles className="h-4 w-4 text-secondary animate-pulse" />
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Founding Cohort Enrollment Open</span>
+              <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.2em]">Exclusive Founding Access Now Open</span>
             </div>
             
             <div className="space-y-4">
@@ -179,7 +179,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-base font-black text-primary uppercase tracking-tighter">Live & Operational</p>
-                    <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Join the Founding Cohort of Professionals</p>
+                    <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Join our Strategic Network of Professionals</p>
                   </div>
                 </div>
               </div>
@@ -199,7 +199,7 @@ export default function Home() {
               Invest in your <br /> <span className="text-secondary italic">Career Development</span>
             </h2>
             <p className="text-blue-100/70 max-w-3xl mx-auto text-lg md:text-2xl leading-relaxed font-medium">
-              Enroll in our founding cohort modules and lead the way in clinical excellence and professional authority.
+              Enroll in our founding curriculum and lead the way in clinical excellence and professional authority.
             </p>
           </div>
           
