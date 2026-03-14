@@ -537,8 +537,6 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
                   <span className="text-secondary">{formatTime(currentTime)}</span>
                   <span className="opacity-40">/</span>
                   <span>{formatTime(totalDuration)}</span>
-                  <span className="ml-2 opacity-40">|</span>
-                  <span className="ml-1">SLIDE {currentSlide} / {SLIDE_COUNT}</span>
                 </div>
               </div>
             </div>
