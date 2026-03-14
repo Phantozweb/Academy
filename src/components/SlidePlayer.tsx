@@ -95,7 +95,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
 
-  // Initialize Audio
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
@@ -122,7 +121,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     }
   }, [courseId]);
 
-  // Fast Audio Loading with Pre-fetching
   const loadAudio = useCallback(async (slideIndex: number, isPreload = false) => {
     if (cacheRef.current.has(slideIndex)) {
       if (!isPreload && audioRef.current) {
@@ -152,7 +150,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     }
   }, []);
 
-  // Preload Next Assets
   useEffect(() => {
     if (!isUnlocked || showModuleBreak) return;
 
@@ -164,7 +161,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     }
   }, [currentSlide, isUnlocked, showModuleBreak, loadAudio]);
 
-  // Main Audio Control Effect
   useEffect(() => {
     if (!isUnlocked || showModuleBreak) return;
     
@@ -196,7 +192,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     };
   }, [currentSlide, isUnlocked, showModuleBreak, isPlaying, loadAudio]);
 
-  // Play/Pause State Sync
   useEffect(() => {
     if (audioRef.current && isUnlocked && !showModuleBreak && !isAudioLoading) {
       if (isPlaying) {
@@ -207,7 +202,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
     }
   }, [isPlaying, isUnlocked, showModuleBreak, isAudioLoading]);
 
-  // Mute State Sync
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.muted = isMuted;
@@ -299,7 +293,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         isFullscreen && "rounded-none border-0"
       )}
     >
-      {/* Background / Slide Display */}
       <div className="relative h-full w-full flex items-center justify-center bg-black">
         {(!isSlideLoaded || (isAudioLoading && isPlaying)) && isUnlocked && !showModuleBreak && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-slate-950/60 backdrop-blur-sm">
@@ -316,35 +309,37 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         />
       </div>
 
-      {/* Clean Lock / Login Overlay */}
       {!isUnlocked && (
-        <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-slate-950 z-[60] flex items-center justify-center p-6">
           {!showLogin ? (
-            <div className="text-center space-y-10 animate-in fade-in zoom-in duration-700 max-w-lg">
+            <div className="flex flex-col items-center justify-center space-y-12 animate-in fade-in zoom-in duration-700 max-w-lg w-full">
+              <div className="text-center space-y-2">
+                <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-secondary">
+                  Academy Masterclass
+                </p>
+                <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter italic leading-none">
+                  FOUNDING ACCESS
+                </h2>
+              </div>
+              
               <div 
-                className="h-28 w-28 md:h-36 md:w-36 bg-primary text-white rounded-full flex items-center justify-center mx-auto shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
+                className="h-28 w-28 md:h-36 md:w-36 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(39,110,202,0.4)] border-4 border-white cursor-pointer hover:scale-110 transition-transform" 
                 onClick={() => setShowLogin(true)}
               >
                 <Play className="h-12 w-12 md:h-16 md:w-16 fill-current translate-x-1" />
               </div>
               
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <Badge className="bg-secondary text-secondary-foreground uppercase tracking-[0.4em] text-[9px] md:text-xs font-black px-6 py-2 rounded-full mb-4 shadow-xl border-none">
-                    FOUNDING ACCESS
-                  </Badge>
-                  <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter leading-none italic">
-                    Academy <span className="text-secondary">Masterclass</span>
-                  </h2>
-                </div>
-                
-                <p className="text-blue-100/60 text-xs md:text-lg font-black uppercase tracking-[0.2em] leading-relaxed drop-shadow-lg">
+              <div className="text-center space-y-1">
+                <p className="text-blue-100/60 text-[9px] md:text-xs font-black uppercase tracking-[0.2em] leading-relaxed">
                   Reclaim your identity. <span className="text-secondary">Build your authority.</span>
+                </p>
+                <p className="text-white/20 text-[8px] font-bold uppercase tracking-widest">
+                  Strategic Webinar Environment
                 </p>
               </div>
             </div>
           ) : (
-            <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl w-full max-w-sm mx-4 space-y-8 animate-in slide-in-from-bottom-10 duration-500">
+            <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl w-full max-sm:max-w-xs sm:max-w-sm mx-4 space-y-8 animate-in slide-in-from-bottom-10 duration-500">
               <div className="text-center space-y-4">
                 <div className="h-14 w-14 bg-primary rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg">
                   <Key className="h-7 w-7" />
@@ -374,7 +369,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         </div>
       )}
 
-      {/* Module Complete Break */}
       {showModuleBreak && isUnlocked && (
         <div className="absolute inset-0 bg-slate-900 z-[55] flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center space-y-6 animate-in zoom-in duration-500">
@@ -406,7 +400,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
         </div>
       )}
 
-      {/* Interactive Controls Overlay */}
       {isUnlocked && !showModuleBreak && (
         <div 
           className={cn(
@@ -414,7 +407,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
           )}
         >
-          {/* Top Info Bar */}
           <div className="absolute top-0 left-0 w-full p-4 md:p-8 flex justify-between items-start bg-gradient-to-b from-black/80 to-transparent">
             <div className="flex flex-col gap-2">
               <div className="flex gap-2">
@@ -430,7 +422,6 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             </Button>
           </div>
 
-          {/* Central Play/Pause Toggle Feedback */}
           <div className="absolute inset-0 flex items-center justify-center">
             <Button 
               size="icon" 
@@ -441,9 +432,7 @@ export function SlidePlayer({ courseId = 'course-1' }: SlidePlayerProps) {
             </Button>
           </div>
           
-          {/* Control Strip */}
           <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 space-y-4 bg-slate-900 pointer-events-auto">
-            {/* Progress Scrubber */}
             <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden cursor-pointer">
               <div 
                 className="absolute top-0 left-0 h-full bg-secondary transition-all duration-300" 
