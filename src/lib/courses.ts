@@ -25,6 +25,7 @@ export type Course = {
   image: string;
   objectives: string[];
   curriculum: CurriculumItem[];
+  totalSlides: number;
   isNew?: boolean;
 };
 
@@ -49,6 +50,7 @@ export const courses: Course[] = [
     duration: '1 Hour',
     instructor: instructors[0],
     image: 'course-optometry',
+    totalSlides: 41,
     objectives: [
       'Understand the “Optometrist Identity Gap”: Recognize why public perception of optometry often fails to reflect the true clinical expertise of the profession.',
       'Articulate the Real Scope of Optometry: Confidently explain the diagnostic, clinical, and medical responsibilities of optometrists beyond refraction and spectacles.',
