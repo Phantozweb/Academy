@@ -22,7 +22,8 @@ import {
   ExternalLink,
   User,
   ShieldCheck,
-  Clock
+  Clock,
+  Minimize2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
@@ -102,15 +103,16 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<Map<number, string>>(new Map());
 
-  // Handle native fullscreen changes with cross-browser support
+  // Fullscreen event listeners
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(
-        !!document.fullscreenElement || 
-        !!(document as any).webkitFullscreenElement || 
-        !!(document as any).mozFullScreenElement || 
-        !!(document as any).msFullscreenElement
-      );
+      const doc = document as any;
+      setIsFullscreen(!!(
+        document.fullscreenElement || 
+        doc.webkitFullscreenElement || 
+        doc.mozFullScreenElement || 
+        doc.msFullscreenElement
+      ));
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -349,25 +351,37 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     }
   };
 
-  const toggleFullscreen = async () => {
+  const toggleFullscreen = async (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
     if (!playerRef.current) return;
     
+    const doc = document as any;
+    const element = playerRef.current as any;
+    
     try {
-      if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-        if (playerRef.current.requestFullscreen) {
-          await playerRef.current.requestFullscreen();
-        } else if ((playerRef.current as any).webkitRequestFullscreen) {
-          await (playerRef.current as any).webkitRequestFullscreen();
-        } else if ((playerRef.current as any).msRequestFullscreen) {
-          await (playerRef.current as any).msRequestFullscreen();
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement && !doc.mozFullScreenElement && !doc.msFullscreenElement) {
+        if (element.requestFullscreen) {
+          await element.requestFullscreen();
+        } else if (element.webkitRequestFullscreen) {
+          await element.webkitRequestFullscreen();
+        } else if (element.mozRequestFullScreen) {
+          await element.mozRequestFullScreen();
+        } else if (element.msRequestFullscreen) {
+          await element.msRequestFullscreen();
         }
       } else {
         if (document.exitFullscreen) {
           await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
-        } else if ((document as any).msExitFullscreen) {
-          await (document as any).msExitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        } else if (doc.mozCancelFullScreen) {
+          await doc.mozCancelFullScreen();
+        } else if (doc.msExitFullscreen) {
+          await doc.msExitFullscreen();
         }
       }
     } catch (err) {
@@ -384,8 +398,8 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
     <div 
       ref={playerRef} 
       className={cn(
-        "relative aspect-video w-full bg-slate-950 overflow-hidden shadow-2xl group transition-all duration-500",
-        isFullscreen ? "rounded-none border-0 h-screen w-screen" : "rounded-[2.5rem] border-4 border-white"
+        "relative aspect-video w-full bg-slate-950 overflow-hidden shadow-2xl group transition-all duration-300",
+        isFullscreen ? "h-screen w-screen rounded-none border-0 z-[9999]" : "rounded-[2.5rem] border-4 border-white"
       )}
     >
       <div className="relative h-full w-full flex items-center justify-center bg-black">
@@ -524,12 +538,9 @@ export function SlidePlayer({ courseId }: SlidePlayerProps) {
               size="icon" 
               variant="ghost" 
               className="text-white/60 hover:text-white hover:bg-white/10 h-10 w-10 rounded-full pointer-events-auto" 
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleFullscreen();
-              }}
+              onClick={(e) => toggleFullscreen(e)}
             >
-              <Maximize2 className="h-5 w-5" />
+              {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
             </Button>
           </div>
 
